@@ -141,15 +141,20 @@ async function handlePoll(uid, pollId) {
 
 async function handleMessage(uid, chatId, messageId) {
   const fs = admin.firestore();
+  const db = admin.database();
 
-  const senderSnap = await fs.collection("users").doc(uid).get();
+  const [senderSnap, msgSnap, members] = await Promise.all([
+    fs.collection("users").doc(uid).get(),
+    db.ref("chats/" + chatId + "/" + messageId).get(),
+    fs.collection("users").where("chats", "array-contains", chatId).get(),
+  ]);
+
   if (!senderSnap.exists) return { status: 404, body: { error: "user not found" } };
   const sender = senderSnap.data();
 
   const senderChats = Array.isArray(sender.chats) ? sender.chats : [];
   if (!senderChats.includes(chatId)) return { status: 403, body: { error: "forbidden" } };
 
-  const msgSnap = await admin.database().ref("chats/" + chatId + "/" + messageId).get();
   const msg = msgSnap.val();
   if (!msg) return { status: 404, body: { error: "message not found" } };
   if (msg.senderId !== uid) return { status: 403, body: { error: "forbidden" } };
@@ -157,13 +162,22 @@ async function handleMessage(uid, chatId, messageId) {
   if (Date.now() - Number(msg.sentAt || 0) > WINDOW_MS) {
     return { status: 200, body: { skipped: "old" } };
   }
+
+  const recipients = members.docs.filter((d) => d.id !== uid);
+  if (recipients.length === 0) return { status: 200, body: { skipped: "no recipient" } };
+
   if (!(await claim("messages/" + chatId + "_" + messageId))) {
     return { status: 200, body: { skipped: "duplicate" } };
   }
 
-  const members = await fs.collection("users").where("chats", "array-contains", chatId).get();
-  const recipients = members.docs.filter((d) => d.id !== uid);
-  if (recipients.length === 0) return { status: 200, body: { skipped: "no recipient" } };
+  let replyTo = "";
+  let replyToSenderUid = "";
+  const rawReplyTo = String(msg.replyTo || "");
+  if (rawReplyTo && SAFE_KEY.test(rawReplyTo)) {
+    replyTo = rawReplyTo;
+    const original = await db.ref("chats/" + chatId + "/" + rawReplyTo + "/senderId").get();
+    replyToSenderUid = String(original.val() || "");
+  }
 
   let preview = String(msg.text || "").trim();
   if (!preview && msg.imgUrl) preview = "Photo";
@@ -178,36 +192,41 @@ async function handleMessage(uid, chatId, messageId) {
     senderPhotoUrl: String(sender.profileImageUrl || ""),
     text: preview,
     sentAt: String(msg.sentAt || Date.now()),
+    replyTo: replyTo,
+    replyToSenderUid: replyToSenderUid,
   };
 
-  let sent = 0;
-  for (const doc of recipients) {
-    const stored = doc.get("fcmTokens");
-    const tokens = (Array.isArray(stored) ? stored : []).filter((t) => typeof t === "string" && t);
-    if (tokens.length === 0) continue;
+  const counts = await Promise.all(
+    recipients.map(async (doc) => {
+      const stored = doc.get("fcmTokens");
+      const tokens = (Array.isArray(stored) ? stored : []).filter((t) => typeof t === "string" && t);
+      if (tokens.length === 0) return 0;
 
-    const response = await admin.messaging().sendEachForMulticast({
-      tokens,
-      data: Object.assign({}, data, { toUid: doc.id }),
-      android: { priority: "high" },
-    });
-    sent += response.successCount;
+      const response = await admin.messaging().sendEachForMulticast({
+        tokens,
+        data: Object.assign({}, data, { toUid: doc.id }),
+        android: { priority: "high", ttl: 60 * 60 * 1000 },
+      });
 
-    const dead = [];
-    response.responses.forEach((r, i) => {
-      const code = r.error && r.error.code;
-      if (
-        code === "messaging/registration-token-not-registered" ||
-        code === "messaging/invalid-registration-token"
-      ) {
-        dead.push(tokens[i]);
+      const dead = [];
+      response.responses.forEach((r, i) => {
+        const code = r.error && r.error.code;
+        if (
+          code === "messaging/registration-token-not-registered" ||
+          code === "messaging/invalid-registration-token"
+        ) {
+          dead.push(tokens[i]);
+        }
+      });
+      if (dead.length > 0) {
+        await doc.ref.update({ fcmTokens: admin.firestore.FieldValue.arrayRemove(...dead) });
       }
-    });
-    if (dead.length > 0) {
-      await doc.ref.update({ fcmTokens: admin.firestore.FieldValue.arrayRemove(...dead) });
-    }
-  }
 
+      return response.successCount;
+    })
+  );
+
+  const sent = counts.reduce((a, b) => a + b, 0);
   return { status: 200, body: { sent } };
 }
 
