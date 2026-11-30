@@ -1,8 +1,9 @@
 const admin = require("firebase-admin");
 
 if (!admin.apps.length) {
+  const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || "{}");
   admin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
+    credential: admin.credential.cert(serviceAccount),
     databaseURL: "https://darbarhigh-4c642-default-rtdb.firebaseio.com",
   });
 }
@@ -24,6 +25,12 @@ const NEPALI_MONTHS = [
   "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra",
 ];
 
+function toStringData(data) {
+  return Object.fromEntries(
+    Object.entries(data || {}).map(([key, value]) => [key, value == null ? "" : String(value)])
+  );
+}
+
 function parseSections(raw) {
   const text = String(raw || "").trim().toUpperCase();
   const matches = text.match(/(?<![A-Z])[A-Z](?![A-Z])/g) || [];
@@ -36,11 +43,11 @@ function targetSections(privacy) {
   return parseSections(trimmed.substring("section".length));
 }
 
-function topicsFor(privacy, author) {
+function topicsFor(privacy, author = {}) {
   const normalized = String(privacy || "everyone").trim().toLowerCase();
   if (!normalized.startsWith("section")) return ["posts_all"];
   let sections = targetSections(privacy);
-  if (sections.length === 0) sections = parseSections(author.section);
+  if (sections.length === 0) sections = parseSections(author && author.section);
   return sections.map((s) => "section_" + s);
 }
 
@@ -49,14 +56,17 @@ async function claim(key) {
     .database()
     .ref("notified/" + key)
     .transaction((current) => (current ? undefined : true));
-  return result.committed;
+  return Boolean(result && result.committed);
 }
 
-function send(topic, data) {
+function send(topic, data, ttlMs = 300000) {
   return admin.messaging().send({
     topic,
-    data,
-    android: { priority: "high" },
+    data: toStringData(data),
+    android: {
+      priority: "high",
+      ttl: ttlMs,
+    },
   });
 }
 
@@ -78,7 +88,7 @@ async function handlePost(uid, postId) {
   const fs = admin.firestore();
   const snap = await fs.collection("posts").doc(postId).get();
   if (!snap.exists) return { status: 404, body: { error: "post not found" } };
-  const post = snap.data();
+  const post = snap.data() || {};
 
   if (post.authorUid !== uid) return { status: 403, body: { error: "forbidden" } };
   if (Date.now() - Number(post.createdAt || 0) > WINDOW_MS) {
@@ -89,14 +99,14 @@ async function handlePost(uid, postId) {
   }
 
   const authorSnap = await fs.collection("users").doc(uid).get();
-  const author = authorSnap.exists ? authorSnap.data() : {};
+  const author = authorSnap.exists ? authorSnap.data() || {} : {};
 
   const data = {
     type: "post",
-    postId: String(postId),
-    authorUid: String(uid),
-    authorName: String(author.fullName || "Someone"),
-    authorPhotoUrl: String(author.profileImageUrl || ""),
+    postId,
+    authorUid: uid,
+    authorName: author.fullName || "Someone",
+    authorPhotoUrl: author.profileImageUrl || "",
   };
 
   const topics = topicsFor(post.privacy, author);
@@ -110,7 +120,7 @@ async function handlePoll(uid, pollId) {
   const fs = admin.firestore();
   const snap = await fs.collection("poll").doc(pollId).get();
   if (!snap.exists) return { status: 404, body: { error: "poll not found" } };
-  const poll = snap.data();
+  const poll = snap.data() || {};
 
   if (poll.authorUid !== uid) return { status: 403, body: { error: "forbidden" } };
   if (Date.now() - Number(poll.createdAt || 0) > WINDOW_MS) {
@@ -121,14 +131,14 @@ async function handlePoll(uid, pollId) {
   }
 
   const authorSnap = await fs.collection("users").doc(uid).get();
-  const author = authorSnap.exists ? authorSnap.data() : {};
+  const author = authorSnap.exists ? authorSnap.data() || {} : {};
 
   const data = {
     type: "poll",
-    pollId: String(pollId),
-    authorUid: String(uid),
-    authorName: String(author.fullName || "Someone"),
-    authorPhotoUrl: String(author.profileImageUrl || ""),
+    pollId,
+    authorUid: uid,
+    authorName: author.fullName || "Someone",
+    authorPhotoUrl: author.profileImageUrl || "",
     topic: String(poll.topic || "").slice(0, 120),
   };
 
@@ -150,7 +160,7 @@ async function handleMessage(uid, chatId, messageId) {
   ]);
 
   if (!senderSnap.exists) return { status: 404, body: { error: "user not found" } };
-  const sender = senderSnap.data();
+  const sender = senderSnap.data() || {};
 
   const senderChats = Array.isArray(sender.chats) ? sender.chats : [];
   if (!senderChats.includes(chatId)) return { status: 403, body: { error: "forbidden" } };
@@ -183,46 +193,54 @@ async function handleMessage(uid, chatId, messageId) {
   if (!preview && msg.imgUrl) preview = "Photo";
   if (preview.length > 200) preview = preview.substring(0, 197) + "...";
 
-  const data = {
+  const baseData = {
     type: "message",
-    chatId: String(chatId),
-    messageId: String(messageId),
-    senderUid: String(uid),
-    senderName: String(sender.fullName || "Someone"),
-    senderPhotoUrl: String(sender.profileImageUrl || ""),
+    chatId,
+    messageId,
+    senderUid: uid,
+    senderName: sender.fullName || "Someone",
+    senderPhotoUrl: sender.profileImageUrl || "",
     text: preview,
-    sentAt: String(msg.sentAt || Date.now()),
-    replyTo: replyTo,
-    replyToSenderUid: replyToSenderUid,
+    sentAt: msg.sentAt || Date.now(),
+    replyTo,
+    replyToSenderUid,
   };
 
   const counts = await Promise.all(
     recipients.map(async (doc) => {
       const stored = doc.get("fcmTokens");
-      const tokens = (Array.isArray(stored) ? stored : []).filter((t) => typeof t === "string" && t);
+      const tokens = [...new Set((Array.isArray(stored) ? stored : []).filter((t) => typeof t === "string" && t))];
       if (tokens.length === 0) return 0;
 
-      const response = await admin.messaging().sendEachForMulticast({
-        tokens,
-        data: Object.assign({}, data, { toUid: doc.id }),
-        android: { priority: "high", ttl: 60 * 60 * 1000 },
-      });
-
+      let successTotal = 0;
       const dead = [];
-      response.responses.forEach((r, i) => {
-        const code = r.error && r.error.code;
-        if (
-          code === "messaging/registration-token-not-registered" ||
-          code === "messaging/invalid-registration-token"
-        ) {
-          dead.push(tokens[i]);
-        }
-      });
+      const payloadData = toStringData(Object.assign({}, baseData, { toUid: doc.id }));
+
+      for (let i = 0; i < tokens.length; i += 500) {
+        const chunk = tokens.slice(i, i + 500);
+        const response = await admin.messaging().sendEachForMulticast({
+          tokens: chunk,
+          data: payloadData,
+          android: { priority: "high", ttl: 60 * 60 * 1000 },
+        });
+
+        successTotal += response.successCount;
+        response.responses.forEach((r, idx) => {
+          const code = r.error && r.error.code;
+          if (
+            code === "messaging/registration-token-not-registered" ||
+            code === "messaging/invalid-registration-token"
+          ) {
+            dead.push(chunk[idx]);
+          }
+        });
+      }
+
       if (dead.length > 0) {
         await doc.ref.update({ fcmTokens: admin.firestore.FieldValue.arrayRemove(...dead) });
       }
 
-      return response.successCount;
+      return successTotal;
     })
   );
 
@@ -253,9 +271,9 @@ async function handleNote(subjectKey, unitId, noteId) {
 
   await send("notes", {
     type: "note",
-    subject: String(subjectKey),
-    noteId: String(note.id || noteId),
-    title: String(note.title || ""),
+    subject: subjectKey,
+    noteId: note.id || noteId,
+    title: note.title || "",
   });
   return { status: 200, body: { sent: ["notes"] } };
 }
@@ -280,10 +298,10 @@ async function handleUpdate(decoded) {
 
   await send("app_update", {
     type: "update",
-    versionName: String(update.versionName || ""),
-    versionCode: String(update.versionCode || 0),
-    whatsNew: String(update.whatsNew || ""),
-    downloadUrl: String(update.downloadUrl || ""),
+    versionName: update.versionName || "",
+    versionCode: update.versionCode || 0,
+    whatsNew: update.whatsNew || "",
+    downloadUrl: update.downloadUrl || "",
   });
   return { status: 200, body: { sent: ["app_update"] } };
 }
@@ -292,16 +310,19 @@ async function handleEvent(uid, year, month, eventType, eventId) {
   if (!EVENT_TYPES[eventType]) return { status: 200, body: { skipped: "type" } };
 
   const fs = admin.firestore();
-  const userSnap = await fs.collection("users").doc(uid).get();
+  const [userSnap, calSnap] = await Promise.all([
+    fs.collection("users").doc(uid).get(),
+    fs.collection("calendar").doc(String(year)).get(),
+  ]);
+
   const role = String((userSnap.exists && userSnap.get("role")) || "").trim().toLowerCase();
   if (!EVENT_EDITOR_ROLES.includes(role)) {
     return { status: 403, body: { error: "forbidden" } };
   }
 
-  const snap = await fs.collection("calendar").doc(String(year)).get();
-  if (!snap.exists) return { status: 404, body: { error: "calendar not found" } };
+  if (!calSnap.exists) return { status: 404, body: { error: "calendar not found" } };
 
-  const event = snap.get(new admin.firestore.FieldPath(String(month), eventType, eventId));
+  const event = calSnap.get(new admin.firestore.FieldPath(String(month), eventType, eventId));
   if (!event) return { status: 404, body: { error: "event not found" } };
 
   if (!(await claim("events/" + year + "_" + month + "_" + eventType + "_" + eventId))) {
@@ -348,12 +369,12 @@ async function handleEvent(uid, year, month, eventType, eventId) {
 
   await send("posts_all", {
     type: "event",
-    eventType: String(eventType),
-    eventId: String(eventId),
+    eventType,
+    eventId,
     heading: "New " + EVENT_TYPES[eventType],
-    title: String(title),
-    text: String(text),
-    photoUrl: String(event.photoUrl || ""),
+    title,
+    text,
+    photoUrl: event.photoUrl || "",
   });
   return { status: 200, body: { sent: ["posts_all"] } };
 }
