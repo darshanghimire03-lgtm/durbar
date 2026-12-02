@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doroi URL Hub</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ min-height:100vh;
+ padding:25px 16px;
+ font-family:Arial,sans-serif;
+ color:white;
+ background:
+ radial-gradient(circle at 10% 5%,#164e63,transparent 40%),
+ radial-gradient(circle at 90% 90%,#312e81,transparent 40%),
+ #080e1c;
+}
+
+.container{max-width:650px;margin:auto}
+
+header{text-align:center;padding:35px 0}
+
+.logo{
+ width:60px;height:60px;margin:0 auto 15px;
+ display:grid;place-items:center;
+ border-radius:19px;
+ background:linear-gradient(135deg,#38bdf8,#6366f1);
+ font-size:26px;font-weight:bold;
+}
+
+h1{font-size:27px}
+header p{color:#94a3b8;margin-top:9px;font-size:14px}
+
+.search{
+ width:100%;padding:16px;
+ margin-bottom:22px;
+ border:1px solid #ffffff25;
+ border-radius:15px;
+ outline:none;color:white;
+ background:#ffffff10;
+ backdrop-filter:blur(20px);
+ font-size:15px;
+}
+
+.search::placeholder{color:#94a3b8}
+
+#links{display:grid;gap:13px}
+
+.card{
+ display:flex;align-items:center;gap:12px;
+ padding:16px;
+ border:1px solid #ffffff20;
+ border-radius:18px;
+ background:#ffffff0d;
+ backdrop-filter:blur(20px);
+ transition:.2s;
+}
+
+.card:hover{
+ background:#ffffff18;
+ transform:translateY(-2px);
+}
+
+.number{
+ width:40px;height:40px;
+ flex-shrink:0;
+ display:grid;place-items:center;
+ border-radius:13px;
+ background:#3b82f633;
+ color:#93c5fd;font-weight:bold;
+}
+
+.info{flex:1;min-width:0}
+.info h3{font-size:15px}
+.info p{
+ color:#94a3b8;font-size:11px;
+ margin-top:5px;
+ overflow:hidden;text-overflow:ellipsis;
+ white-space:nowrap;
+}
+
+.actions{display:flex;gap:7px}
+
+button{
+ border:0;border-radius:10px;
+ padding:10px 12px;
+ color:white;font-weight:bold;
+ cursor:pointer;
+}
+
+.open{background:linear-gradient(135deg,#2563eb,#6366f1)}
+.copy{background:#ffffff18;border:1px solid #ffffff20}
+
+footer{
+ text-align:center;padding:35px 0;
+ color:#64748b;font-size:12px;
+}
+
+#empty{display:none;text-align:center;color:#94a3b8;padding:25px}
+
+@media(max-width:420px){
+ .card{padding:12px;gap:8px}
+ .actions{gap:5px}
+ button{padding:9px;font-size:11px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+ <div class="logo">D</div>
+ <h1>Doroi URL Hub</h1>
+ <p>Quick access to your links</p>
+</header>
+
+<input class="search" id="search" placeholder="Search URL...">
+
+<div id="links"></div>
+<div id="empty">No URL found.</div>
+
+<footer>Powered by Doroi Software Development</footer>
+
+</div>
+
+<script>
+
+// HARD CODE URLS HERE
+
+
+const urls = {
+    url1: "https://durbar-plus2.vercel.app/signup/prof/771306WR/",
+    url2: "https://durbar-plus2.vercel.app/signup/prof/827422AL/",
+    url3: "https://durbar-plus2.vercel.app/signup/prof/166532FM/",
+    url4: "https://durbar-plus2.vercel.app/signup/prof/812460HN/",
+    url5: "https://durbar-plus2.vercel.app/signup/prof/681693VR/",
+    url6: "https://durbar-plus2.vercel.app/signup/prof/076775KR/",
+    url7: "https://durbar-plus2.vercel.app/signup/prof/128100KJ/",
+    url10: "https://durbar-plus2.vercel.app/signup/prof/174385KK/"
+};
+
+const container = document.getElementById("links");
+
+function render(query = "") {
+    container.innerHTML = "";
+
+    Object.values(urls).forEach((url, index) => {
+        if (!url || !url.trim()) return;
+        if (!url.toLowerCase().includes(query.toLowerCase())) return;
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const info = document.createElement("div");
+        info.className = "info";
+
+        const title = document.createElement("h3");
+        title.textContent = url;
+
+        info.appendChild(title);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const open = document.createElement("button");
+        open.className = "open";
+        open.textContent = "Open ↗";
+        open.onclick = () =>
+            window.open(url, "_blank", "noopener,noreferrer");
+
+        const copy = document.createElement("button");
+        copy.className = "copy";
+        copy.textContent = "Copy";
+
+        copy.onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(url);
+                copy.textContent = "Copied ✓";
+                setTimeout(() => copy.textContent = "Copy", 1500);
+            } catch {
+                prompt("Copy URL:", url);
+            }
+        };
+
+        actions.append(open, copy);
+        card.append(info, actions);
+        container.append(card);
+    });
+
+    document.getElementById("empty").style.display =
+        container.children.length ? "none" : "block";
+}
+
+document.getElementById("search").addEventListener("input", e => {
+    render(e.target.value);
+});
+
+render();
+
+
+</script>
+</body>
+</html>
