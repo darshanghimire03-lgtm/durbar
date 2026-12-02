@@ -9,6 +9,7 @@ if (!admin.apps.length) {
 }
 
 const WINDOW_MS = 15 * 60 * 1000;
+const MESSAGE_TTL_MS = 60 * 60 * 1000;
 const SECTIONS = ["A", "B"];
 const SAFE_KEY = /^[^\/.#$\[\]]+$/;
 const UPDATE_ALLOWED_EMAIL = (process.env.PUSH_UPDATE_EMAIL || "darshanghimire03@gmail.com").toLowerCase();
@@ -29,6 +30,31 @@ function toStringData(data) {
   return Object.fromEntries(
     Object.entries(data || {}).map(([key, value]) => [key, value == null ? "" : String(value)])
   );
+}
+
+function clip(value, max) {
+  const text = String(value || "").trim();
+  return text.length > max ? text.substring(0, max - 3) + "..." : text;
+}
+
+function photosOf(source) {
+  const out = [];
+  const raw = source && source.img;
+  if (Array.isArray(raw)) {
+    raw.forEach((u) => {
+      if (typeof u === "string" && u) out.push(u);
+    });
+  } else if (raw && typeof raw === "object") {
+    Object.values(raw).forEach((u) => {
+      if (typeof u === "string" && u) out.push(u);
+    });
+  } else if (typeof raw === "string" && raw) {
+    out.push(raw);
+  }
+  if (out.length === 0 && source && typeof source.imgUrl === "string" && source.imgUrl) {
+    out.push(source.imgUrl);
+  }
+  return out;
 }
 
 function parseSections(raw) {
@@ -84,6 +110,94 @@ function formatClock(value) {
   return twelve + ":" + String(minute).padStart(2, "0") + " " + suffix;
 }
 
+async function userData(uid, cache) {
+  if (!uid) return {};
+  if (cache.has(uid)) return cache.get(uid);
+  const snap = await admin.firestore().collection("users").doc(uid).get();
+  const data = snap.exists ? snap.data() || {} : {};
+  cache.set(uid, data);
+  return data;
+}
+
+async function replyInfo(path, replyId, cache) {
+  const raw = String(replyId || "");
+  if (!raw || !SAFE_KEY.test(raw)) return {};
+  const snap = await admin.database().ref(path + "/" + raw).get();
+  const original = snap.val();
+  if (!original) return {};
+
+  const senderUid = String(original.senderId || "");
+  const sender = await userData(senderUid, cache);
+  const photos = photosOf(original);
+  let text = clip(original.text, 90);
+  if (!text && photos.length) text = photos.length === 1 ? "Photo" : photos.length + " photos";
+
+  return {
+    replyTo: raw,
+    replyToSenderUid: senderUid,
+    replyToName: sender.fullName || "",
+    replyToText: text,
+  };
+}
+
+function messageFields(msg, sender, uid, messageId) {
+  const photos = photosOf(msg);
+  return {
+    messageId,
+    senderUid: uid,
+    senderName: sender.fullName || "Someone",
+    senderPhotoUrl: sender.profileImageUrl || "",
+    text: clip(msg.text, 200),
+    photoCount: photos.length,
+    photoUrl: photos[0] || "",
+    sentAt: msg.sentAt || msg.createdAt || Date.now(),
+  };
+}
+
+async function deliverToUsers(docs, baseData) {
+  const counts = await Promise.all(
+    docs.map(async (doc) => {
+      const stored = doc.get("fcmTokens");
+      const tokens = [
+        ...new Set((Array.isArray(stored) ? stored : []).filter((t) => typeof t === "string" && t)),
+      ];
+      if (tokens.length === 0) return 0;
+
+      let successTotal = 0;
+      const dead = [];
+      const payloadData = toStringData(Object.assign({}, baseData, { toUid: doc.id }));
+
+      for (let i = 0; i < tokens.length; i += 500) {
+        const chunk = tokens.slice(i, i + 500);
+        const response = await admin.messaging().sendEachForMulticast({
+          tokens: chunk,
+          data: payloadData,
+          android: { priority: "high", ttl: MESSAGE_TTL_MS },
+        });
+
+        successTotal += response.successCount;
+        response.responses.forEach((r, idx) => {
+          const code = r.error && r.error.code;
+          if (
+            code === "messaging/registration-token-not-registered" ||
+            code === "messaging/invalid-registration-token"
+          ) {
+            dead.push(chunk[idx]);
+          }
+        });
+      }
+
+      if (dead.length > 0) {
+        await doc.ref.update({ fcmTokens: admin.firestore.FieldValue.arrayRemove(...dead) });
+      }
+
+      return successTotal;
+    })
+  );
+
+  return counts.reduce((a, b) => a + b, 0);
+}
+
 async function handlePost(uid, postId) {
   const fs = admin.firestore();
   const snap = await fs.collection("posts").doc(postId).get();
@@ -101,48 +215,20 @@ async function handlePost(uid, postId) {
   const authorSnap = await fs.collection("users").doc(uid).get();
   const author = authorSnap.exists ? authorSnap.data() || {} : {};
 
+  const photos = Array.isArray(post.photos) ? post.photos.filter((u) => typeof u === "string" && u) : [];
+
   const data = {
     type: "post",
     postId,
     authorUid: uid,
     authorName: author.fullName || "Someone",
     authorPhotoUrl: author.profileImageUrl || "",
+    text: clip(post.text, 200),
+    photoCount: photos.length,
+    photoUrl: photos[0] || "",
   };
 
   const topics = topicsFor(post.privacy, author);
-  if (topics.length === 0) return { status: 200, body: { skipped: "no topics" } };
-
-  await Promise.all(topics.map((topic) => send(topic, data)));
-  return { status: 200, body: { sent: topics } };
-}
-
-async function handlePoll(uid, pollId) {
-  const fs = admin.firestore();
-  const snap = await fs.collection("poll").doc(pollId).get();
-  if (!snap.exists) return { status: 404, body: { error: "poll not found" } };
-  const poll = snap.data() || {};
-
-  if (poll.authorUid !== uid) return { status: 403, body: { error: "forbidden" } };
-  if (Date.now() - Number(poll.createdAt || 0) > WINDOW_MS) {
-    return { status: 200, body: { skipped: "old" } };
-  }
-  if (!(await claim("polls/" + pollId))) {
-    return { status: 200, body: { skipped: "duplicate" } };
-  }
-
-  const authorSnap = await fs.collection("users").doc(uid).get();
-  const author = authorSnap.exists ? authorSnap.data() || {} : {};
-
-  const data = {
-    type: "poll",
-    pollId,
-    authorUid: uid,
-    authorName: author.fullName || "Someone",
-    authorPhotoUrl: author.profileImageUrl || "",
-    topic: String(poll.topic || "").slice(0, 120),
-  };
-
-  const topics = topicsFor(poll.privacy, author);
   if (topics.length === 0) return { status: 200, body: { skipped: "no topics" } };
 
   await Promise.all(topics.map((topic) => send(topic, data)));
@@ -169,7 +255,7 @@ async function handleMessage(uid, chatId, messageId) {
   if (!msg) return { status: 404, body: { error: "message not found" } };
   if (msg.senderId !== uid) return { status: 403, body: { error: "forbidden" } };
 
-  if (Date.now() - Number(msg.sentAt || 0) > WINDOW_MS) {
+  if (Date.now() - Number(msg.sentAt || msg.createdAt || 0) > WINDOW_MS) {
     return { status: 200, body: { skipped: "old" } };
   }
 
@@ -180,71 +266,74 @@ async function handleMessage(uid, chatId, messageId) {
     return { status: 200, body: { skipped: "duplicate" } };
   }
 
-  let replyTo = "";
-  let replyToSenderUid = "";
-  const rawReplyTo = String(msg.replyTo || "");
-  if (rawReplyTo && SAFE_KEY.test(rawReplyTo)) {
-    replyTo = rawReplyTo;
-    const original = await db.ref("chats/" + chatId + "/" + rawReplyTo + "/senderId").get();
-    replyToSenderUid = String(original.val() || "");
-  }
+  const cache = new Map();
+  cache.set(uid, sender);
+  members.docs.forEach((d) => cache.set(d.id, d.data() || {}));
 
-  let preview = String(msg.text || "").trim();
-  if (!preview && msg.imgUrl) preview = "Photo";
-  if (preview.length > 200) preview = preview.substring(0, 197) + "...";
+  const reply = await replyInfo("chats/" + chatId, msg.replyTo, cache);
 
-  const baseData = {
-    type: "message",
-    chatId,
-    messageId,
-    senderUid: uid,
-    senderName: sender.fullName || "Someone",
-    senderPhotoUrl: sender.profileImageUrl || "",
-    text: preview,
-    sentAt: msg.sentAt || Date.now(),
-    replyTo,
-    replyToSenderUid,
-  };
-
-  const counts = await Promise.all(
-    recipients.map(async (doc) => {
-      const stored = doc.get("fcmTokens");
-      const tokens = [...new Set((Array.isArray(stored) ? stored : []).filter((t) => typeof t === "string" && t))];
-      if (tokens.length === 0) return 0;
-
-      let successTotal = 0;
-      const dead = [];
-      const payloadData = toStringData(Object.assign({}, baseData, { toUid: doc.id }));
-
-      for (let i = 0; i < tokens.length; i += 500) {
-        const chunk = tokens.slice(i, i + 500);
-        const response = await admin.messaging().sendEachForMulticast({
-          tokens: chunk,
-          data: payloadData,
-          android: { priority: "high", ttl: 60 * 60 * 1000 },
-        });
-
-        successTotal += response.successCount;
-        response.responses.forEach((r, idx) => {
-          const code = r.error && r.error.code;
-          if (
-            code === "messaging/registration-token-not-registered" ||
-            code === "messaging/invalid-registration-token"
-          ) {
-            dead.push(chunk[idx]);
-          }
-        });
-      }
-
-      if (dead.length > 0) {
-        await doc.ref.update({ fcmTokens: admin.firestore.FieldValue.arrayRemove(...dead) });
-      }
-
-      return successTotal;
-    })
+  const baseData = Object.assign(
+    { type: "message", chatId },
+    messageFields(msg, sender, uid, messageId),
+    reply
   );
 
-  const sent = counts.reduce((a, b) => a + b, 0);
+  const sent = await deliverToUsers(recipients, baseData);
+  return { status: 200, body: { sent } };
+}
+
+async function handleGroupMessage(uid, groupId, messageId) {
+  const fs = admin.firestore();
+  const db = admin.database();
+
+  const [groupSnap, msgSnap, senderSnap] = await Promise.all([
+    fs.collection("groups").doc(groupId).get(),
+    db.ref("groupChats/" + groupId + "/" + messageId).get(),
+    fs.collection("users").doc(uid).get(),
+  ]);
+
+  if (!groupSnap.exists) return { status: 404, body: { error: "group not found" } };
+  const group = groupSnap.data() || {};
+  const memberIds = Array.isArray(group.uid) ? group.uid.filter((m) => typeof m === "string" && m) : [];
+  if (!memberIds.includes(uid)) return { status: 403, body: { error: "forbidden" } };
+
+  const msg = msgSnap.val();
+  if (!msg) return { status: 404, body: { error: "message not found" } };
+  if (msg.senderId !== uid) return { status: 403, body: { error: "forbidden" } };
+
+  if (Date.now() - Number(msg.sentAt || msg.createdAt || 0) > WINDOW_MS) {
+    return { status: 200, body: { skipped: "old" } };
+  }
+
+  const recipientIds = memberIds.filter((m) => m !== uid);
+  if (recipientIds.length === 0) return { status: 200, body: { skipped: "no recipient" } };
+
+  if (!(await claim("groupMessages/" + groupId + "_" + messageId))) {
+    return { status: 200, body: { skipped: "duplicate" } };
+  }
+
+  const sender = senderSnap.exists ? senderSnap.data() || {} : {};
+  const refs = recipientIds.map((id) => fs.collection("users").doc(id));
+  const recipientDocs = (await fs.getAll(...refs)).filter((d) => d.exists);
+
+  const cache = new Map();
+  cache.set(uid, sender);
+  recipientDocs.forEach((d) => cache.set(d.id, d.data() || {}));
+
+  const reply = await replyInfo("groupChats/" + groupId, msg.replyTo, cache);
+
+  const baseData = Object.assign(
+    {
+      type: "groupMessage",
+      groupId,
+      groupName: group.name || "Group",
+      groupPhotoUrl: group.profileUrl || "",
+    },
+    messageFields(msg, sender, uid, messageId),
+    reply
+  );
+
+  const sent = await deliverToUsers(recipientDocs, baseData);
   return { status: 200, body: { sent } };
 }
 
@@ -269,11 +358,19 @@ async function handleNote(subjectKey, unitId, noteId) {
     return { status: 200, body: { skipped: "duplicate" } };
   }
 
+  const ordered = Object.keys(notes).sort(
+    (a, b) => Number((notes[a] || {}).createdAt || 0) - Number((notes[b] || {}).createdAt || 0)
+  );
+  const position = Math.max(0, ordered.indexOf(noteId));
+
   await send("notes", {
     type: "note",
     subject: subjectKey,
+    subjectKey,
+    unitId,
+    notePosition: position,
     noteId: note.id || noteId,
-    title: note.title || "",
+    title: clip(note.title, 120),
   });
   return { status: 200, body: { sent: ["notes"] } };
 }
@@ -403,14 +500,18 @@ module.exports = async (req, res) => {
     let result;
     if (body.type === "post" && SAFE_KEY.test(String(body.postId || ""))) {
       result = await handlePost(decoded.uid, String(body.postId));
-    } else if (body.type === "poll" && SAFE_KEY.test(String(body.pollId || ""))) {
-      result = await handlePoll(decoded.uid, String(body.pollId));
     } else if (
       body.type === "message" &&
       SAFE_KEY.test(String(body.chatId || "")) &&
       SAFE_KEY.test(String(body.messageId || ""))
     ) {
       result = await handleMessage(decoded.uid, String(body.chatId), String(body.messageId));
+    } else if (
+      body.type === "groupMessage" &&
+      SAFE_KEY.test(String(body.groupId || "")) &&
+      SAFE_KEY.test(String(body.messageId || ""))
+    ) {
+      result = await handleGroupMessage(decoded.uid, String(body.groupId), String(body.messageId));
     } else if (
       body.type === "note" &&
       SAFE_KEY.test(String(body.subjectKey || "")) &&
