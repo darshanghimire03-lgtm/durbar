@@ -31,11 +31,9 @@
   var shownMonth = [];
   var shownAll = [];
   var listenedYear = 0;
-  var yearRef = null;
-  var yearCb = null;
-  var nationalRef = null;
-  var allRef = null;
-  var allCb = null;
+  var yearUnsub = null;
+  var nationalUnsub = null;
+  var allUnsub = null;
   var scrolledToUpcoming = false;
 
   function $(id) { return document.getElementById(id); }
@@ -172,23 +170,22 @@
   function removeEvent(path) {
     if (!canManage) return Promise.reject(new Error("Not allowed"));
     if (!path) return Promise.reject(new Error("Invalid event"));
-    return db.ref("calendar").child(path).remove();
+    var parts = path.split("/");
+    return deleteMapEntry("calendar/" + parts[0], parts.slice(1));
   }
   function listenNational() {
-    if (nationalRef) return;
-    nationalRef = db.ref("calendar/" + NATIONAL_NODE);
-    nationalRef.on("value", function (snap) {
+    if (nationalUnsub) return;
+    nationalUnsub = docWatch("calendar/" + NATIONAL_NODE, function (snap) {
       national = parseNationalSnap(snap);
       render();
     }, function (err) { toast("Calendar sync failed: " + err.message); });
   }
   function ensureYearListener(year) {
     if (listenedYear === year) return;
-    if (yearRef && yearCb) yearRef.off("value", yearCb);
+    if (yearUnsub) yearUnsub();
     yearEvents = [];
     listenedYear = year;
-    yearRef = db.ref("calendar/" + year);
-    yearCb = yearRef.on("value", function (snap) {
+    yearUnsub = docWatch("calendar/" + year, function (snap) {
       yearEvents = parseYearSnap(year, snap);
       render();
     }, function (err) { toast("Calendar sync failed: " + err.message); });
@@ -617,9 +614,8 @@
   function openAll() {
     $("clAllPage").hidden = false;
     scrolledToUpcoming = false;
-    if (allRef && allCb) allRef.off("value", allCb);
-    allRef = db.ref("calendar");
-    allCb = allRef.on("value", function (snap) {
+    if (allUnsub) allUnsub();
+    allUnsub = colWatch("calendar", function (snap) {
       var list = [];
       var latestYear = 0;
       var nat = [];
@@ -658,8 +654,8 @@
   }
   function closeAll() {
     $("clAllPage").hidden = true;
-    if (allRef && allCb) allRef.off("value", allCb);
-    allCb = null;
+    if (allUnsub) allUnsub();
+    allUnsub = null;
   }
 
   function wire() {
@@ -687,8 +683,8 @@
   }
   function loadRole(user) {
     if (!user) { applyRole(""); return; }
-    db.ref("users").child(user.uid).child("role").once("value").then(function (snap) {
-      var v = snap.val();
+    docGet("users/" + user.uid).then(function (snap) {
+      var v = (snap.val() || {}).role;
       applyRole(typeof v === "string" ? v.trim().toLowerCase() : "");
     }).catch(function () { applyRole(""); });
   }

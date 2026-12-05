@@ -126,18 +126,14 @@
     listEl.appendChild(el("div", "state", message));
   }
 
-  function postRef() {
-    return db.ref("posts").child(postId);
-  }
-
-  function commentsRef() {
-    return postRef().child("comments");
+  function postPath() {
+    return "posts/" + postId;
   }
 
   function loadUser(uid) {
     if (!uid) return Promise.resolve({});
     if (!userCache[uid]) {
-      userCache[uid] = db.ref("users").child(uid).once("value").then(function (snap) {
+      userCache[uid] = docGet("users/" + uid).then(function (snap) {
         var u = snap.val() || {};
         return {
           name: typeof u.fullName === "string" ? u.fullName : "",
@@ -185,8 +181,8 @@
     var count = parseInt(btn.querySelector(".count").textContent, 10) || 0;
     applyLike(btn, !was, Math.max(0, count + (was ? -1 : 1)));
     btn.disabled = true;
-    var ref = postRef().child("likes").child(me.uid);
-    var op = was ? ref.remove() : ref.set(true);
+    var likePath = ["likes", me.uid];
+    var op = was ? deleteMapEntry(postPath(), likePath) : setMapEntry(postPath(), likePath, true);
     op.catch(function () {
       applyLike(btn, was, count);
       showToast("Couldn't update your like");
@@ -328,14 +324,14 @@
 
   function watchLikes() {
     var btn = postCard.querySelector(".action.like");
-    postRef().child("likes").on("value", function (snap) {
-      var info = likeInfo(snap.val(), me.uid);
+    docWatch(postPath(), function (snap) {
+      var info = likeInfo((snap.val() || {}).likes, me.uid);
       applyLike(btn, info.liked, info.count);
     });
   }
 
   function loadPost() {
-    return Promise.all([loadTemplate(), postRef().once("value")]).then(function (results) {
+    return Promise.all([loadTemplate(), docGet(postPath())]).then(function (results) {
       var v = results[1].val();
       if (!v || typeof v !== "object") {
         blocked("Post not found.");
@@ -408,7 +404,7 @@
       del.type = "button";
       del.addEventListener("click", function () {
         del.disabled = true;
-        commentsRef().child(c.id).remove().catch(function () {
+        deleteMapEntry(postPath(), ["comments", c.id]).catch(function () {
           del.disabled = false;
           showToast("Couldn't delete your comment");
         });
@@ -439,7 +435,8 @@
   }
 
   function listen() {
-    commentsRef().on("value", function (snap) {
+    docWatch(postPath(), function (postSnap) {
+      var snap = snapOf((postSnap.val() || {}).comments, "comments");
       var token = ++renderToken;
       var list = [];
       var mine = false;
@@ -491,10 +488,10 @@
     sendBtn.disabled = true;
     stickBottom = true;
     var updating = hasMine;
-    commentsRef().child(me.uid).set({
+    setMapEntry(postPath(), ["comments", me.uid], {
       uid: me.uid,
       text: text,
-      createdAt: firebase.database.ServerValue.TIMESTAMP
+      createdAt: now()
     }).then(function () {
       input.value = "";
       if (updating) showToast("Comment updated");

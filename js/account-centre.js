@@ -231,7 +231,7 @@
       onSubmit: function (v) {
         var name = v.name.trim();
         if (name.length < 2) throw new Error("Enter your full name.");
-        return db.ref("users").child(currentUser.uid).update({ fullName: name }).then(function () {
+        return fs.doc("users/" + currentUser.uid).set({ fullName: name }, { merge: true }).then(function () {
           profile.fullName = name;
           return currentUser.updateProfile({ displayName: name }).catch(function () {});
         }).then(function () {
@@ -263,7 +263,7 @@
         var digits = v.phone.trim();
         if (!/^9[78]\d{8}$/.test(digits)) throw new Error("Enter a valid 10-digit phone number (starts with 97 or 98).");
         var phone = "+977 " + digits;
-        return db.ref("users").child(currentUser.uid).update({ phone: phone }).then(function () {
+        return fs.doc("users/" + currentUser.uid).set({ phone: phone }, { merge: true }).then(function () {
           profile.phone = phone;
           render();
           showToast("Phone number updated");
@@ -338,7 +338,7 @@
         if (usesPassword && !v.password) throw new Error("Enter your password.");
         var uid = currentUser.uid;
         return reauth(usesPassword ? v.password : "").then(function () {
-          return db.ref("users").child(uid).remove().catch(function () {});
+          return fs.doc("users/" + uid).delete().catch(function () {});
         }).then(function () {
           return currentUser.delete();
         }).then(function () {
@@ -419,7 +419,7 @@
     if (!user || currentUser) return;
     currentUser = user;
     render();
-    db.ref("users").child(user.uid).once("value").then(function (snap) {
+    docGet("users/" + user.uid).then(function (snap) {
       profile = snap.val() || {};
       render();
     }).catch(function () {});

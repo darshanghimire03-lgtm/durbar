@@ -46,7 +46,7 @@
     chevron.setAttribute("class", "subject-chevron");
     a.appendChild(chevron);
 
-    unitsRef(subjectKey).once("value").then(function (snap) {
+    unitsGet(subjectKey).then(function (snap) {
       count.textContent = unitsLabel(snap.numChildren());
     }).catch(function () {
       count.textContent = "Units unavailable";

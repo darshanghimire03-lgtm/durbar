@@ -19,7 +19,7 @@
   var postTemplate = null;
   var templatePromise = null;
   var userCache = {};
-  var feedRef = null;
+  var feedUnsub = null;
   var feedToken = 0;
   var feedReady = false;
   var loadTimer = null;
@@ -128,7 +128,7 @@
   function loadUser(uid) {
     if (!uid) return Promise.resolve({});
     if (!userCache[uid]) {
-      userCache[uid] = db.ref("users").child(uid).once("value").then(function (snap) {
+      userCache[uid] = docGet("users/" + uid).then(function (snap) {
         var u = snap.val() || {};
         return {
           name: typeof u.fullName === "string" ? u.fullName : "",
@@ -179,8 +179,8 @@
     var count = parseInt(btn.querySelector(".count").textContent, 10) || 0;
     applyLike(btn, !was, Math.max(0, count + (was ? -1 : 1)));
     btn.disabled = true;
-    var ref = db.ref("posts").child(postId).child("likes").child(currentUid);
-    var op = was ? ref.remove() : ref.set(true);
+    var likePath = ["likes", currentUid];
+    var op = was ? deleteMapEntry("posts/" + postId, likePath) : setMapEntry("posts/" + postId, likePath, true);
     op.catch(function () {
       applyLike(btn, was, count);
     }).then(function () {
@@ -460,9 +460,9 @@
   }
 
   function loadFeed() {
-    if (feedRef) {
-      feedRef.off("value", onFeed);
-      feedRef = null;
+    if (feedUnsub) {
+      feedUnsub();
+      feedUnsub = null;
     }
     feedReady = false;
     lastSig = "";
@@ -473,12 +473,13 @@
     loadTimer = setTimeout(function () {
       if (!feedReady) showState("Couldn't load posts. Check your connection.", true);
     }, LOAD_TIMEOUT_MS);
-    feedRef = db.ref("posts").limitToLast(FETCH_LIMIT);
-    feedRef.on("value", onFeed, function (err) {
+    feedUnsub = colWatch("posts", onFeed, function (err) {
       clearTimeout(loadTimer);
       var code = err && (err.code || err.message) ? " (" + (err.code || err.message) + ")" : "";
       console.error("Posts failed to load", err);
       showState("Couldn't load posts" + code + ".", true);
+    }, function (ref) {
+      return ref.orderBy("createdAt", "desc").limit(FETCH_LIMIT);
     });
   }
 
@@ -487,7 +488,7 @@
     greetingEl.textContent = fallbackName ? "Hi! " + fallbackName.split(" ")[0] : "Hi!";
     if (user.photoURL) meAvatar.src = user.photoURL;
 
-    return db.ref("users").child(user.uid).once("value").then(function (snap) {
+    return docGet("users/" + user.uid).then(function (snap) {
       var u = snap.val() || {};
       viewerSections = sectionsOf(u.section);
       if (typeof u.fullName === "string" && u.fullName.trim()) {

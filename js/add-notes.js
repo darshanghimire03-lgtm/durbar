@@ -444,11 +444,11 @@
       }, progress)
     ]).then(function () {
       publishBtn.textContent = "Publishing...";
-      var ref = notesRef(subjectKey, unitId).push();
+      var noteId = newId("notes");
       var data = {
         authorUid: currentUser.uid,
         title: title,
-        createdAt: firebase.database.ServerValue.TIMESTAMP
+        createdAt: now()
       };
       if (description) data.description = description;
       if (photos.length) {
@@ -464,7 +464,7 @@
           return { url: l.url, videoId: l.id, videoNumber: i + 1 };
         });
       }
-      return ref.set(data);
+      return fs.doc(unitPath(subjectKey, unitId)).update(fieldPathOf(["notes", noteId]), data);
     }).then(function () {
       location.replace(backUrl());
     }).catch(function (err) {
@@ -519,7 +519,7 @@
       return;
     }
 
-    db.ref("users").child(user.uid).once("value").then(function (snap) {
+    docGet("users/" + user.uid).then(function (snap) {
       var u = snap.val() || {};
       var role = String(u.role || "").trim().toLowerCase();
       var assigned = String(u.assignedSubject || "").trim();
@@ -537,15 +537,7 @@
         return;
       }
 
-      var unitRef;
-      try {
-        unitRef = unitsRef(subjectKey).child(unitId);
-      } catch (e) {
-        denied("Unit not found.");
-        return;
-      }
-
-      return unitRef.once("value").then(function (unitSnap) {
+      return unitGet(subjectKey, unitId).then(function (unitSnap) {
         var unit = unitSnap.val();
         if (!unit || typeof unit !== "object") {
           denied("Unit not found.");

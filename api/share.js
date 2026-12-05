@@ -1,4 +1,4 @@
-const DB = "https://darbarhigh-4c642-default-rtdb.firebaseio.com";
+const admin = require("./_admin");
 const FALLBACK_SITE = "https://durbar-plus2.vercel.app";
 const TICK_PATH = "M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z";
 
@@ -29,31 +29,18 @@ function cloudinaryImage(url, transform) {
   return url.replace("/image/upload/", "/image/upload/" + transform + "/");
 }
 
-function videoThumbnail(videoUrl) {
-  if (!videoUrl || videoUrl.indexOf("res.cloudinary.com") === -1 || videoUrl.indexOf("/video/upload/") === -1) return "";
-  return videoUrl
-    .replace("/video/upload/", "/video/upload/so_0,w_1200,h_630,c_fill,q_auto,f_jpg/")
-    .replace(/\.[a-zA-Z0-9]{2,4}(\?.*)?$/, ".jpg");
-}
-
 function postPreviewImage(postImage) {
   if (!postImage) return "";
   return cloudinaryImage(postImage, "w_1200,h_630,c_fill,g_auto,q_auto,f_jpg");
 }
 
-async function loadValue(path) {
+async function getDocData(path) {
   try {
-    const res = await fetch(DB + "/" + path + ".json");
-    if (!res.ok) return null;
-    return await res.json();
+    const snap = await admin.firestore().doc(path).get();
+    return snap.exists ? snap.data() || {} : null;
   } catch (e) {
     return null;
   }
-}
-
-async function loadNode(path) {
-  const data = await loadValue(path);
-  return data && typeof data === "object" ? data : null;
 }
 
 function str(value) {
@@ -80,23 +67,15 @@ function isPublicPrivacy(raw) {
 }
 
 async function loadPost(id) {
-  const key = encodeURIComponent(id);
-  const results = await Promise.all([
-    loadValue("posts/" + key + "/authorUid"),
-    loadValue("posts/" + key + "/text"),
-    loadValue("posts/" + key + "/imageUrl"),
-    loadValue("posts/" + key + "/authorRole"),
-    loadValue("posts/" + key + "/createdAt"),
-    loadValue("posts/" + key + "/photos"),
-    loadValue("posts/" + key + "/privacy")
-  ]);
+  const data = await getDocData("posts/" + id);
+  if (!data) return null;
 
-  const authorUid = str(results[0]);
-  const text = str(results[1]);
-  const photos = photoList(results[5], results[2]);
-  const authorRole = str(results[3]);
-  const createdAt = typeof results[4] === "number" ? results[4] : 0;
-  const restricted = !isPublicPrivacy(results[6]);
+  const authorUid = str(data.authorUid);
+  const text = str(data.text);
+  const photos = photoList(data.photos, data.imageUrl);
+  const authorRole = str(data.authorRole);
+  const createdAt = typeof data.createdAt === "number" ? data.createdAt : 0;
+  const restricted = !isPublicPrivacy(data.privacy);
 
   if (!authorUid && !text && !photos.length) return null;
 
@@ -104,13 +83,11 @@ async function loadPost(id) {
   let role = authorRole;
 
   if (authorUid && /^[A-Za-z0-9_-]{1,128}$/.test(authorUid)) {
-    const uKey = encodeURIComponent(authorUid);
-    const user = await Promise.all([
-      loadValue("users/" + uKey + "/fullName"),
-      loadValue("users/" + uKey + "/role")
-    ]);
-    authorName = str(user[0]);
-    if (!role) role = str(user[1]);
+    const user = await getDocData("users/" + authorUid);
+    if (user) {
+      authorName = str(user.fullName);
+      if (!role) role = str(user.role);
+    }
   }
 
   return {
@@ -130,16 +107,12 @@ function capitalize(text) {
 }
 
 async function loadUser(uid) {
-  const key = encodeURIComponent(uid);
-  const results = await Promise.all([
-    loadValue("users/" + key + "/fullName"),
-    loadValue("users/" + key + "/profileImageUrl"),
-    loadValue("users/" + key + "/role")
-  ]);
+  const data = await getDocData("users/" + uid);
+  if (!data) return null;
 
-  const name = str(results[0]).trim();
-  const photo = str(results[1]);
-  const role = str(results[2]).trim();
+  const name = str(data.fullName).trim();
+  const photo = str(data.profileImageUrl);
+  const role = str(data.role).trim();
 
   if (!name && !photo && !role) return null;
 
@@ -256,39 +229,6 @@ function renderPost(site, id, post) {
   }), html, target);
 }
 
-function renderShort(site, id, short) {
-  const defaultImage = site + "/favicon.png";
-  const pageUrl = site + "/shorts/" + id;
-  const target = id === "invalid" ? "/" : "/shorts/?id=" + encodeURIComponent(id);
-  const shortTitle = short && short.title ? shorten(short.title, 90) : "";
-  const subject = short && short.relatedSubject ? short.relatedSubject : "";
-  const thumb = short ? videoThumbnail(short.videoUrl) : "";
-  const title = shortTitle || "Short on Durbar";
-  const description = shortTitle && subject
-    ? subject + " • Watch this short on Durbar"
-    : "Watch this short on Durbar";
-  const image = thumb || defaultImage;
-
-  const html =
-    '<div class="card">' +
-    (thumb ? '<img class="media" src="' + esc(thumb) + '" alt="">' : "") +
-    (subject ? '<div class="tag">' + esc(subject) + "</div>" : "") +
-    '<p class="text">' + esc(title) + "</p>" +
-    '<a class="btn" href="' + esc(target) + '">Watch short</a>' +
-    '<div class="brand">Durbar Learning Platform</div></div>';
-
-  return wrapPage(site, title, metaTags({
-    title: title,
-    description: description,
-    image: image,
-    imageWidth: 1200,
-    imageHeight: 630,
-    pageUrl: pageUrl,
-    type: "website",
-    twitterCard: thumb ? "summary_large_image" : "summary"
-  }), html, target);
-}
-
 function renderUser(site, id, user) {
   const defaultImage = site + "/favicon.png";
   const pageUrl = site + "/user/" + id;
@@ -350,9 +290,36 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  if (type === "shorts") {
-    const short = validId ? await loadNode("shorts/" + encodeURIComponent(id)) : null;
-    res.status(200).send(renderShort(site, validId ? id : "invalid", short));
+  if (type === "card") {
+    const empty = { name: "Durbar", photo: "", text: "Open this post in the Durbar app" };
+    let card = empty;
+    if (validId) {
+      const post = await getDocData("posts/" + id);
+      if (post) {
+        const authorUid = str(post.authorUid);
+        const text = str(post.text);
+        const privacy = String(post.privacy == null || post.privacy === "" ? "everyone" : post.privacy).trim().toLowerCase();
+        if (authorUid || text) {
+          let name = "";
+          let photo = "";
+          if (authorUid && /^[A-Za-z0-9_-]{1,128}$/.test(authorUid)) {
+            const user = await getDocData("users/" + authorUid);
+            if (user) {
+              name = str(user.fullName);
+              photo = str(user.profileImageUrl);
+            }
+          }
+          card = {
+            name: name || "Durbar User",
+            photo: photo,
+            text: privacy !== "everyone" ? "Open this post in the Durbar app" : text
+          };
+        }
+      }
+    }
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+    res.status(200).send(JSON.stringify(card));
     return;
   }
 

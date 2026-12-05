@@ -83,19 +83,23 @@ async function loadProfile(session) {
     }
   } catch (e) {}
 
-  const base = String(process.env.FIREBASE_DATABASE_URL || "").replace(/\/+$/, "");
-  if (base) {
+  const projectId = process.env.FIREBASE_PROJECT_ID || "";
+  if (projectId) {
     try {
       const r = await fetch(
-        base + "/users/" + encodeURIComponent(session.uid) + ".json?auth=" + encodeURIComponent(session.idToken)
+        "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(projectId) +
+          "/databases/(default)/documents/users/" + encodeURIComponent(session.uid),
+        { headers: { Authorization: "Bearer " + session.idToken } }
       );
       if (r.ok) {
-        const u = await r.json();
-        if (u) {
-          if (typeof u.fullName === "string" && u.fullName.trim()) name = u.fullName.trim();
-          if (typeof u.profileImageUrl === "string" && u.profileImageUrl) photo = u.profileImageUrl;
-          if (!email && typeof u.email === "string") email = u.email;
-        }
+        const doc = await r.json();
+        const f = (doc && doc.fields) || {};
+        const text = function (key) {
+          return f[key] && typeof f[key].stringValue === "string" ? f[key].stringValue : "";
+        };
+        if (text("fullName").trim()) name = text("fullName").trim();
+        if (text("profileImageUrl")) photo = text("profileImageUrl");
+        if (!email && text("email")) email = text("email");
       }
     } catch (e) {}
   }

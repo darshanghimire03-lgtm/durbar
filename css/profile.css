@@ -41,12 +41,6 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; color: #11182
 .post-foot { margin-top: 12px; padding-top: 8px; border-top: 1.5px solid #cfd9ec; display: flex; align-items: center; gap: 6px; font-weight: 700; color: #1c2333; font-size: 1rem; }
 .post-foot svg { width: 26px; height: 26px; stroke: #8a94a8; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .post-foot svg.liked { fill: var(--like); stroke: var(--like); }
-.short-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.short-tile { position: relative; display: block; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: #d9e3f6; text-decoration: none; }
-.short-tile img, .short-tile video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.short-meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 8px 8px 8px; background: linear-gradient(to top, rgba(12, 31, 74, 0.8), rgba(12, 31, 74, 0)); color: #ffffff; font-size: 0.78rem; font-weight: 600; }
-.short-meta .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.short-meta .v { margin-top: 2px; font-weight: 500; opacity: 0.85; }
 .toast { position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); background: var(--navy); color: #ffffff; padding: 12px 20px; border-radius: 999px; font-size: 0.95rem; font-weight: 500; max-width: 90%; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 60; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 [hidden] { display: none !important; }
@@ -102,20 +96,16 @@ body { overflow-x: hidden; min-height: 100vh; min-height: 100dvh; }
   .msg-btn { height: 46px; padding: 0 16px; font-size: 1rem; }
   .tabs, .content { padding-left: 14px; padding-right: 14px; }
   .tab { padding: 0 16px; }
-  .short-grid { gap: 6px; }
   .feed { padding-left: 12px; padding-right: 12px; }
 }
 @media (min-width: 640px) {
   body { max-width: 760px; }
   .top-bar, .profile, .o-profile, .tabs, .content, .feed { padding-left: 24px; padding-right: 24px; }
-  .short-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .avatar { width: 104px; height: 104px; }
 }
 @media (min-width: 1024px) {
-  .short-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .post-list, .feed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .short-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .post-list, .feed { grid-template-columns: minmax(0, 1fr); }
 }

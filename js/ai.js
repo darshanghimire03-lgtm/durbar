@@ -847,7 +847,7 @@ function voice() {
 }
 
 function loadProfile() {
-  if (typeof auth === 'undefined' || typeof db === 'undefined') return;
+  if (typeof auth === 'undefined' || typeof fs === 'undefined') return;
   auth.onAuthStateChanged(user => {
     if (!user) return;
     const fallback = user.displayName || '';
@@ -855,7 +855,7 @@ function loadProfile() {
       profile.fullName = fallback;
       greet();
     }
-    db.ref('users').child(user.uid).once('value').then(snap => {
+    docGet('users/' + user.uid).then(snap => {
       const u = snap.val() || {};
       profile = {
         fullName: typeof u.fullName === 'string' && u.fullName.trim() ? u.fullName.trim() : fallback,

@@ -129,8 +129,8 @@
   }
 
   function checkInvite() {
-    return db.ref("invite/proflinks").child(profToken).once("value").then(function (snap) {
-      var v = snap.val();
+    return docGet("invite/proflinks").then(function (snap) {
+      var v = snap.child(profToken).val();
       return !!v && v.accessToken === profToken;
     });
   }
@@ -199,24 +199,24 @@
   }
 
   function createBaseProfile(user, role, token) {
-    var ref = db.ref("users").child(user.uid);
-    return ref.once("value").then(function (snap) {
+    var ref = fs.doc("users/" + user.uid);
+    return docGet("users/" + user.uid).then(function (snap) {
       var old = snap.val() || {};
       var data = {
         uid: user.uid,
         email: user.email || old.email || "",
         role: role || old.role || "student",
-        createdAt: old.createdAt || firebase.database.ServerValue.TIMESTAMP,
+        createdAt: old.createdAt || now(),
         fullName: old.fullName || user.displayName || "",
         phone: old.phone || "",
         gender: old.gender || "",
         profileImageUrl: old.profileImageUrl || user.photoURL || ""
       };
       if (token) data.inviteToken = token;
-      return ref.update(data);
+      return ref.set(data, { merge: true });
     }).then(function () {
       if (!token) return;
-      return ref.child("inviteToken").remove().catch(function () {});
+      return ref.update({ inviteToken: FieldValue.delete() }).catch(function () {});
     });
   }
 
@@ -242,7 +242,7 @@
 
   function route(user) {
     checking = true;
-    db.ref("users").child(user.uid).once("value").then(function (snap) {
+    docGet("users/" + user.uid).then(function (snap) {
       if (isComplete(snap.val())) {
         finish(user);
         return;

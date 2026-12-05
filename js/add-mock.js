@@ -17,7 +17,7 @@
   var filePick = document.getElementById("amFile");
   var toastEl = null;
   var toastTimer = null;
-  var userRef = null;
+  var userUnsub = null;
   var mocksStarted = false;
   var state = {
     currentUser: null,
@@ -252,7 +252,7 @@
 
   function removeQuestion(q) {
     var nodeKey = q.nodeKey || cleanKey(q.subject);
-    return db.ref("mocks").child(nodeKey).child("questions").child(q.questionId).remove();
+    return deleteMapEntry("mocks/" + nodeKey, ["questions", q.questionId]);
   }
 
   function loadImage(file) {
@@ -480,8 +480,8 @@
 
   function saveQuestion(input) {
     var nodeKey = input.nodeKey || cleanKey(input.subject);
-    var nodeRef = db.ref("mocks").child(nodeKey);
-    var id = input.existingId || nodeRef.child("questions").push().key;
+    var docPath = "mocks/" + nodeKey;
+    var id = input.existingId || newId("mocks");
     if (!id) return Promise.reject(new Error("Could not create question id"));
 
     var question = {
@@ -500,8 +500,8 @@
       question.photos.length <= MAX_PHOTOS;
     if (!valid) return Promise.reject(new Error("Invalid question"));
 
-    return nodeRef.child("subject").set(input.subject).then(function () {
-      return nodeRef.child("questions").child(id).set(question);
+    return fs.doc(docPath).set({ subject: input.subject }, { merge: true }).then(function () {
+      return setMapEntry(docPath, ["questions", id], question);
     });
   }
 
@@ -513,9 +513,8 @@
     if (!user) return;
     state.currentUser = user;
 
-    if (userRef) userRef.off();
-    userRef = db.ref("users").child(user.uid);
-    userRef.on("value", function (snap) {
+    if (userUnsub) userUnsub();
+    userUnsub = docWatch("users/" + user.uid, function (snap) {
       state.user = snap.val();
       state.userLoaded = true;
       render();
@@ -527,7 +526,7 @@
 
     if (!mocksStarted) {
       mocksStarted = true;
-      db.ref("mocks").on("value", function (snap) {
+      colWatch("mocks", function (snap) {
         state.mocks = snap.val() || {};
         state.mocksLoaded = true;
         render();

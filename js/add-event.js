@@ -98,8 +98,10 @@
   }
   function loadEditing() {
     if (!editPath) return Promise.resolve(null);
-    return db.ref("calendar/" + editPath).once("value").then(function (snap) {
-      var v = snap.val();
+    var editParts = editPath.split("/");
+    return docGet("calendar/" + editParts[0]).then(function (docSnapshot) {
+      var v = docSnapshot.val();
+      for (var i = 1; i < editParts.length && v && typeof v === "object"; i++) v = v[editParts[i]];
       if (!v) return null;
       var parts = editPath.split("/");
       if (parts[0] === NATIONAL_NODE) {
@@ -130,10 +132,14 @@
   }
   function saveEvent(ev, previousPath) {
     var newPath = pathFor(ev);
-    var updates = {};
-    if (previousPath && previousPath !== newPath) updates[previousPath] = null;
-    updates[newPath] = toDbMap(ev);
-    return db.ref("calendar").update(updates);
+    var batch = fs.batch();
+    if (previousPath && previousPath !== newPath) {
+      var prev = previousPath.split("/");
+      batch.update(fs.doc("calendar/" + prev[0]), fieldPathOf(prev.slice(1)), FieldValue.delete());
+    }
+    var next = newPath.split("/");
+    batch.set(fs.doc("calendar/" + next[0]), nestedValue(next.slice(1), toDbMap(ev)), { mergeFields: [fieldPathOf(next.slice(1))] });
+    return batch.commit();
   }
 
   function pickMonthDay(m0, d0, cb) {
@@ -355,7 +361,7 @@
         startKey = bsKey(date.year, date.month, date.day);
         endKey = startKey;
       }
-      var id = type === "national_day" ? pad(date.month) + "-" + pad(date.day) : (editing && editing.type !== "national_day" ? editing.id : db.ref("calendar").push().key);
+      var id = type === "national_day" ? pad(date.month) + "-" + pad(date.day) : (editing && editing.type !== "national_day" ? editing.id : newId("calendar"));
       var ev = {
         id: id,
         type: type,
@@ -403,8 +409,8 @@
   auth.onAuthStateChanged(function (user) {
     if (!user) return;
     currentUser = user;
-    db.ref("users").child(user.uid).child("role").once("value").then(function (snap) {
-      var v = snap.val();
+    docGet("users/" + user.uid).then(function (snap) {
+      var v = (snap.val() || {}).role;
       var role = typeof v === "string" ? v.trim().toLowerCase() : "";
       if (ROLES.indexOf(role) === -1) { denied("Only captain or professor can add or edit events."); return; }
       if (!pYear) { denied("Missing date. Open this page from the calendar."); return; }

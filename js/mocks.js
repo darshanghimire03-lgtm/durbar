@@ -474,7 +474,7 @@
     state.uid = user && user.uid ? user.uid : "guest";
     render();
 
-    db.ref("mocks").on("value", function (snap) {
+    colWatch("mocks", function (snap) {
       state.mocks = snap.val() || {};
       state.loaded = true;
       onMocksChanged();
@@ -486,7 +486,7 @@
     });
 
     if (user) {
-      db.ref("users").child(user.uid).on("value", function (snap) {
+      docWatch("users/" + user.uid, function (snap) {
         state.user = snap.val();
         if (state.screen === "subjects") renderSubjects();
       }, function () {

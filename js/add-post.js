@@ -285,18 +285,18 @@
       renderGrid();
     }).then(function () {
       postBtn.textContent = "Posting...";
-      var ref = db.ref("posts").push();
+      var postId = newId("posts");
       var data = {
-        postId: ref.key,
+        postId: postId,
         authorUid: currentUser.uid,
         text: text,
-        createdAt: firebase.database.ServerValue.TIMESTAMP,
+        createdAt: now(),
         privacy: audience
       };
       if (items.length) {
         data.photos = items.map(function (it) { return it.url; });
       }
-      return ref.set(data);
+      return fs.doc("posts/" + postId).set(data);
     }).then(function () {
       location.replace(HOME_URL);
     }).catch(function (err) {
@@ -332,7 +332,7 @@
     started = true;
     currentUser = user;
 
-    db.ref("users").child(user.uid).once("value").then(function (snap) {
+    docGet("users/" + user.uid).then(function (snap) {
       return snap.val() || {};
     }).catch(function () {
       return {};

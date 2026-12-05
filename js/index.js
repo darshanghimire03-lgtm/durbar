@@ -4,18 +4,16 @@
   var MOCKS_URL = "layout/mocks.html";
   var CALENDER_URL = "layout/calender.html";
   var SUBJECT_URL = "/html/subject.html";
-  var SHORTS_URL = "/html/shorts.html";
-  var TAB_SCRIPTS = ["js/post.js", "js/shorts.js", "js/subject.js", "js/mocks.js", "js/calender.js"];
-  var TAB_PATHS = { home: "/home/", shorts: "/shorts/", subject: "/subject/", mock: "/mock/", calender: "/calendar/" };
-  var PATH_TABS = { home: "home", shorts: "shorts", subject: "subject", mock: "mock", calendar: "calender" };
+  var TAB_SCRIPTS = ["js/post.js", "js/subject.js", "js/mocks.js", "js/calender.js"];
+  var TAB_PATHS = { home: "/home/", subject: "/subject/", mock: "/mock/", calender: "/calendar/" };
+  var PATH_TABS = { home: "home", subject: "subject", mock: "mock", calendar: "calender" };
 
   function tabFromPath() {
-    var m = location.pathname.match(/^\/(home|shorts|subject|mock|calendar)\/?$/);
+    var m = location.pathname.match(/^\/(home|subject|mock|calendar)\/?$/);
     return m ? PATH_TABS[m[1]] : "";
   }
 
   function tabFromLegacyUrl() {
-    if (location.hash === "#shorts" || new URLSearchParams(location.search).get("short")) return "shorts";
     if (location.hash === "#subject") return "subject";
     if (location.hash === "#mock") return "mock";
     if (location.hash === "#calender") return "calender";
@@ -69,7 +67,7 @@
     var feed = document.getElementById("feed");
     if (!feed) return;
     var detail = err && err.message ? err.message : "";
-    if (typeof auth === "undefined" || typeof db === "undefined") {
+    if (typeof auth === "undefined" || typeof fs === "undefined") {
       detail = "Firebase is not configured. Check the Vercel environment variables.";
     }
     console.error("Boot failed", err);
@@ -116,15 +114,13 @@
     fetchText(NAV_URL),
     fetchOptional(MOCKS_URL),
     fetchOptional(CALENDER_URL),
-    fetchText(SUBJECT_URL),
-    fetchText(SHORTS_URL)
+    fetchText(SUBJECT_URL)
   ]).then(function (parts) {
     mount("headerSlot", parts[0]);
     mount("navSlot", parts[1]);
     mount("mockSlot", parts[2]);
     mount("calenderSlot", parts[3]);
     mount("subjectSlot", parts[4]);
-    mount("shortsSlot", parts[5]);
     return loadTabScripts();
   }).then(initApp).catch(showBootError);
 
@@ -134,8 +130,7 @@
       home: document.getElementById("view-home"),
       subject: document.getElementById("view-subject"),
       mock: document.getElementById("view-mock"),
-      calender: document.getElementById("view-calender"),
-      shorts: document.getElementById("view-shorts")
+      calender: document.getElementById("view-calender")
     };
     var tabButtons = document.querySelectorAll(".nav-item[data-view]");
     var started = false;
@@ -147,7 +142,6 @@
       Object.keys(views).forEach(function (key) {
         views[key].classList.toggle("active", key === target);
       });
-      document.documentElement.classList.toggle("shorts-mode", target === "shorts");
       if (tabs[target] && tabs[target].show) tabs[target].show();
       window.scrollTo(0, 0);
     }
@@ -187,7 +181,6 @@
       safeStart("subject", user);
       safeStart("mock", user);
       safeStart("calender", user);
-      safeStart("shorts", user);
       var initial = tabFromPath() || tabFromLegacyUrl() || "home";
       if (initial !== "home") select(initial);
       setTabUrl(initial, true);

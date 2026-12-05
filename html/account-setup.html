@@ -218,7 +218,7 @@ form { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="/firebase-config.js"></script>
 <script>
@@ -473,15 +473,15 @@ form { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
   }
 
   function saveProfile(photoUrl) {
-    var ref = db.ref("users").child(currentUser.uid);
+    var ref = fs.doc("users/" + currentUser.uid);
     var fullName = nameInput.value.trim();
-    return ref.once("value").then(function (snap) {
+    return docGet("users/" + currentUser.uid).then(function (snap) {
       var old = snap.val() || {};
       var data = {
         uid: currentUser.uid,
         email: currentUser.email || old.email || "",
         role: old.role || "student",
-        createdAt: old.createdAt || firebase.database.ServerValue.TIMESTAMP
+        createdAt: old.createdAt || now()
       };
       if (!locked.fullName) data.fullName = fullName;
       if (!locked.phone) data.phone = "+977 " + phoneInput.value.trim();
@@ -492,7 +492,7 @@ form { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
       if (!locked.photo) {
         data.profileImageUrl = photoUrl !== null ? photoUrl : (old.profileImageUrl || currentUser.photoURL || "");
       }
-      return ref.update(data);
+      return ref.set(data, { merge: true });
     }).then(function () {
       if (locked.fullName) return;
       return currentUser.updateProfile({ displayName: fullName }).catch(function () {});
@@ -581,7 +581,7 @@ form { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
     currentUser = user;
     buildSubjects();
 
-    db.ref("users").child(user.uid).once("value").then(function (snap) {
+    docGet("users/" + user.uid).then(function (snap) {
       var p = snap.val() || {};
       if (isComplete(p)) {
         location.replace(nextUrl);

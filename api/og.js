@@ -2,7 +2,6 @@ import { ImageResponse } from "@vercel/og";
 
 export const config = { runtime: "edge" };
 
-const DB = "https://darbarhigh-4c642-default-rtdb.firebaseio.com";
 const WIDTH = 1200;
 const HEIGHT = 630;
 const FONT_LATIN = "https://cdn.jsdelivr.net/fontsource/fonts/roboto@latest/latin-700-normal.woff";
@@ -16,16 +15,6 @@ function str(value) {
 function shorten(text, max) {
   const clean = String(text || "").replace(/\s+/g, " ").trim();
   return clean.length > max ? clean.slice(0, max - 1).trimEnd() + "\u2026" : clean;
-}
-
-async function loadValue(path) {
-  try {
-    const res = await fetch(DB + "/" + path + ".json");
-    if (!res.ok) return null;
-    return await res.json();
-  } catch (e) {
-    return null;
-  }
 }
 
 function loadFont(url) {
@@ -111,36 +100,21 @@ async function avatarData(url) {
   }
 }
 
-async function loadCard(id) {
+async function loadCard(id, origin) {
   const empty = { name: "Durbar", photo: "", text: "Open this post in the Durbar app" };
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return empty;
-  const key = encodeURIComponent(id);
-  const post = await Promise.all([
-    loadValue("posts/" + key + "/authorUid"),
-    loadValue("posts/" + key + "/text"),
-    loadValue("posts/" + key + "/privacy")
-  ]);
-  const authorUid = str(post[0]);
-  const text = str(post[1]);
-  const privacy = String(post[2] == null || post[2] === "" ? "everyone" : post[2]).trim().toLowerCase();
-  if (!authorUid && !text) return empty;
-
-  let name = "";
-  let photo = "";
-  if (authorUid && /^[A-Za-z0-9_-]{1,128}$/.test(authorUid)) {
-    const uKey = encodeURIComponent(authorUid);
-    const user = await Promise.all([
-      loadValue("users/" + uKey + "/fullName"),
-      loadValue("users/" + uKey + "/profileImageUrl")
-    ]);
-    name = str(user[0]);
-    photo = str(user[1]);
+  try {
+    const res = await fetch(origin + "/api/share?type=card&id=" + encodeURIComponent(id));
+    if (!res.ok) return empty;
+    const data = await res.json();
+    return {
+      name: str(data.name) || "Durbar",
+      photo: str(data.photo),
+      text: str(data.text) || empty.text
+    };
+  } catch (e) {
+    return empty;
   }
-
-  if (privacy !== "everyone") {
-    return { name: name || "Durbar User", photo: photo, text: "Open this post in the Durbar app" };
-  }
-  return { name: name || "Durbar User", photo: photo, text: text };
 }
 
 function node(type, style, children, extra) {
@@ -198,7 +172,7 @@ export default async function handler(request) {
   const url = new URL(request.url);
   try {
     const id = (url.searchParams.get("id") || "").trim();
-    const card = await loadCard(id);
+    const card = await loadCard(id, url.origin);
     const results = await Promise.all([avatarData(card.photo), getFonts(card.text + card.name)]);
     const options = {
       width: WIDTH,

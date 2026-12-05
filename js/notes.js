@@ -89,7 +89,7 @@
                   "&subjectKey=" + encodeURIComponent(subjectKey);
 
   function setupAddButton(user) {
-    db.ref("users").child(user.uid).once("value").then(function (snap) {
+    docGet("users/" + user.uid).then(function (snap) {
       var u = snap.val() || {};
       var role = String(u.role || "").trim().toLowerCase();
       var assigned = String(u.assignedSubject || "").trim();
@@ -291,7 +291,7 @@
     comingSoonEl.style.display = hasNotes ? "none" : "block";
   }
 
-  notesRef(subjectKey, unitId).once("value")
+  notesGet(subjectKey, unitId)
     .then(function (snapshot) {
       var notes = [];
       snapshot.forEach(function (child) {

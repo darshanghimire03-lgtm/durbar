@@ -71,7 +71,7 @@
     return li;
   }
 
-  unitsRef(subjectKey).once("value")
+  unitsGet(subjectKey)
     .then(function (snapshot) {
       var units = [];
       snapshot.forEach(function (child) {

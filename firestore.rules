@@ -1,0 +1,84 @@
+rules_version = '2';
+
+// Starting point for the Durbar web app. Review against your own data before publishing.
+// The Admin SDK used by /api/* bypasses these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function role() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        ? string(profile().get('role', '')).lower()
+        : '';
+    }
+
+    function isStaff() {
+      return role() in ['professor', 'moderator'];
+    }
+
+    function isCalendarEditor() {
+      return role() in ['captain', 'professor'];
+    }
+
+    function validInvite(token) {
+      return token is string
+        && exists(/databases/$(database)/documents/invite/proflinks)
+        && get(/databases/$(database)/documents/invite/proflinks).data.get(token, {}).get('accessToken', '') == token;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid
+        && (request.resource.data.get('role', 'student') == 'student'
+            || validInvite(request.resource.data.get('inviteToken', null)));
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.get('role', '') == resource.data.get('role', '')
+        && (!('assignedSubject' in resource.data)
+            || request.resource.data.assignedSubject == resource.data.assignedSubject);
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /posts/{postId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.authorUid == request.auth.uid;
+      allow update: if signedIn() && (
+        resource.data.authorUid == request.auth.uid
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'comments'])
+      );
+      allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
+    }
+
+    match /mocks/{nodeKey} {
+      allow read: if signedIn();
+      allow write: if isStaff();
+    }
+
+    match /calendar/{docId} {
+      allow read: if signedIn();
+      allow write: if isCalendarEditor();
+    }
+
+    match /units/{subjectKey}/unitItems/{unitId} {
+      allow read: if signedIn();
+      allow create, delete: if false;
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notes']);
+    }
+
+    match /units/{subjectKey} {
+      allow read: if signedIn();
+    }
+
+    match /invite/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

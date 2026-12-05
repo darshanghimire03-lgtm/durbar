@@ -1,5 +1,5 @@
 (function () {
-  var SHARE_TEXT = "Join me on Durbar for notes, posts and shorts made for students.";
+  var SHARE_TEXT = "Join me on Durbar for notes, posts and mock tests made for students.";
   var INVITE_TEXT = "I'm using Durbar to study with my classmates. Join me!";
 
   var APK_URL = "https://github.com/darshanghimire03-lgtm/durbar/releases/download/4.9/Durbar_4.9.apk";
@@ -47,7 +47,7 @@
     meName.textContent = fallbackName;
     if (user.photoURL) meAvatar.src = user.photoURL;
 
-    db.ref("users").child(user.uid).once("value").then(function (snap) {
+    docGet("users/" + user.uid).then(function (snap) {
       var u = snap.val() || {};
       if (typeof u.fullName === "string" && u.fullName.trim()) {
         meName.textContent = u.fullName.trim();

@@ -1,7 +1,6 @@
 (function () {
   var SVG_NS = "http://www.w3.org/2000/svg";
   var HEART_PATH = "M12 20.5l-1.2-1.08C6 15.2 3 12.5 3 9a4.6 4.6 0 0 1 4.7-4.7c1.6 0 3.1.8 4.3 2.2 1.2-1.4 2.7-2.2 4.3-2.2A4.6 4.6 0 0 1 21 9c0 3.5-3 6.2-7.8 10.42L12 20.5z";
-  var SHORT_OWNER_FIELDS = ["uploaderUid", "uploadedBy", "authorUid", "uid", "userId", "ownerUid", "createdBy"];
   var LOAD_TIMEOUT_MS = 12000;
   var POST_TEMPLATE_URL = "/html/item_post.html";
 
@@ -29,7 +28,7 @@
   var currentUser = null;
   var displayName = "";
   var activeTab = "posts";
-  var cache = { posts: null, shorts: null };
+  var cache = { posts: null };
   var otherUid = "";
   var otherInfo = { name: "", role: "", photo: "" };
   var otherPosts = [];
@@ -56,13 +55,6 @@
     if (!ms || typeof ms !== "number") return "";
     var d = new Date(ms);
     return d.toLocaleDateString("en-US", { month: "long" }) + " " + String(d.getDate()).padStart(2, "0") + ", " + d.getFullYear();
-  }
-
-  function formatViews(n) {
-    n = n || 0;
-    if (n >= 1000000) return (n / 1000000).toFixed(1) + "M";
-    if (n >= 1000) return (n / 1000).toFixed(1) + "K";
-    return String(n);
   }
 
   function capitalize(s) {
@@ -96,13 +88,6 @@
     if (typeof l === "number") return { count: l, liked: false };
     if (typeof post.likeCount === "number") return { count: post.likeCount, liked: false };
     return { count: 0, liked: false };
-  }
-
-  function videoThumb(videoUrl) {
-    if (!videoUrl || videoUrl.indexOf("res.cloudinary.com") === -1 || videoUrl.indexOf("/video/upload/") === -1) return "";
-    return videoUrl
-      .replace("/video/upload/", "/video/upload/so_0,w_400,h_700,c_fill,q_auto,f_jpg/")
-      .replace(/\.[a-zA-Z0-9]{2,4}(\?.*)?$/, ".jpg");
   }
 
   function showState(message, withRetry, onRetry) {
@@ -168,42 +153,6 @@
     contentEl.appendChild(list);
   }
 
-  function renderShorts(shorts) {
-    if (!shorts.length) {
-      showState("No shorts yet", false);
-      return;
-    }
-    contentEl.textContent = "";
-    var grid = el("div", "short-grid");
-    shorts.forEach(function (s) {
-      var a = el("a", "short-tile");
-      a.href = "/shorts/?id=" + encodeURIComponent(s.shortId);
-
-      var thumb = videoThumb(s.videoUrl);
-      if (thumb) {
-        var img = document.createElement("img");
-        img.loading = "lazy";
-        img.alt = "";
-        img.src = thumb;
-        a.appendChild(img);
-      } else if (s.videoUrl) {
-        var video = document.createElement("video");
-        video.src = s.videoUrl;
-        video.preload = "metadata";
-        video.muted = true;
-        video.playsInline = true;
-        a.appendChild(video);
-      }
-
-      var meta = el("div", "short-meta");
-      meta.appendChild(el("div", "t", s.title || "Untitled"));
-      meta.appendChild(el("div", "v", formatViews(s.views) + " views"));
-      a.appendChild(meta);
-      grid.appendChild(a);
-    });
-    contentEl.appendChild(grid);
-  }
-
   function withTimeout(promise) {
     return new Promise(function (resolve, reject) {
       var timer = setTimeout(function () {
@@ -220,7 +169,9 @@
   }
 
   function fetchPosts(uid) {
-    return db.ref("posts").orderByChild("authorUid").equalTo(uid).once("value").then(function (snap) {
+    return colGet("posts", function (ref) {
+      return ref.where("authorUid", "==", uid);
+    }).then(function (snap) {
       var list = [];
       snap.forEach(function (child) {
         var v = child.val();
@@ -238,45 +189,21 @@
     });
   }
 
-  function fetchShorts(uid) {
-    return db.ref("shorts").once("value").then(function (snap) {
-      var list = [];
-      snap.forEach(function (child) {
-        var v = child.val();
-        if (!v || typeof v !== "object") return;
-        var mine = SHORT_OWNER_FIELDS.some(function (f) {
-          return v[f] === uid;
-        });
-        if (mine) {
-          var s = {};
-          for (var k in v) s[k] = v[k];
-          s.shortId = child.key;
-          list.push(s);
-        }
-      });
-      list.sort(function (a, b) {
-        return (b.uploadedDate || 0) - (a.uploadedDate || 0);
-      });
-      return list;
-    });
-  }
-
   function loadTab(tab) {
     if (!currentUser) return;
     var uid = currentUser.uid;
 
     if (cache[tab]) {
-      tab === "posts" ? renderPosts(cache[tab]) : renderShorts(cache[tab]);
+      renderPosts(cache[tab]);
       return;
     }
 
     showState("Loading...", false);
 
-    var request = tab === "posts" ? fetchPosts(uid) : fetchShorts(uid);
-    withTimeout(request).then(function (list) {
+    withTimeout(fetchPosts(uid)).then(function (list) {
       cache[tab] = list;
       if (activeTab !== tab) return;
-      tab === "posts" ? renderPosts(list) : renderShorts(list);
+      renderPosts(list);
     }).catch(function () {
       if (activeTab !== tab) return;
       showState("Couldn't load " + tab + ".", true, function () {
@@ -496,7 +423,7 @@
       }
     });
 
-    db.ref("users").child(uid).once("value").then(function (snap) {
+    docGet("users/" + uid).then(function (snap) {
       var u = snap.val() || {};
       otherInfo = {
         name: typeof u.fullName === "string" ? u.fullName.trim() : "",
@@ -520,7 +447,7 @@
     var fallbackName = user.displayName || (user.email ? user.email.split("@")[0] : "");
     applyProfile(fallbackName, "", user.photoURL || "");
 
-    db.ref("users").child(user.uid).once("value").then(function (snap) {
+    docGet("users/" + user.uid).then(function (snap) {
       var u = snap.val() || {};
       applyProfile(
         typeof u.fullName === "string" && u.fullName.trim() ? u.fullName.trim() : fallbackName,
@@ -609,7 +536,7 @@
     changeLabel.textContent = "Uploading...";
 
     resizeImage(file, 640).then(uploadToImgbb).then(function (url) {
-      return db.ref("users").child(currentUser.uid).update({ profileImageUrl: url }).then(function () {
+      return fs.doc("users/" + currentUser.uid).set({ profileImageUrl: url }, { merge: true }).then(function () {
         avatarEl.src = url;
         showToast("Profile photo updated");
       });
