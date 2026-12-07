@@ -17,6 +17,8 @@
   var nextUrl = readNext();
   var profToken = readProfToken();
   var inviteOk = false;
+  var authSeen = false;
+  var leavingSession = false;
   var restoreFailed = readRestoreFlag();
 
   function readRestoreFlag() {
@@ -637,11 +639,31 @@
     show: show,
     hide: hide,
     nextUrl: nextUrl,
-    isBusy: function () { return busy || checking || redirecting; },
+    isBusy: function () { return busy || checking || redirecting || leavingSession; },
     onComplete: function (fn) { handlers.push(fn); }
   };
 
   auth.onAuthStateChanged(function (user) {
+    var firstCall = !authSeen;
+    authSeen = true;
+
+    // Opening a professor invite link while already logged in: sign out first so the signup form shows.
+    if (profToken && user && firstCall && !signingUp) {
+      leavingSession = true;
+      clearDomainSession().then(function () {
+        return auth.signOut();
+      }).catch(function () {}).then(function () {
+        leavingSession = false;
+        if (!auth.currentUser) {
+          checking = false;
+          redirecting = false;
+          if (ui) ui.reset();
+          show();
+        }
+      });
+      return;
+    }
+
     if (!user) {
       checking = false;
       redirecting = false;
@@ -649,7 +671,7 @@
       show();
       return;
     }
-    if (signingUp) return;
+    if (signingUp || leavingSession) return;
     route(user);
   });
 })();
