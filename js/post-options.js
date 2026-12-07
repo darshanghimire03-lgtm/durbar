@@ -1,7 +1,10 @@
 (function () {
+  if (window.PostOptions) return;
+
   var SHEET_URL = "/html/post_option_sheet.html";
   var CSS_URL = "/css/post-options.css";
   var EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
+  var CRITICAL_CSS = "#poWrap{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,26,61,.45)}#poWrap[hidden]{display:none}#poSheet{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:#fff;border-radius:28px 28px 0 0;padding:0 18px 20px}.po-view[hidden]{display:none}.po-toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#1b2540;color:#fff;padding:12px 20px;border-radius:24px;z-index:120;font:500 14px Inter,system-ui,sans-serif}.po-toast[hidden]{display:none}html.po-lock{overflow:hidden}";
 
   var wrap = null;
   var loading = null;
@@ -16,12 +19,19 @@
   }
 
   function ensureCss() {
-    if (document.getElementById("poCss")) return;
-    var link = document.createElement("link");
-    link.id = "poCss";
-    link.rel = "stylesheet";
-    link.href = CSS_URL;
-    document.head.appendChild(link);
+    if (!document.getElementById("poCrit")) {
+      var style = document.createElement("style");
+      style.id = "poCrit";
+      style.textContent = CRITICAL_CSS;
+      document.head.appendChild(style);
+    }
+    if (!document.getElementById("poCss")) {
+      var link = document.createElement("link");
+      link.id = "poCss";
+      link.rel = "stylesheet";
+      link.href = CSS_URL;
+      document.head.appendChild(link);
+    }
   }
 
   function toast(message) {
@@ -37,11 +47,13 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       toastEl.hidden = true;
-    }, 3000);
+    }, 3200);
   }
 
   function pick(id) {
-    return wrap.querySelector("#" + id);
+    var node = wrap.querySelector("#" + id);
+    if (!node) throw new Error("post_option_sheet.html is missing #" + id);
+    return node;
   }
 
   function collect() {
@@ -203,17 +215,6 @@
     }
   }
 
-  function resetUi() {
-    showView("main");
-    els.state.hidden = false;
-    els.state.textContent = "Loading options...";
-    els.actions.hidden = true;
-    els.text.value = "";
-    els.chars.textContent = "0";
-    els.note.textContent = "";
-    setBusy(false);
-  }
-
   function setBusy(value) {
     state.busy = value;
     els.save.disabled = value;
@@ -225,6 +226,17 @@
     Array.prototype.forEach.call(els.audience.querySelectorAll("button"), function (b) {
       b.disabled = value;
     });
+  }
+
+  function resetUi() {
+    showView("main");
+    els.state.hidden = false;
+    els.state.textContent = "Loading options...";
+    els.actions.hidden = true;
+    els.text.value = "";
+    els.chars.textContent = "0";
+    els.note.textContent = "";
+    setBusy(false);
   }
 
   function sectionsOf(value) {
@@ -320,6 +332,14 @@
     document.dispatchEvent(new CustomEvent("durbar:post-deleted", { detail: { id: id } }));
   }
 
+  function close() {
+    if (!wrap) return;
+    wrap.hidden = true;
+    document.documentElement.classList.remove("po-lock");
+    state.id = "";
+    state.post = null;
+  }
+
   function save() {
     if (state.busy || !state.post) return;
     var text = els.text.value.trim();
@@ -391,29 +411,6 @@
     });
   }
 
-  function close() {
-    if (!wrap) return;
-    wrap.hidden = true;
-    document.documentElement.classList.remove("po-lock");
-    state.id = "";
-    state.post = null;
-  }
-
-  function open(postId) {
-    if (!postId) return;
-    mount().then(function () {
-      state.id = postId;
-      state.post = null;
-      resetUi();
-      wrap.hidden = false;
-      document.documentElement.classList.add("po-lock");
-      els.close.focus();
-      return loadPost();
-    }).catch(function () {
-      toast("Couldn't open post options.");
-    });
-  }
-
   function bind() {
     wrap.addEventListener("click", function (e) {
       if (e.target === wrap && !state.busy) close();
@@ -455,22 +452,44 @@
     if (wrap) return Promise.resolve(wrap);
     if (loading) return loading;
     ensureCss();
-    loading = fetch(SHEET_URL).then(function (res) {
-      if (!res.ok) throw new Error("sheet");
+    loading = fetch(SHEET_URL, { cache: "no-cache" }).then(function (res) {
+      if (!res.ok) throw new Error("Couldn't load " + SHEET_URL + " (" + res.status + ")");
       return res.text();
     }).then(function (html) {
       var holder = document.createElement("div");
       holder.innerHTML = html.trim();
-      wrap = holder.firstElementChild;
+      var root = holder.firstElementChild;
+      if (!root || root.id !== "poWrap") throw new Error("post_option_sheet.html must start with <div id=\"poWrap\" hidden>");
+      wrap = root;
       document.body.appendChild(wrap);
       collect();
       bind();
       return wrap;
     }).catch(function (err) {
       loading = null;
+      if (wrap) {
+        wrap.remove();
+        wrap = null;
+      }
       throw err;
     });
     return loading;
+  }
+
+  function open(postId) {
+    if (!postId) return Promise.resolve();
+    return mount().then(function () {
+      state.id = postId;
+      state.post = null;
+      resetUi();
+      wrap.hidden = false;
+      document.documentElement.classList.add("po-lock");
+      els.close.focus();
+      return loadPost();
+    }).catch(function (err) {
+      console.error("Post options failed", err);
+      toast("Couldn't open post options: " + (err && err.message ? err.message : "try again"));
+    });
   }
 
   document.addEventListener("click", function (e) {
@@ -483,6 +502,8 @@
     e.preventDefault();
     open(id);
   });
+
+  ensureCss();
 
   window.PostOptions = { open: open, close: close };
 })();
