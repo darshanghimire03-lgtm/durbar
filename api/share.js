@@ -310,8 +310,8 @@ function renderPost(site, id, post) {
   }), html, target);
 }
 
-function renderUnit(site, subjectName, unitName, unitId, unit) {
-  const pageUrl = site + "/" + encodeURIComponent(subjectName) + "/" + encodeURIComponent(unitName) + "/" + encodeURIComponent(unitId);
+function renderUnit(site, subjectName, unitId, unit) {
+  const pageUrl = site + "/" + encodeURIComponent(subjectName) + "/unit/" + encodeURIComponent(unitId);
   const target = unit
     ? "/html/notes.html?unitId=" + encodeURIComponent(unit.id) +
       "&unitName=" + encodeURIComponent(unit.name) +
@@ -320,7 +320,7 @@ function renderUnit(site, subjectName, unitName, unitId, unit) {
     : "/";
 
   const shownSubject = unit ? unit.subjectName : subjectName;
-  const shownUnit = unit ? unit.name : unitName;
+  const shownUnit = unit ? unit.name : "Unit";
   const title = unit ? shownUnit + " · " + shownSubject + " on Durbar" : "Unit on Durbar";
 
   const parts = [];
@@ -341,7 +341,7 @@ function renderUnit(site, subjectName, unitName, unitId, unit) {
   const html =
     '<div class="card">' +
     (unit ? '<div class="tag">' + esc(shownSubject) + "</div>" : "") +
-    '<div class="unit-title">' + esc(unit ? shownUnit : "Unit") + "</div>" +
+    '<div class="unit-title">' + esc(shownUnit) + "</div>" +
     (unit ? '<p class="text">' + esc(parts.join(" · ")) + "</p>" : '<p class="text">This unit could not be found.</p>') +
     (image ? '<img class="media" src="' + esc(image) + '" alt="">' : "") +
     '<a class="btn" href="' + esc(target) + '">' + (unit ? "View notes" : "Go to Durbar") + "</a>" +
@@ -422,9 +422,8 @@ module.exports = async function handler(req, res) {
 
   if (type === "unit") {
     const subject = decodeParam(req.query && req.query.subject);
-    const unitName = decodeParam(req.query && req.query.unit);
     const unit = validId && subject ? await loadUnit(subject, id) : null;
-    res.status(200).send(renderUnit(site, subject, unitName, validId ? id : "invalid", unit));
+    res.status(200).send(renderUnit(site, subject, validId ? id : "invalid", unit));
     return;
   }
 

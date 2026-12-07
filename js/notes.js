@@ -92,8 +92,7 @@
   function unitShareUrl() {
     var subject = subjectName || subjectKey;
     return window.location.origin + "/" +
-           encodeURIComponent(subject) + "/" +
-           encodeURIComponent(unitName) + "/" +
+           encodeURIComponent(subject) + "/unit/" +
            encodeURIComponent(unitId);
   }
 
