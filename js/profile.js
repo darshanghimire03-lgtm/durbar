@@ -3,7 +3,6 @@
   var HEART_PATH = "M12 20.5l-1.2-1.08C6 15.2 3 12.5 3 9a4.6 4.6 0 0 1 4.7-4.7c1.6 0 3.1.8 4.3 2.2 1.2-1.4 2.7-2.2 4.3-2.2A4.6 4.6 0 0 1 21 9c0 3.5-3 6.2-7.8 10.42L12 20.5z";
   var LOAD_TIMEOUT_MS = 12000;
   var POST_TEMPLATE_URL = "/html/item_post.html";
-  var OPTIONS_URL = "/js/post-options.js";
 
   var avatarEl = document.getElementById("avatar");
   var nameEl = document.getElementById("name");
@@ -35,7 +34,6 @@
   var otherPosts = [];
   var postTemplate = null;
   var templatePromise = null;
-  var optionsPromise = null;
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -51,36 +49,6 @@
     showToast._t = setTimeout(function () {
       toastEl.classList.remove("show");
     }, 3000);
-  }
-
-  function loadOptions() {
-    if (window.PostOptions) return Promise.resolve(window.PostOptions);
-    if (optionsPromise) return optionsPromise;
-    optionsPromise = new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = OPTIONS_URL;
-      s.onload = function () {
-        if (window.PostOptions) resolve(window.PostOptions);
-        else reject(new Error("post-options.js did not initialise"));
-      };
-      s.onerror = function () {
-        reject(new Error("Could not load " + OPTIONS_URL));
-      };
-      document.head.appendChild(s);
-    }).catch(function (err) {
-      optionsPromise = null;
-      console.error(err);
-      throw err;
-    });
-    return optionsPromise;
-  }
-
-  function openOptions(id) {
-    loadOptions().then(function (api) {
-      api.open(id);
-    }).catch(function () {
-      showToast("Couldn't open post options");
-    });
   }
 
   function formatDate(ms) {
@@ -135,7 +103,7 @@
     contentEl.appendChild(box);
   }
 
-  function dotsButton(postId) {
+  function dotsButton() {
     var btn = el("button", "menu-btn");
     btn.type = "button";
     btn.setAttribute("aria-label", "More");
@@ -156,10 +124,6 @@
       svg.appendChild(c);
     });
     btn.appendChild(svg);
-    btn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      openOptions(postId);
-    });
     return btn;
   }
 
@@ -177,7 +141,7 @@
     var date = formatDate(post.createdAt);
     if (post.editedAt) date = date ? date + " \u00b7 edited" : "edited";
     head.appendChild(el("div", "post-date", date));
-    head.appendChild(dotsButton(post.id));
+    head.appendChild(dotsButton());
     card.appendChild(head);
 
     if (post.text) {
@@ -350,14 +314,6 @@
     var card = postTemplate.cloneNode(true);
     card.dataset.postId = post.id;
 
-    var menuBtn = card.querySelector(".menu-btn");
-    if (menuBtn) {
-      menuBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        openOptions(post.id);
-      });
-    }
-
     var avatarImg = card.querySelector(".avatar-img");
     var avatarInitial = card.querySelector(".avatar-initial");
     avatarInitial.textContent = name.charAt(0).toUpperCase();
@@ -411,7 +367,7 @@
       };
       img.src = post.imageUrl;
       img.hidden = false;
-    } else if (img) {
+    } else {
       img.remove();
     }
 

@@ -23,6 +23,14 @@
     { "source": "/signup/", "destination": "/index.html" },
     { "source": "/account-setup", "destination": "/html/account-setup.html" },
     { "source": "/account-setup/", "destination": "/html/account-setup.html" },
+    { "source": "/privacy-policy", "destination": "/html/privacy-policy.html" },
+    { "source": "/privacy-policy/", "destination": "/html/privacy-policy.html" },
+    { "source": "/privacy", "destination": "/html/privacy-policy.html" },
+    { "source": "/privacy/", "destination": "/html/privacy-policy.html" },
+    { "source": "/terms&service", "destination": "/html/terms-of-service.html" },
+    { "source": "/terms&service/", "destination": "/html/terms-of-service.html" },
+    { "source": "/terms", "destination": "/html/terms-of-service.html" },
+    { "source": "/terms/", "destination": "/html/terms-of-service.html" },
     { "source": "/home", "destination": "/index.html" },
     { "source": "/home/", "destination": "/index.html" },
     { "source": "/subject", "destination": "/index.html" },
@@ -53,6 +61,13 @@
     {
       "source": "/post/index.html",
       "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    },
+    {
+      "source": "/firebase-messaging-sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" },
+        { "key": "Service-Worker-Allowed", "value": "/" }
+      ]
     },
     {
       "source": "/.well-known/assetlinks.json",

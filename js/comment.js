@@ -1,6 +1,5 @@
 (function () {
   var POST_TEMPLATE_URL = "/html/item_post.html";
-  var OPTIONS_URL = "/js/post-options.js";
 
   var postId = qs("postId");
   var postBox = document.getElementById("postBox");
@@ -22,7 +21,6 @@
   var postCard = null;
   var shownText = "";
   var gone = false;
-  var optionsPromise = null;
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -38,36 +36,6 @@
     showToast.timer = setTimeout(function () {
       toastEl.classList.remove("show");
     }, 3000);
-  }
-
-  function loadOptions() {
-    if (window.PostOptions) return Promise.resolve(window.PostOptions);
-    if (optionsPromise) return optionsPromise;
-    optionsPromise = new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = OPTIONS_URL;
-      s.onload = function () {
-        if (window.PostOptions) resolve(window.PostOptions);
-        else reject(new Error("post-options.js did not initialise"));
-      };
-      s.onerror = function () {
-        reject(new Error("Could not load " + OPTIONS_URL));
-      };
-      document.head.appendChild(s);
-    }).catch(function (err) {
-      optionsPromise = null;
-      console.error(err);
-      throw err;
-    });
-    return optionsPromise;
-  }
-
-  function openOptions(id) {
-    loadOptions().then(function (api) {
-      api.open(id);
-    }).catch(function () {
-      showToast("Couldn't open post options");
-    });
   }
 
   function timeAgo(ts) {
@@ -272,14 +240,6 @@
 
     var card = postTemplate.cloneNode(true);
     card.dataset.postId = postId;
-
-    var menuBtn = card.querySelector(".menu-btn");
-    if (menuBtn) {
-      menuBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        openOptions(postId);
-      });
-    }
 
     var avatarImg = card.querySelector(".avatar-img");
     var avatarInitial = card.querySelector(".avatar-initial");
