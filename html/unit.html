@@ -41,19 +41,22 @@
   <a class="round-btn" id="backLink" href="/#subject" aria-label="Back">
     <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
   </a>
-  <h1 class="page-title" id="subjectName">Subject</h1>
-  <button class="round-btn" type="button" aria-label="More">
-    <svg class="dots" viewBox="0 0 24 24">
-      <circle cx="12" cy="5" r="2"/>
-      <circle cx="12" cy="12" r="2"/>
-      <circle cx="12" cy="19" r="2"/>
-    </svg>
-  </button>
+  <div class="title-wrap">
+    <h1 class="page-title" id="subjectName">Subject</h1>
+    <p class="title-sub" id="unitSub">Loading units</p>
+  </div>
+  <a class="round-btn add-btn" id="addUnit" href="/html/add-unit.html" aria-label="Add unit" hidden>
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+  </a>
 </header>
 
 <div class="empty" id="comingSoon">
-  <h2>No units yet</h2>
-  <p>This subject is still empty. Check back later for new content.</p>
+  <div class="empty-icon">
+    <svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9v15H5.5A1.5 1.5 0 0 1 4 17.5v-12zM9 4h6v15H9zM15 4h3.5A1.5 1.5 0 0 1 20 5.5v12a1.5 1.5 0 0 1-1.5 1.5H15zM9.8 19v1.8M14.2 19v1.8"/></svg>
+  </div>
+  <h2 id="emptyTitle">No units yet</h2>
+  <p id="emptyText">This subject is still empty. Check back later for new content.</p>
+  <a class="empty-add" id="emptyAdd" href="/html/add-unit.html" hidden>Add first unit</a>
 </div>
 
 <ul class="unit-list" id="unitList">

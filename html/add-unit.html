@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Durbar · Add unit</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="/img-fix.js"></script>
+<link rel="stylesheet" href="/css/pages.css">
+<link rel="stylesheet" href="/css/add-unit.css">
+</head>
+<body>
+
+<header class="top-bar">
+  <a class="round-btn" id="auBack" href="/#subject" aria-label="Back">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+  </a>
+  <h1 class="page-title">Add unit</h1>
+</header>
+
+<div class="au-gate" id="auGate">Checking access...</div>
+
+<main class="au-form" id="auForm" hidden>
+  <div class="au-ctx" id="auCtx"></div>
+
+  <div class="au-lb">Unit name</div>
+  <input class="au-input" id="auName" type="text" maxlength="80" placeholder="e.g. Unit 1: Introduction" autocomplete="off">
+  <div class="au-meta">
+    <button class="au-suggest" id="auSuggest" type="button" hidden></button>
+    <span class="au-count"><span id="auChars">0</span>/80</span>
+  </div>
+
+  <div class="au-lb">Existing units <span class="au-lb-count" id="auExistCount">0</span></div>
+  <div class="au-chips" id="auExisting"></div>
+
+  <button class="au-save" id="auSave" type="button" disabled>Create unit</button>
+</main>
+
+<div class="au-toast" id="auToast" role="status" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="/firebase-config.js"></script>
+<script src="/js/add-unit.js"></script>
+
+</body>
+</html>

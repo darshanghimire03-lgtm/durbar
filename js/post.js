@@ -225,8 +225,10 @@
     var dateLabel = formatDate(post.createdAt);
     var dateText = dateLabel;
     if (privacy && privacy.label) dateText = dateLabel ? dateLabel + " \u00b7 " + privacy.label : privacy.label;
+    if (post.editedAt) dateText = dateText ? dateText + " \u00b7 edited" : "edited";
 
     var card = postTemplate.cloneNode(true);
+    card.dataset.postId = post.id;
 
     var avatarBox = card.querySelector(".avatar");
     var whoBox = card.querySelector(".who");
@@ -331,7 +333,7 @@
   }
 
   function sigOf(p) {
-    return [p.id, p.privacy, p.text, p.photos.join(","), p.authorName, p.authorPhoto, p.authorRole].join("|");
+    return [p.id, p.privacy, p.text, p.editedAt, p.photos.join(","), p.authorName, p.authorPhoto, p.authorRole].join("|");
   }
 
   function filteredList() {
@@ -401,6 +403,7 @@
       authorPhoto: u.photo || (typeof v.authorPhoto === "string" ? v.authorPhoto : ""),
       authorRole: (typeof v.authorRole === "string" && v.authorRole) || u.role || "",
       createdAt: typeof v.createdAt === "number" ? v.createdAt : 0,
+      editedAt: typeof v.editedAt === "number" ? v.editedAt : 0,
       text: typeof v.text === "string" ? v.text : "",
       photos: photosOf(v),
       privacy: typeof v.privacy === "string" ? v.privacy : "",

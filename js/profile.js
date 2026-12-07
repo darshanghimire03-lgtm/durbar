@@ -103,10 +103,46 @@
     contentEl.appendChild(box);
   }
 
+  function dotsButton() {
+    var btn = el("button", "menu-btn");
+    btn.type = "button";
+    btn.setAttribute("aria-label", "More");
+    btn.style.width = "36px";
+    btn.style.height = "36px";
+    btn.style.color = "#1c2333";
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.style.width = "22px";
+    svg.style.height = "22px";
+    svg.style.fill = "currentColor";
+    svg.style.stroke = "none";
+    [5, 12, 19].forEach(function (cy) {
+      var c = document.createElementNS(SVG_NS, "circle");
+      c.setAttribute("cx", "12");
+      c.setAttribute("cy", String(cy));
+      c.setAttribute("r", "2");
+      svg.appendChild(c);
+    });
+    btn.appendChild(svg);
+    return btn;
+  }
+
   function buildPost(post) {
     var card = el("article", "post");
+    card.dataset.postId = post.id;
+
+    var head = el("div", "post-own-head");
+    head.style.display = "flex";
+    head.style.alignItems = "center";
+    head.style.justifyContent = "space-between";
+    head.style.gap = "8px";
+    head.style.margin = "-6px -8px 0 0";
+
     var date = formatDate(post.createdAt);
-    if (date) card.appendChild(el("div", "post-date", date));
+    if (post.editedAt) date = date ? date + " \u00b7 edited" : "edited";
+    head.appendChild(el("div", "post-date", date));
+    head.appendChild(dotsButton());
+    card.appendChild(head);
 
     if (post.text) {
       var body = el("div", "post-text");
@@ -273,8 +309,10 @@
     var role = (otherInfo.role || "").toLowerCase();
     var name = otherInfo.name || "Durbar User";
     var dateLabel = formatShortDate(post.createdAt);
+    if (post.editedAt) dateLabel = dateLabel ? dateLabel + " \u00b7 edited" : "edited";
 
     var card = postTemplate.cloneNode(true);
+    card.dataset.postId = post.id;
 
     var avatarImg = card.querySelector(".avatar-img");
     var avatarInitial = card.querySelector(".avatar-initial");
@@ -585,6 +623,42 @@
       activeTab = tab.getAttribute("data-tab");
       loadTab(activeTab);
     });
+  });
+
+  document.addEventListener("durbar:post-deleted", function (e) {
+    var id = e.detail && e.detail.id;
+    if (!id) return;
+    if (cache.posts) {
+      cache.posts = cache.posts.filter(function (p) { return p.id !== id; });
+      if (!ownView.hidden && activeTab === "posts") renderPosts(cache.posts);
+    }
+    if (otherPosts.length) {
+      otherPosts = otherPosts.filter(function (p) { return p.id !== id; });
+      if (!otherView.hidden) renderOtherFeed();
+    }
+  });
+
+  document.addEventListener("durbar:post-updated", function (e) {
+    var id = e.detail && e.detail.id;
+    var patch = e.detail && e.detail.patch;
+    if (!id || !patch) return;
+    function merge(list) {
+      list.forEach(function (p) {
+        if (p.id === id) {
+          p.text = patch.text;
+          p.privacy = patch.privacy;
+          p.editedAt = patch.editedAt;
+        }
+      });
+    }
+    if (cache.posts) {
+      merge(cache.posts);
+      if (!ownView.hidden && activeTab === "posts") renderPosts(cache.posts);
+    }
+    if (otherPosts.length) {
+      merge(otherPosts);
+      if (!otherView.hidden) renderOtherFeed();
+    }
   });
 
   auth.onAuthStateChanged(function (user) {

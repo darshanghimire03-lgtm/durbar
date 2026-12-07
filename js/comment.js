@@ -19,6 +19,8 @@
   var postTemplate = null;
   var templatePromise = null;
   var postCard = null;
+  var shownText = "";
+  var gone = false;
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -119,6 +121,15 @@
     if (last < text.length) {
       container.appendChild(document.createTextNode(text.slice(last)));
     }
+  }
+
+  function metaText(post) {
+    var privacy = parsePrivacy(post.privacy);
+    var dateLabel = formatDate(post.createdAt);
+    var text = dateLabel;
+    if (privacy && privacy.label) text = dateLabel ? dateLabel + " \u00b7 " + privacy.label : privacy.label;
+    if (post.editedAt) text = text ? text + " \u00b7 edited" : "edited";
+    return text;
   }
 
   function showState(message) {
@@ -225,12 +236,10 @@
     var role = (post.authorRole || u.role || "").toLowerCase();
     var name = u.name || post.authorName || "Durbar User";
     var photo = u.photo || post.authorPhoto || "";
-    var privacy = parsePrivacy(post.privacy);
-    var dateLabel = formatDate(post.createdAt);
-    var dateText = dateLabel;
-    if (privacy && privacy.label) dateText = dateLabel ? dateLabel + " \u00b7 " + privacy.label : privacy.label;
+    var dateText = metaText(post);
 
     var card = postTemplate.cloneNode(true);
+    card.dataset.postId = postId;
 
     var avatarImg = card.querySelector(".avatar-img");
     var avatarInitial = card.querySelector(".avatar-initial");
@@ -266,6 +275,7 @@
     var body = card.querySelector(".post-text");
     card.querySelector(".see-more").remove();
     body.classList.remove("clamped");
+    shownText = post.text;
     if (post.text) {
       linkify(body, post.text);
       body.hidden = false;
@@ -308,6 +318,7 @@
       authorPhoto: typeof v.authorPhoto === "string" ? v.authorPhoto : "",
       authorRole: typeof v.authorRole === "string" ? v.authorRole : "",
       createdAt: typeof v.createdAt === "number" ? v.createdAt : 0,
+      editedAt: typeof v.editedAt === "number" ? v.editedAt : 0,
       text: typeof v.text === "string" ? v.text : "",
       photos: photosOf(v),
       privacy: typeof v.privacy === "string" ? v.privacy : "",
@@ -322,11 +333,41 @@
     showState(message);
   }
 
+  function syncPost(v) {
+    var post = normalizePost(v);
+    var body = postCard.querySelector(".post-text");
+    var dateEl = postCard.querySelector(".date");
+
+    if (post.text !== shownText) {
+      shownText = post.text;
+      body.textContent = "";
+      if (post.text) {
+        linkify(body, post.text);
+        body.hidden = false;
+      } else {
+        body.hidden = true;
+      }
+    }
+
+    var meta = metaText(post);
+    if (dateEl && dateEl.textContent !== meta) {
+      dateEl.textContent = meta;
+      dateEl.hidden = !meta;
+    }
+  }
+
   function watchLikes() {
     var btn = postCard.querySelector(".action.like");
     docWatch(postPath(), function (snap) {
-      var info = likeInfo((snap.val() || {}).likes, me.uid);
+      var v = snap.val();
+      if (!v || typeof v !== "object") {
+        gone = true;
+        blocked("This post was deleted.");
+        return;
+      }
+      var info = likeInfo(v.likes, me.uid);
       applyLike(btn, info.liked, info.count);
+      syncPost(v);
     });
   }
 
@@ -436,6 +477,7 @@
 
   function listen() {
     docWatch(postPath(), function (postSnap) {
+      if (gone || !postSnap.val()) return;
       var snap = snapOf((postSnap.val() || {}).comments, "comments");
       var token = ++renderToken;
       var list = [];
@@ -464,7 +506,7 @@
       Promise.all(list.map(function (c) {
         return loadUser(c.uid);
       })).then(function (users) {
-        if (token !== renderToken) return;
+        if (token !== renderToken || gone) return;
         render(list.map(function (c, i) {
           var u = users[i] || {};
           return {
@@ -484,7 +526,7 @@
 
   function send() {
     var text = input.value.trim();
-    if (!text || !me || sendBtn.disabled) return;
+    if (!text || !me || sendBtn.disabled || gone) return;
     sendBtn.disabled = true;
     stickBottom = true;
     var updating = hasMine;

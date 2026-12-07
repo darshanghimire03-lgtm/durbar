@@ -1,0 +1,88 @@
+<div id="poWrap" hidden>
+  <div id="poSheet" role="dialog" aria-modal="true" aria-label="Post options">
+    <div class="po-handle"></div>
+
+    <section class="po-view" id="poMain">
+      <div class="po-head">
+        <b>Share post</b>
+        <button class="po-x" id="poClose" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="po-share" id="poShare">
+        <button class="po-s" type="button" data-share="facebook">
+          <span class="po-ic fb"><svg viewBox="0 0 24 24"><path fill="#fff" stroke="none" d="M13.5 21v-7.5H16l.5-3h-3V8.7c0-.9.3-1.5 1.6-1.5h1.5V4.5c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.2H8v3h2.5V21h3z"/></svg></span>
+          <span>Facebook</span>
+        </button>
+        <button class="po-s" type="button" data-share="whatsapp">
+          <span class="po-ic wa"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.1A8 8 0 1 1 8.1 18.8L4 20z"/><path d="M9.2 8.6c0 3.3 2.9 6.2 6.2 6.2l1-1.4-2.1-1-.9.8c-1-.4-2-1.4-2.4-2.4l.8-.9-1-2.1-1.6 1z"/></svg></span>
+          <span>WhatsApp</span>
+        </button>
+        <button class="po-s" type="button" data-share="x">
+          <span class="po-ic xx"><svg viewBox="0 0 24 24"><path fill="#fff" stroke="none" d="M17.5 4h2.9l-6.3 7.2L21.5 20h-5.8l-4.5-5.9L6 20H3.1l6.7-7.7L2.8 4h5.9l4.1 5.4L17.5 4zm-1 14.3h1.6L7.8 5.6H6.1l10.4 12.7z"/></svg></span>
+          <span>X</span>
+        </button>
+        <button class="po-s" type="button" data-share="instagram">
+          <span class="po-ic ig"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r="0.9" fill="#fff"/></svg></span>
+          <span>Instagram</span>
+        </button>
+        <button class="po-s" type="button" data-share="telegram">
+          <span class="po-ic tg"><svg viewBox="0 0 24 24"><path d="M21 4L3 11.2l6.1 2.2L11 20l3.1-4 4.9 3.6L21 4z"/><path d="M9.1 13.4L21 4"/></svg></span>
+          <span>Telegram</span>
+        </button>
+        <button class="po-s" type="button" data-share="linkedin">
+          <span class="po-ic li"><svg viewBox="0 0 24 24"><path d="M6.5 9.5V18M6.5 6v.1M10.5 18V9.5M10.5 13c0-2 1.2-3.5 3-3.5s3 1.3 3 3.5V18"/></svg></span>
+          <span>LinkedIn</span>
+        </button>
+        <button class="po-s" type="button" data-share="copy">
+          <span class="po-ic cp"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>
+          <span>Copy link</span>
+        </button>
+        <button class="po-s" type="button" data-share="more">
+          <span class="po-ic mr"><svg viewBox="0 0 24 24"><path d="M12 15V3.5M7.8 7.7L12 3.5l4.2 4.2M5 11.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7.5"/></svg></span>
+          <span>More</span>
+        </button>
+      </div>
+
+      <div class="po-state" id="poState">Loading options...</div>
+
+      <div class="po-list" id="poActions" hidden>
+        <button class="po-row" id="poEditBtn" type="button">
+          <span class="po-row-ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3zM14.5 7.5l3 3"/></svg></span>
+          <span class="po-row-tx"><b>Edit post</b><small id="poEditHint"></small></span>
+        </button>
+        <button class="po-row danger" id="poDeleteBtn" type="button">
+          <span class="po-row-ic"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.5 11v5M13.5 11v5"/></svg></span>
+          <span class="po-row-tx"><b>Delete post</b><small>Remove it for everyone</small></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="po-view" id="poEdit" hidden>
+      <div class="po-head">
+        <button class="po-x" id="poEditBack" type="button" aria-label="Back">
+          <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </button>
+        <b>Edit post</b>
+        <span class="po-x-gap"></span>
+      </div>
+      <div class="po-lb">Who can see this</div>
+      <div class="po-chips" id="poAudience" role="radiogroup" aria-label="Audience"></div>
+      <textarea id="poText" rows="6" maxlength="2000" placeholder="Update your post"></textarea>
+      <div class="po-count"><span id="poChars">0</span>/2000</div>
+      <p class="po-note" id="poEditNote"></p>
+      <button class="po-primary" id="poSave" type="button">Save changes</button>
+    </section>
+
+    <section class="po-view po-center" id="poConfirm" hidden>
+      <div class="po-warn">
+        <svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.5 11v5M13.5 11v5"/></svg>
+      </div>
+      <h3>Delete this post?</h3>
+      <p>It will be removed for everyone, including its likes and comments. This can't be undone.</p>
+      <button class="po-danger" id="poConfirmDelete" type="button">Delete post</button>
+      <button class="po-ghost" id="poConfirmCancel" type="button">Cancel</button>
+    </section>
+  </div>
+</div>
