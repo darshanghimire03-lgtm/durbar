@@ -6,8 +6,6 @@
   var PROFILE_URL = "/html/profile.html";
 
   var feed = document.getElementById("feed");
-  var topBar = document.getElementById("topBar");
-  var searchInput = document.getElementById("searchInput");
   var greetingEl = document.getElementById("greeting");
   var meAvatar = document.getElementById("meAvatar");
 
@@ -336,16 +334,6 @@
     return [p.id, p.privacy, p.text, p.editedAt, p.photos.join(","), p.authorName, p.authorPhoto, p.authorRole].join("|");
   }
 
-  function filteredList() {
-    var query = searchInput.value.trim().toLowerCase();
-    if (!query) return allPosts;
-    return allPosts.filter(function (p) {
-      return (p.text || "").toLowerCase().indexOf(query) !== -1 ||
-             (p.authorName || "").toLowerCase().indexOf(query) !== -1 ||
-             (p.authorRole || "").toLowerCase().indexOf(query) !== -1;
-    });
-  }
-
   function patchCards(list) {
     list.forEach(function (p) {
       var card = cards[p.id];
@@ -379,11 +367,11 @@
 
   function apply() {
     if (!feedReady) return;
-    var list = filteredList();
+    var list = allPosts;
     if (!list.length) {
       lastSig = "";
       cards = {};
-      showState(searchInput.value.trim() ? "No matching posts." : "No posts yet.", false);
+      showState("No posts yet.", false);
       return;
     }
     var sig = list.map(sigOf).join("\n");
@@ -504,21 +492,6 @@
       viewerSections = [];
     });
   }
-
-  document.getElementById("searchOpen").addEventListener("click", function () {
-    topBar.classList.add("searching");
-    searchInput.focus();
-  });
-
-  document.getElementById("searchClose").addEventListener("click", function () {
-    topBar.classList.remove("searching");
-    searchInput.value = "";
-    apply();
-  });
-
-  searchInput.addEventListener("input", function () {
-    apply();
-  });
 
   window.Tabs = window.Tabs || {};
   window.Tabs.home = {
