@@ -36,69 +36,64 @@
   </a>
 </nav>
 
-<header class="top-bar">
-  <a class="back-btn" id="backBtn" href="/index.html" aria-label="Back">
-    <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-  </a>
-  <h1 class="top-title" id="topTitle">Profile</h1>
-  <div id="menuWrap" hidden></div>
-</header>
+<section class="hero">
+  <div class="banner">
+    <img class="banner-img" id="bannerImg" alt="" hidden>
+  </div>
 
-<div id="ownView" hidden>
-
-<section class="profile">
-  <img class="avatar" id="avatar" src="/favicon.png" alt="Profile photo">
-  <div class="info">
-    <h2 class="name" id="name"></h2>
-    <div class="role-row" id="roleRow">
-      <span class="role" id="role"></span>
-      <svg class="badge" id="badge" viewBox="0 0 24 24" style="display:none"><path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></svg>
-    </div>
-    <div class="btn-row">
-      <button class="change-btn" type="button" id="changeBtn">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="13.2" r="3.4"/><path d="M9 3L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.17L15 3H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" fill-rule="evenodd"/></svg>
-        <span id="changeLabel">Change profile</span>
-      </button>
-      <button class="share-btn" type="button" id="shareBtn" aria-label="Share">
+  <div class="hero-bar">
+    <a class="hero-btn" id="backBtn" href="/index.html" aria-label="Back">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </a>
+    <div class="hero-actions">
+      <a class="hero-btn" id="editBtn" href="/html/account-centre.html" aria-label="Edit profile" hidden>
+        <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z M14 7l3 3"/></svg>
+      </a>
+      <button class="hero-btn" id="shareBtn" type="button" aria-label="Share">
         <svg viewBox="0 0 24 24"><path d="M12 15V3.5M7.8 7.7L12 3.5l4.2 4.2M5 11.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7.5"/></svg>
       </button>
     </div>
   </div>
+
+  <button class="banner-cam" id="bannerCam" type="button" aria-label="Change banner" hidden>
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="13.2" r="3.4"/><path d="M9 3L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.17L15 3H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" fill-rule="evenodd"/></svg>
+  </button>
 </section>
 
-<input type="file" id="fileInput" accept="image/*" hidden>
-
-<div class="tabs">
-  <button class="tab active" type="button" data-tab="posts">Posts</button>
-</div>
-
-<div class="content" id="content"></div>
-
-</div>
-
-<div id="otherView" hidden>
-  <section class="o-profile">
-    <img class="o-avatar" id="oAvatar" src="/favicon.png" alt="Profile photo">
-    <div class="o-info">
-      <h2 class="o-name" id="oName"></h2>
-      <div class="o-role-row">
-        <span class="o-role" id="oRole"></span>
-        <svg class="badge" id="oBadge" viewBox="0 0 24 24" style="display:none"><path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></svg>
-      </div>
-      <div class="o-btn-row">
-        <button class="msg-btn" type="button" id="msgBtn">
-          <svg viewBox="0 0 24 24"><path d="M4.5 4.5h15a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H9l-4.5 3.5V5.5a1 1 0 0 1 1-1z"/></svg>
-          <span>Message</span>
-        </button>
-        <button class="o-share-btn" type="button" id="oShareBtn" aria-label="Share">
-          <svg viewBox="0 0 24 24"><path d="M12 15V3.5M7.8 7.7L12 3.5l4.2 4.2M5 11.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7.5"/></svg>
-        </button>
-      </div>
+<section class="sheet">
+  <div class="av-wrap">
+    <div class="av-bump">
+      <img class="avatar" id="avatar" alt="Profile photo">
     </div>
-  </section>
+    <button class="av-cam" id="avatarCam" type="button" aria-label="Change profile photo" hidden>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="13.2" r="3.4"/><path d="M9 3L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.17L15 3H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" fill-rule="evenodd"/></svg>
+    </button>
+  </div>
 
-  <main class="feed" id="otherFeed"></main>
-</div>
+  <div class="ident">
+    <h2 class="name" id="name"></h2>
+    <div class="role-row">
+      <span class="role" id="role"></span>
+      <svg class="badge" id="badge" viewBox="0 0 24 24" style="display:none"><path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></svg>
+    </div>
+    <button class="msg-btn" type="button" id="msgBtn" hidden>
+      <svg viewBox="0 0 24 24"><path d="M4.5 4.5h15a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H9l-4.5 3.5V5.5a1 1 0 0 1 1-1z"/></svg>
+      <span>Message</span>
+    </button>
+  </div>
+
+  <h3 class="section-title">Posts</h3>
+
+  <input type="file" id="fileInput" accept="image/*" hidden>
+
+  <div id="ownView" hidden>
+    <div class="content" id="content"></div>
+  </div>
+
+  <div id="otherView" hidden>
+    <main class="feed" id="otherFeed"></main>
+  </div>
+</section>
 
 <div class="toast" id="toast"></div>
 

@@ -3,37 +3,42 @@
   var HEART_PATH = "M12 20.5l-1.2-1.08C6 15.2 3 12.5 3 9a4.6 4.6 0 0 1 4.7-4.7c1.6 0 3.1.8 4.3 2.2 1.2-1.4 2.7-2.2 4.3-2.2A4.6 4.6 0 0 1 21 9c0 3.5-3 6.2-7.8 10.42L12 20.5z";
   var LOAD_TIMEOUT_MS = 12000;
   var POST_TEMPLATE_URL = "/html/item_post.html";
+  var DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='8' r='4' fill='#1f3a8a'/><path d='M4 20c0-4 3.6-6 8-6s8 2 8 6z' fill='#1f3a8a'/></svg>");
 
   var avatarEl = document.getElementById("avatar");
+  var bannerImg = document.getElementById("bannerImg");
   var nameEl = document.getElementById("name");
-  var topTitleEl = document.getElementById("topTitle");
   var roleEl = document.getElementById("role");
   var badgeEl = document.getElementById("badge");
   var contentEl = document.getElementById("content");
   var toastEl = document.getElementById("toast");
-  var changeBtn = document.getElementById("changeBtn");
-  var changeLabel = document.getElementById("changeLabel");
   var fileInput = document.getElementById("fileInput");
-  var tabs = document.querySelectorAll(".tab");
+  var avatarCam = document.getElementById("avatarCam");
+  var bannerCam = document.getElementById("bannerCam");
+  var editBtn = document.getElementById("editBtn");
+  var msgBtn = document.getElementById("msgBtn");
+  var shareBtn = document.getElementById("shareBtn");
   var ownView = document.getElementById("ownView");
   var otherView = document.getElementById("otherView");
-  var menuWrap = document.getElementById("menuWrap");
   var backBtn = document.getElementById("backBtn");
-  var oAvatar = document.getElementById("oAvatar");
-  var oName = document.getElementById("oName");
-  var oRole = document.getElementById("oRole");
-  var oBadge = document.getElementById("oBadge");
   var otherFeed = document.getElementById("otherFeed");
 
   var currentUser = null;
   var displayName = "";
-  var activeTab = "posts";
   var cache = { posts: null };
   var otherUid = "";
-  var otherInfo = { name: "", role: "", photo: "" };
+  var otherInfo = { name: "", role: "", photo: "", banner: "" };
   var otherPosts = [];
   var postTemplate = null;
   var templatePromise = null;
+  var pendingTarget = "avatar";
+  var isOwn = false;
+
+  avatarEl.src = DEFAULT_AVATAR;
+  avatarEl.onerror = function () {
+    avatarEl.onerror = null;
+    avatarEl.src = DEFAULT_AVATAR;
+  };
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -55,6 +60,12 @@
     if (!ms || typeof ms !== "number") return "";
     var d = new Date(ms);
     return d.toLocaleDateString("en-US", { month: "long" }) + " " + String(d.getDate()).padStart(2, "0") + ", " + d.getFullYear();
+  }
+
+  function formatShortDate(ms) {
+    if (!ms || typeof ms !== "number") return "";
+    var d = new Date(ms);
+    return d.toLocaleDateString("en-US", { month: "long" }) + " " + String(d.getDate()).padStart(2, "0");
   }
 
   function capitalize(s) {
@@ -101,6 +112,19 @@
       box.appendChild(btn);
     }
     contentEl.appendChild(box);
+  }
+
+  function showFeedState(message, withRetry, onRetry) {
+    otherFeed.textContent = "";
+    var box = el("div", "state");
+    box.appendChild(el("div", "", message));
+    if (withRetry) {
+      var btn = el("button", "retry-btn", "Retry");
+      btn.type = "button";
+      btn.addEventListener("click", onRetry);
+      box.appendChild(btn);
+    }
+    otherFeed.appendChild(box);
   }
 
   function dotsButton() {
@@ -225,34 +249,49 @@
     });
   }
 
-  function loadTab(tab) {
+  function loadPosts() {
     if (!currentUser) return;
-    var uid = currentUser.uid;
-
-    if (cache[tab]) {
-      renderPosts(cache[tab]);
+    if (cache.posts) {
+      renderPosts(cache.posts);
       return;
     }
-
     showState("Loading...", false);
-
-    withTimeout(fetchPosts(uid)).then(function (list) {
-      cache[tab] = list;
-      if (activeTab !== tab) return;
+    withTimeout(fetchPosts(currentUser.uid)).then(function (list) {
+      cache.posts = list;
       renderPosts(list);
     }).catch(function () {
-      if (activeTab !== tab) return;
-      showState("Couldn't load " + tab + ".", true, function () {
-        loadTab(tab);
-      });
+      showState("Couldn't load posts.", true, loadPosts);
     });
   }
 
-  function applyProfile(name, role, photo) {
-    displayName = name || "Profile";
+  function setBanner(url) {
+    if (url) {
+      bannerImg.onerror = function () {
+        bannerImg.hidden = true;
+      };
+      bannerImg.onload = function () {
+        bannerImg.hidden = false;
+      };
+      bannerImg.src = url;
+      bannerImg.hidden = false;
+    } else {
+      bannerImg.hidden = true;
+      bannerImg.removeAttribute("src");
+    }
+  }
+
+  function setAvatar(url) {
+    avatarEl.onerror = function () {
+      avatarEl.onerror = null;
+      avatarEl.src = DEFAULT_AVATAR;
+    };
+    avatarEl.src = url || DEFAULT_AVATAR;
+  }
+
+  function applyIdentity(name, role) {
+    displayName = name || "Durbar User";
     nameEl.textContent = displayName;
-    topTitleEl.textContent = displayName;
-    document.title = displayName + " · Durbar";
+    document.title = displayName + " \u00b7 Durbar";
 
     var roleText = capitalize((role || "").toLowerCase());
     roleEl.textContent = roleText;
@@ -262,14 +301,6 @@
     } else {
       badgeEl.style.display = "none";
     }
-
-    if (photo) avatarEl.src = photo;
-  }
-
-  function formatShortDate(ms) {
-    if (!ms || typeof ms !== "number") return "";
-    var d = new Date(ms);
-    return d.toLocaleDateString("en-US", { month: "long" }) + " " + String(d.getDate()).padStart(2, "0");
   }
 
   function loadTemplate() {
@@ -290,19 +321,6 @@
       throw err;
     });
     return templatePromise;
-  }
-
-  function showFeedState(message, withRetry, onRetry) {
-    otherFeed.textContent = "";
-    var box = el("div", "state");
-    box.appendChild(el("div", "", message));
-    if (withRetry) {
-      var btn = el("button", "retry-btn", "Retry");
-      btn.type = "button";
-      btn.addEventListener("click", onRetry);
-      box.appendChild(btn);
-    }
-    otherFeed.appendChild(box);
   }
 
   function buildFeedPost(post) {
@@ -423,35 +441,15 @@
     });
   }
 
-  function applyOther() {
-    var name = otherInfo.name || "Durbar User";
-    oName.textContent = name;
-    topTitleEl.textContent = name;
-    document.title = name + " · Durbar";
-
-    var roleText = capitalize((otherInfo.role || "").toLowerCase());
-    oRole.textContent = roleText;
-    if (roleText) {
-      oBadge.style.display = "";
-      oBadge.setAttribute("class", "badge" + (roleText.toLowerCase() === "moderator" ? "" : " blue"));
-    } else {
-      oBadge.style.display = "none";
-    }
-
-    if (otherInfo.photo) {
-      oAvatar.onerror = function () {
-        oAvatar.onerror = null;
-        oAvatar.src = "/favicon.png";
-      };
-      oAvatar.src = otherInfo.photo;
-    }
-  }
-
   function startOther(uid) {
+    isOwn = false;
     otherUid = uid;
-    menuWrap.hidden = true;
+    ownView.hidden = true;
     otherView.hidden = false;
-    topTitleEl.textContent = "Profile";
+    avatarCam.hidden = true;
+    bannerCam.hidden = true;
+    editBtn.hidden = true;
+    msgBtn.hidden = false;
     showFeedState("Loading...", false);
 
     backBtn.addEventListener("click", function (e) {
@@ -466,10 +464,13 @@
       otherInfo = {
         name: typeof u.fullName === "string" ? u.fullName.trim() : "",
         role: typeof u.role === "string" ? u.role : "",
-        photo: typeof u.profileImageUrl === "string" ? u.profileImageUrl : ""
+        photo: typeof u.profileImageUrl === "string" ? u.profileImageUrl : "",
+        banner: typeof u.bannerUrl === "string" ? u.bannerUrl : ""
       };
     }).catch(function () {}).then(function () {
-      applyOther();
+      applyIdentity(otherInfo.name, otherInfo.role);
+      setAvatar(otherInfo.photo);
+      setBanner(otherInfo.banner);
       loadOtherFeed();
     });
   }
@@ -481,20 +482,29 @@
       startOther(targetUid);
       return;
     }
+    isOwn = true;
     ownView.hidden = false;
+    otherView.hidden = true;
+    avatarCam.hidden = false;
+    bannerCam.hidden = false;
+    editBtn.hidden = false;
+    msgBtn.hidden = true;
+
     var fallbackName = user.displayName || (user.email ? user.email.split("@")[0] : "");
-    applyProfile(fallbackName, "", user.photoURL || "");
+    applyIdentity(fallbackName, "");
+    setAvatar(user.photoURL || "");
 
     docGet("users/" + user.uid).then(function (snap) {
       var u = snap.val() || {};
-      applyProfile(
+      applyIdentity(
         typeof u.fullName === "string" && u.fullName.trim() ? u.fullName.trim() : fallbackName,
-        typeof u.role === "string" ? u.role : "",
-        typeof u.profileImageUrl === "string" && u.profileImageUrl ? u.profileImageUrl : (user.photoURL || "")
+        typeof u.role === "string" ? u.role : ""
       );
+      setAvatar(typeof u.profileImageUrl === "string" && u.profileImageUrl ? u.profileImageUrl : (user.photoURL || ""));
+      setBanner(typeof u.bannerUrl === "string" ? u.bannerUrl : "");
     }).catch(function () {});
 
-    loadTab(activeTab);
+    loadPosts();
   }
 
   function resizeImage(file, maxSide) {
@@ -555,8 +565,15 @@
     });
   }
 
-  changeBtn.addEventListener("click", function () {
-    if (!currentUser) return;
+  avatarCam.addEventListener("click", function () {
+    if (!currentUser || !isOwn) return;
+    pendingTarget = "avatar";
+    fileInput.click();
+  });
+
+  bannerCam.addEventListener("click", function () {
+    if (!currentUser || !isOwn) return;
+    pendingTarget = "banner";
     fileInput.click();
   });
 
@@ -570,23 +587,34 @@
       return;
     }
 
-    changeBtn.disabled = true;
-    changeLabel.textContent = "Uploading...";
+    var target = pendingTarget;
+    var btn = target === "banner" ? bannerCam : avatarCam;
+    var side = target === "banner" ? 1280 : 640;
+    var field = target === "banner" ? "bannerUrl" : "profileImageUrl";
 
-    resizeImage(file, 640).then(uploadToImgbb).then(function (url) {
-      return fs.doc("users/" + currentUser.uid).set({ profileImageUrl: url }, { merge: true }).then(function () {
-        avatarEl.src = url;
-        showToast("Profile photo updated");
+    btn.disabled = true;
+    showToast("Uploading...");
+
+    resizeImage(file, side).then(uploadToImgbb).then(function (url) {
+      var patch = {};
+      patch[field] = url;
+      return fs.doc("users/" + currentUser.uid).set(patch, { merge: true }).then(function () {
+        if (target === "banner") {
+          setBanner(url);
+          showToast("Banner updated");
+        } else {
+          setAvatar(url);
+          showToast("Profile photo updated");
+        }
       });
     }).catch(function (err) {
-      showToast("Couldn't update photo: " + (err && err.message ? err.message : "try again"));
+      showToast("Couldn't update: " + (err && err.message ? err.message : "try again"));
     }).then(function () {
-      changeBtn.disabled = false;
-      changeLabel.textContent = "Change profile";
+      btn.disabled = false;
     });
   });
 
-  document.getElementById("msgBtn").addEventListener("click", function () {
+  msgBtn.addEventListener("click", function () {
     showToast("Messaging isn't available yet");
   });
 
@@ -606,23 +634,13 @@
     }
   }
 
-  document.getElementById("oShareBtn").addEventListener("click", function () {
-    shareProfile(otherUid, otherInfo.name);
-  });
-
-  document.getElementById("shareBtn").addEventListener("click", function () {
-    shareProfile(currentUser.uid, displayName);
-  });
-
-  tabs.forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      tabs.forEach(function (t) {
-        t.classList.remove("active");
-      });
-      tab.classList.add("active");
-      activeTab = tab.getAttribute("data-tab");
-      loadTab(activeTab);
-    });
+  shareBtn.addEventListener("click", function () {
+    if (!currentUser) return;
+    if (isOwn) {
+      shareProfile(currentUser.uid, displayName);
+    } else {
+      shareProfile(otherUid, otherInfo.name);
+    }
   });
 
   document.addEventListener("durbar:post-deleted", function (e) {
@@ -630,7 +648,7 @@
     if (!id) return;
     if (cache.posts) {
       cache.posts = cache.posts.filter(function (p) { return p.id !== id; });
-      if (!ownView.hidden && activeTab === "posts") renderPosts(cache.posts);
+      if (!ownView.hidden) renderPosts(cache.posts);
     }
     if (otherPosts.length) {
       otherPosts = otherPosts.filter(function (p) { return p.id !== id; });
@@ -653,7 +671,7 @@
     }
     if (cache.posts) {
       merge(cache.posts);
-      if (!ownView.hidden && activeTab === "posts") renderPosts(cache.posts);
+      if (!ownView.hidden) renderPosts(cache.posts);
     }
     if (otherPosts.length) {
       merge(otherPosts);
