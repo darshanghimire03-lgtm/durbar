@@ -12,7 +12,14 @@ Web client for Durbar. All app data (users, posts, likes, comments, mocks, calen
 | `calendar/{year}` | `{month:{type:{eventId:{...}}}}` |
 | `calendar/national_day` | `{ "MM-DD": {...} }` |
 | `units/{subjectKey}/unitItems/{unitId}` | unit fields plus `notes{noteId:{...}}` |
-| `invite/proflinks` | `{token:{accessToken}}` |
+
+## Realtime Database (invite links only)
+
+| Path | Contents |
+| --- | --- |
+| `invite/proflinks/{token}` | `{accessToken: "<token>"}` |
+
+The signup page `/signup/prof/{token}` checks this path in the Realtime Database. After the account is created, `/api/prof-signup` re-checks the token with the Admin SDK and sets `role: "professor"` on `users/{uid}` in Firestore. Deploy `database.rules.json` to the Realtime Database.
 
 `firestore.rules` is a starting point. Review it before publishing.
 
@@ -20,6 +27,6 @@ The posts feed query orders by `createdAt`. If Firestore asks for an index, open
 
 ## Environment variables
 
-See `.env.example`. `FIREBASE_DATABASE_URL` is no longer used by the web client. `FIREBASE_SERVICE_ACCOUNT` is used by `/api/share` and `/api/notify`.
+See `.env.example`. `FIREBASE_DATABASE_URL` is used for the invite-link check (defaults to the project's default RTDB URL). `FIREBASE_SERVICE_ACCOUNT` is used by `/api/share` and `/api/notify`.
 
 `api/notify.js` still reads chat messages and `config/app_update` from the Realtime Database, since those belong to the mobile app.

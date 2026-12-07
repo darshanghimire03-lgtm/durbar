@@ -7,6 +7,7 @@ Object.keys(APP_ENV).forEach(function (key) {
 firebase.initializeApp(firebaseConfig);
 const fs = firebase.firestore();
 const auth = firebase.auth();
+const rtdb = typeof firebase.database === "function" && firebaseConfig.databaseURL ? firebase.database() : null;
 const FieldPath = firebase.firestore.FieldPath;
 const FieldValue = firebase.firestore.FieldValue;
 
@@ -41,6 +42,11 @@ function colSnap(snapshot, name) {
 
 function docGet(path) {
   return fs.doc(path).get().then(docSnap);
+}
+
+function rtdbGet(path) {
+  if (!rtdb) return Promise.reject(new Error("Realtime Database is not configured"));
+  return rtdb.ref(path).get().then(function (s) { return snapOf(s.val(), s.key); });
 }
 
 function docWatch(path, onSnap, onError) {
@@ -178,6 +184,7 @@ function readEnv() {
     apiKey: process.env.FIREBASE_API_KEY || "",
     authDomain: process.env.FIREBASE_AUTH_DOMAIN || (projectId ? projectId + ".firebaseapp.com" : ""),
     projectId: projectId,
+    databaseURL: process.env.FIREBASE_DATABASE_URL || "https://darbarhigh-4c642-default-rtdb.firebaseio.com",
     storageBucket: process.env.FIREBASE_STORAGE_BUCKET || "",
     messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || "",
     appId: process.env.FIREBASE_APP_ID || ""

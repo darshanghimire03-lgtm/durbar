@@ -129,8 +129,8 @@
   }
 
   function checkInvite() {
-    return docGet("invite/proflinks").then(function (snap) {
-      var v = snap.child(profToken).val();
+    return rtdbGet("invite/proflinks/" + profToken).then(function (snap) {
+      var v = snap.val();
       return !!v && v.accessToken === profToken;
     });
   }
@@ -205,18 +205,26 @@
       var data = {
         uid: user.uid,
         email: user.email || old.email || "",
-        role: role || old.role || "student",
+        role: old.role || "student",
         createdAt: old.createdAt || now(),
         fullName: old.fullName || user.displayName || "",
         phone: old.phone || "",
         gender: old.gender || "",
         profileImageUrl: old.profileImageUrl || user.photoURL || ""
       };
-      if (token) data.inviteToken = token;
       return ref.set(data, { merge: true });
     }).then(function () {
       if (!token) return;
-      return ref.update({ inviteToken: FieldValue.delete() }).catch(function () {});
+      return user.getIdToken().then(function (idToken) {
+        return fetch("/api/prof-signup", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + idToken },
+          body: JSON.stringify({ token: token })
+        });
+      }).then(function (res) {
+        if (!res.ok) throw new Error("Invitation could not be verified.");
+      });
     });
   }
 
