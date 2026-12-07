@@ -4,17 +4,19 @@
   var MOCKS_URL = "layout/mocks.html";
   var CALENDER_URL = "layout/calender.html";
   var SUBJECT_URL = "/html/subject.html";
+  var CHATS_URL = "/html/chats.html";
   var TAB_SCRIPTS = ["js/post.js", "js/subject.js", "js/mocks.js", "js/calender.js"];
-  var TAB_PATHS = { home: "/home/", subject: "/subject/", mock: "/mock/", calender: "/calendar/" };
-  var PATH_TABS = { home: "home", subject: "subject", mock: "mock", calendar: "calender" };
+  var TAB_PATHS = { home: "/home/", subject: "/subject/", chats: "/chats/", mock: "/mock/", calender: "/calendar/" };
+  var PATH_TABS = { home: "home", subject: "subject", chats: "chats", mock: "mock", calendar: "calender" };
 
   function tabFromPath() {
-    var m = location.pathname.match(/^\/(home|subject|mock|calendar)\/?$/);
+    var m = location.pathname.match(/^\/(home|subject|chats|mock|calendar)\/?$/);
     return m ? PATH_TABS[m[1]] : "";
   }
 
   function tabFromLegacyUrl() {
     if (location.hash === "#subject") return "subject";
+    if (location.hash === "#chats") return "chats";
     if (location.hash === "#mock") return "mock";
     if (location.hash === "#calender") return "calender";
     return "";
@@ -114,13 +116,15 @@
     fetchText(NAV_URL),
     fetchOptional(MOCKS_URL),
     fetchOptional(CALENDER_URL),
-    fetchText(SUBJECT_URL)
+    fetchText(SUBJECT_URL),
+    fetchOptional(CHATS_URL)
   ]).then(function (parts) {
     mount("headerSlot", parts[0]);
     mount("navSlot", parts[1]);
     mount("mockSlot", parts[2]);
     mount("calenderSlot", parts[3]);
     mount("subjectSlot", parts[4]);
+    mount("chatsSlot", parts[5]);
     return loadTabScripts();
   }).then(initApp).catch(showBootError);
 
@@ -129,6 +133,7 @@
     var views = {
       home: document.getElementById("view-home"),
       subject: document.getElementById("view-subject"),
+      chats: document.getElementById("view-chats"),
       mock: document.getElementById("view-mock"),
       calender: document.getElementById("view-calender")
     };
@@ -179,6 +184,7 @@
       started = true;
       safeStart("home", user);
       safeStart("subject", user);
+      safeStart("chats", user);
       safeStart("mock", user);
       safeStart("calender", user);
       var initial = tabFromPath() || tabFromLegacyUrl() || "home";

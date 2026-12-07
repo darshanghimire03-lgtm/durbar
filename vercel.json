@@ -35,6 +35,8 @@
     { "source": "/home/", "destination": "/index.html" },
     { "source": "/subject", "destination": "/index.html" },
     { "source": "/subject/", "destination": "/index.html" },
+    { "source": "/chats", "destination": "/index.html" },
+    { "source": "/chats/", "destination": "/index.html" },
     { "source": "/mock", "destination": "/index.html" },
     { "source": "/mock/", "destination": "/index.html" },
     { "source": "/calendar", "destination": "/index.html" },
