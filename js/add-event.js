@@ -3,6 +3,7 @@
   var SUBJ = typeof SUBJECTS !== "undefined" ? SUBJECTS : ["Economic", "Account", "Computer Science", "English", "Nepali"];
   var NATIONAL_NODE = "national_day";
   var ROLES = ["captain", "professor"];
+  var NOTIFY_TYPES = ["test", "exam", "school_event", "vacation"];
   var BACK_URL = "/#calender";
   var TYPES = [
     { key: "test", label: "Test", color: "#EF6C00" },
@@ -374,7 +375,12 @@
         startKey: startKey,
         endKey: endKey
       };
+      var isNew = !editing;
       saveEvent(ev, editing ? editing.path : null).then(function () {
+        if (!isNew || NOTIFY_TYPES.indexOf(ev.type) === -1) return null;
+        var start = fromKey(ev.startKey);
+        return Notify.event(start.year, start.month, ev.type, ev.id);
+      }).then(function () {
         toast(editing ? "Event updated" : "Event added");
         setTimeout(function () { location.href = BACK_URL; }, 700);
       }).catch(function (err) {

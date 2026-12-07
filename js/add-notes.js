@@ -464,7 +464,11 @@
           return { url: l.url, videoId: l.id, videoNumber: i + 1 };
         });
       }
-      return fs.doc(unitPath(subjectKey, unitId)).update(fieldPathOf(["notes", noteId]), data);
+      return fs.doc(unitPath(subjectKey, unitId)).update(fieldPathOf(["notes", noteId]), data).then(function () {
+        return noteId;
+      });
+    }).then(function (noteId) {
+      return Notify.note(sanitizeKey(subjectKey), unitId, noteId);
     }).then(function () {
       location.replace(backUrl());
     }).catch(function (err) {

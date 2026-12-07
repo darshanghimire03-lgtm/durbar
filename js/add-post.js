@@ -296,7 +296,11 @@
       if (items.length) {
         data.photos = items.map(function (it) { return it.url; });
       }
-      return fs.doc("posts/" + postId).set(data);
+      return fs.doc("posts/" + postId).set(data).then(function () {
+        return postId;
+      });
+    }).then(function (postId) {
+      return Notify.post(postId);
     }).then(function () {
       location.replace(HOME_URL);
     }).catch(function (err) {
