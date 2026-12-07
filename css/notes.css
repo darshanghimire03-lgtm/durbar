@@ -1,17 +1,8 @@
 .notes-list { padding: 6px var(--gutter) 0 var(--gutter); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
 .skeleton { height: 150px; border-radius: 28px; }
-.note-card { background: var(--card); border-radius: 28px; padding: clamp(16px, 3vw, 24px); min-width: 0; scroll-margin-top: 90px; }
-.note-card.highlight { box-shadow: 0 0 0 2px var(--blue); animation: noteFlash 2.6s ease-out 1; }
-@keyframes noteFlash {
-  0% { box-shadow: 0 0 0 6px rgba(31, 74, 168, 0.35); }
-  100% { box-shadow: 0 0 0 2px var(--blue); }
-}
-.note-head { display: flex; align-items: flex-start; gap: 12px; }
-.note-head .note-title { flex: 1; min-width: 0; }
-.note-share { position: relative; width: 40px; height: 40px; flex-shrink: 0; border: 0; border-radius: 50%; background: var(--icon-box); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.note-share:active { opacity: 0.7; }
-.note-share svg { width: 20px; height: 20px; fill: none; stroke: var(--blue); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.note-share.copied::after { content: attr(data-copied); position: absolute; top: 100%; right: 0; margin-top: 6px; background: var(--navy); color: #ffffff; font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 20px; white-space: nowrap; z-index: 2; }
+#shareUnit { position: relative; }
+#shareUnit.copied::after { content: attr(data-copied); position: absolute; top: 100%; right: 0; margin-top: 6px; background: var(--navy); color: #ffffff; font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 20px; white-space: nowrap; z-index: 2; }
+.note-card { background: var(--card); border-radius: 28px; padding: clamp(16px, 3vw, 24px); min-width: 0; }
 .note-title { font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem); font-weight: 700; color: var(--navy); line-height: 1.3; overflow-wrap: anywhere; }
 .note-divider { height: 1.5px; background: var(--line); margin: 16px 0; }
 .note-description { font-size: 0.98rem; line-height: 1.55; color: #3a4560; white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 14px; }
