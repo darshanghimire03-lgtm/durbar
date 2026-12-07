@@ -47,7 +47,9 @@
     { "source": "/user/:id", "destination": "/api/share?type=user&id=:id" },
     { "source": "/user/:id/", "destination": "/api/share?type=user&id=:id" },
     { "source": "/durbar/user/:id", "destination": "/api/share?type=user&id=:id" },
-    { "source": "/durbar/user/:id/", "destination": "/api/share?type=user&id=:id" }
+    { "source": "/durbar/user/:id/", "destination": "/api/share?type=user&id=:id" },
+    { "source": "/:subject(Economic|Account|Computer[^/]*Science|English|Nepali)/:unit/:id", "destination": "/api/share?type=note&subject=:subject&unit=:unit&id=:id" },
+    { "source": "/:subject(Economic|Account|Computer[^/]*Science|English|Nepali)/:unit/:id/", "destination": "/api/share?type=note&subject=:subject&unit=:unit&id=:id" }
   ],
   "headers": [
     {

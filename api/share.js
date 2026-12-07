@@ -1,6 +1,7 @@
 const admin = require("./_admin");
 const FALLBACK_SITE = "https://durbar-plus2.vercel.app";
 const TICK_PATH = "M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z";
+const YT_ID_PATTERN = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
 
 function esc(value) {
   return String(value == null ? "" : value)
@@ -66,6 +67,30 @@ function isPublicPrivacy(raw) {
   return value === "everyone";
 }
 
+function toArray(raw) {
+  if (Array.isArray(raw)) return raw;
+  if (raw && typeof raw === "object") {
+    return Object.keys(raw)
+      .sort(function (a, b) { return Number(a) - Number(b); })
+      .map(function (k) { return raw[k]; });
+  }
+  return [];
+}
+
+function sanitizeKey(raw) {
+  return String(raw || "").replace(/[.#$\[\]]/g, "_");
+}
+
+function normalizeName(raw) {
+  return String(raw || "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function decodeParam(raw) {
+  let value = String(raw || "");
+  try { value = decodeURIComponent(value); } catch (e) {}
+  return value.trim();
+}
+
 async function loadPost(id) {
   const data = await getDocData("posts/" + id);
   if (!data) return null;
@@ -101,6 +126,71 @@ async function loadPost(id) {
   };
 }
 
+function buildNote(subjectName, subjectKey, unitDoc, noteId, note) {
+  const unit = unitDoc.data() || {};
+  const photos = toArray(note.photos)
+    .map(function (p) { return p && typeof p === "object" ? str(p.url) : str(p); })
+    .filter(function (u) { return /^https?:\/\//i.test(u); });
+  const pdfs = toArray(note.pdfs).filter(function (p) { return p && typeof p === "object" && str(p.url); });
+  const videos = toArray(note.youtubeLinks).filter(function (v) { return v && typeof v === "object"; });
+
+  let videoId = "";
+  for (let i = 0; i < videos.length && !videoId; i++) {
+    videoId = str(videos[i].videoId);
+    if (!videoId) {
+      const m = YT_ID_PATTERN.exec(str(videos[i].url));
+      if (m) videoId = m[1];
+    }
+  }
+
+  return {
+    id: noteId,
+    title: str(note.title).trim(),
+    description: str(note.description).trim(),
+    photo: photos[0] || "",
+    videoThumb: videoId ? "https://img.youtube.com/vi/" + videoId + "/hqdefault.jpg" : "",
+    photoCount: photos.length,
+    pdfCount: pdfs.length,
+    videoCount: videos.length,
+    unitId: unitDoc.id,
+    unitName: str(unit.name).trim(),
+    subjectName: subjectName,
+    subjectKey: subjectKey
+  };
+}
+
+async function loadNote(subjectName, unitName, noteId) {
+  if (!subjectName || subjectName.length > 80 || subjectName.indexOf("/") !== -1) return null;
+
+  const subjectKey = sanitizeKey(subjectName);
+  if (subjectKey === "." || subjectKey === "..") return null;
+
+  let docs = [];
+  try {
+    const snap = await admin.firestore().collection("units/" + subjectKey + "/unitItems").get();
+    docs = snap.docs;
+  } catch (e) {
+    return null;
+  }
+
+  const wanted = normalizeName(unitName);
+  const ordered = docs.slice().sort(function (a, b) {
+    const aHit = normalizeName((a.data() || {}).name) === wanted ? 0 : 1;
+    const bHit = normalizeName((b.data() || {}).name) === wanted ? 0 : 1;
+    return aHit - bHit;
+  });
+
+  for (let i = 0; i < ordered.length; i++) {
+    const data = ordered[i].data() || {};
+    const notes = data.notes;
+    if (notes && typeof notes === "object" && notes[noteId] && typeof notes[noteId] === "object") {
+      return buildNote(subjectName, subjectKey, ordered[i], noteId, notes[noteId]);
+    }
+  }
+
+  return null;
+}
+
 function capitalize(text) {
   const clean = String(text || "").trim();
   return clean ? clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase() : "";
@@ -130,7 +220,8 @@ const baseStyle =
   ".role{font-size:12px;color:#777;text-transform:capitalize;margin-top:2px}" +
   ".text{font-size:15px;line-height:1.55;color:#222;margin-bottom:14px;white-space:pre-wrap;word-break:break-word}" +
   ".media{width:100%;border-radius:14px;display:block;margin-bottom:14px;max-height:360px;object-fit:cover}" +
-  ".tag{display:inline-block;background:#e8f0fe;color:#1e4b7a;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin-bottom:14px}" +
+  ".tag{display:inline-block;background:#e8f0fe;color:#1e4b7a;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 6px 14px 0}" +
+  ".note-title{font-weight:800;font-size:20px;line-height:1.3;margin-bottom:10px;word-break:break-word}" +
   ".btn{display:block;text-align:center;background:#111;color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:14px;border-radius:999px}" +
   ".brand{text-align:center;font-size:12px;color:#999;margin-top:12px}" +
   ".profile{text-align:center;padding:14px 0 22px}" +
@@ -229,6 +320,63 @@ function renderPost(site, id, post) {
   }), html, target);
 }
 
+function renderNote(site, subjectName, unitName, noteId, note) {
+  const pageUrl = site + "/" + encodeURIComponent(subjectName) + "/" + encodeURIComponent(unitName) + "/" + encodeURIComponent(noteId);
+  const target = note
+    ? "/html/notes.html?unitId=" + encodeURIComponent(note.unitId) +
+      "&unitName=" + encodeURIComponent(note.unitName || unitName) +
+      "&subjectName=" + encodeURIComponent(note.subjectName) +
+      "&subjectKey=" + encodeURIComponent(note.subjectKey) +
+      "&noteId=" + encodeURIComponent(note.id)
+    : "/";
+
+  const shownSubject = note ? note.subjectName : subjectName;
+  const shownUnit = note ? (note.unitName || unitName) : unitName;
+  const noteTitle = note && note.title ? note.title : "Note";
+  const title = note ? noteTitle + " · " + shownSubject + " on Durbar" : "Note on Durbar";
+
+  const parts = [];
+  if (note) {
+    if (note.photoCount) parts.push(note.photoCount + (note.photoCount === 1 ? " photo" : " photos"));
+    if (note.pdfCount) parts.push(note.pdfCount + (note.pdfCount === 1 ? " file" : " files"));
+    if (note.videoCount) parts.push(note.videoCount + (note.videoCount === 1 ? " video" : " videos"));
+  }
+
+  const body = note ? shorten(note.description, 300) : "";
+  const description = body || (note
+    ? shownSubject + " · " + shownUnit + (parts.length ? " · " + parts.join(", ") : "")
+    : "Open this note in the Durbar app");
+
+  const rawImage = note ? (note.photo || note.videoThumb) : "";
+  const image = rawImage && note.photo ? cloudinaryImage(rawImage, "w_1200,h_630,c_fill,g_auto,q_auto,f_jpg") : rawImage;
+  const pagePhoto = image;
+
+  const html =
+    '<div class="card">' +
+    (note
+      ? '<div class="tag">' + esc(shownSubject) + "</div>" +
+        '<div class="tag">' + esc(shownUnit) + "</div>"
+      : "") +
+    '<div class="note-title">' + esc(noteTitle) + "</div>" +
+    (body ? '<p class="text">' + esc(body) + "</p>" : "") +
+    (pagePhoto ? '<img class="media" src="' + esc(pagePhoto) + '" alt="">' : "") +
+    (parts.length ? '<div class="tag">' + esc(parts.join(" · ")) + "</div>" : "") +
+    (note ? "" : '<p class="text">This note could not be found.</p>') +
+    '<a class="btn" href="' + esc(target) + '">' + (note ? "View note" : "Go to Durbar") + "</a>" +
+    '<div class="brand">Durbar Learning Platform</div></div>';
+
+  return wrapPage(site, title, metaTags({
+    title: title,
+    description: description,
+    image: image,
+    imageWidth: 1200,
+    imageHeight: 630,
+    pageUrl: pageUrl,
+    type: "article",
+    twitterCard: image ? "summary_large_image" : "summary"
+  }), html, target);
+}
+
 function renderUser(site, id, user) {
   const defaultImage = site + "/favicon.png";
   const pageUrl = site + "/user/" + id;
@@ -287,6 +435,14 @@ module.exports = async function handler(req, res) {
   if (type === "post") {
     const post = validId ? await loadPost(id) : null;
     res.status(200).send(renderPost(site, validId ? id : "invalid", post));
+    return;
+  }
+
+  if (type === "note") {
+    const subject = decodeParam(req.query && req.query.subject);
+    const unit = decodeParam(req.query && req.query.unit);
+    const note = validId && subject ? await loadNote(subject, unit, id) : null;
+    res.status(200).send(renderNote(site, subject, unit, validId ? id : "invalid", note));
     return;
   }
 

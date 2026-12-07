@@ -3,6 +3,7 @@
 
   var SVG_NS = "http://www.w3.org/2000/svg";
   var FILE_PATH = "M6 2c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6H6zm7 7V3.5L18.5 9H13z";
+  var SHARE_PATH = "M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13";
   var ADD_ROLES = ["professor", "moderator"];
 
   function extensionOf(name) {
@@ -71,6 +72,15 @@
     return s;
   }
 
+  function shareIconSvg() {
+    var s = document.createElementNS(SVG_NS, "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    var p = document.createElementNS(SVG_NS, "path");
+    p.setAttribute("d", SHARE_PATH);
+    s.appendChild(p);
+    return s;
+  }
+
   var listEl = document.getElementById("notesList");
   var comingSoonEl = document.getElementById("comingSoon");
   var unitNameEl = document.getElementById("unitName");
@@ -81,6 +91,7 @@
   var unitName = qs("unitName") || "Unit";
   var subjectName = qs("subjectName") || "";
   var subjectKey = qs("subjectKey") || sanitizeKey(subjectName.toLowerCase().replaceAll(" ", "_"));
+  var targetNoteId = qs("noteId") || "";
 
   unitNameEl.textContent = unitName;
   document.title = "Durbar \u00B7 " + unitName;
@@ -106,6 +117,30 @@
   auth.onAuthStateChanged(function (user) {
     if (user && unitId) setupAddButton(user);
   });
+
+  function noteShareUrl(note) {
+    var subject = subjectName || subjectKey;
+    return window.location.origin + "/" +
+           encodeURIComponent(subject) + "/" +
+           encodeURIComponent(unitName) + "/" +
+           encodeURIComponent(note.id);
+  }
+
+  function shareNote(note, button) {
+    var url = noteShareUrl(note);
+    var title = (note.title || "Note") + " \u00B7 " + unitName;
+
+    function flash() {
+      button.classList.add("copied");
+      setTimeout(function () { button.classList.remove("copied"); }, 1600);
+    }
+
+    if (navigator.share) {
+      navigator.share({ title: title, url: url }).catch(function () {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(flash).catch(function () {});
+    }
+  }
 
   function renderPhotoCollage(container, photos, noteId, noteTitle) {
     if (!photos || photos.length === 0) return;
@@ -251,8 +286,23 @@
 
   function renderNote(note, position) {
     var card = el("div", "note-card");
+    card.id = "note-" + note.id;
 
-    card.appendChild(el("div", "note-title", (position + 1) + ". " + (note.title || "Untitled")));
+    var head = el("div", "note-head");
+    head.appendChild(el("div", "note-title", (position + 1) + ". " + (note.title || "Untitled")));
+
+    var shareBtn = el("button", "note-share");
+    shareBtn.type = "button";
+    shareBtn.setAttribute("aria-label", "Share note");
+    shareBtn.setAttribute("data-copied", "Link copied");
+    shareBtn.appendChild(shareIconSvg());
+    shareBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      shareNote(note, shareBtn);
+    });
+    head.appendChild(shareBtn);
+
+    card.appendChild(head);
     card.appendChild(el("div", "note-divider"));
 
     if (note.description && note.description.trim() !== "") {
@@ -291,6 +341,16 @@
     comingSoonEl.style.display = hasNotes ? "none" : "block";
   }
 
+  function focusTargetNote() {
+    if (!targetNoteId) return;
+    var target = document.getElementById("note-" + targetNoteId);
+    if (!target) return;
+    target.classList.add("highlight");
+    setTimeout(function () {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 120);
+  }
+
   notesGet(subjectKey, unitId)
     .then(function (snapshot) {
       var notes = [];
@@ -313,6 +373,7 @@
         listEl.appendChild(renderNote(note, position));
       });
       updateEmptyState(true);
+      focusTargetNote();
     })
     .catch(function (err) {
       console.error("loadNotes cancelled: " + err.message);
