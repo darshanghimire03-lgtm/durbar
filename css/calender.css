@@ -90,8 +90,16 @@
 .cl-ph span{font-size:.82rem;color:var(--muted);display:block}
 .cl-toast{position:fixed;left:50%;bottom:calc(var(--nav-h,80px) + 24px);transform:translateX(-50%);background:#1b2540;color:#fff;padding:12px 20px;border-radius:24px;font-size:.9rem;z-index:200;max-width:calc(100% - 48px);text-align:center;animation:clfi .15s}
 @media (min-width:1024px){
-  .cl-page{left:var(--side-w)}
-  .cl-card{max-width:760px}
-  .cl-lh,.cl-list{max-width:760px}
-  .cl-toast{left:calc(50% + var(--side-w) / 2);bottom:24px}
+  #view-calender{margin-right:440px}
+  .cl-card{max-width:none;margin:0 40px 4px}
+  .cl-cell{height:62px}
+  .cl-lh{max-width:none;margin:26px 40px 10px 40px}
+  .cl-list{max-width:none;padding:0 40px}
+  .cl-empty{padding:24px 40px;text-align:left}
+  #clSeeAll{display:none}
+  .cl-page{position:fixed;top:0;right:0;bottom:0;left:auto;width:440px;background:#fff;border-left:1.5px solid var(--tint);box-shadow:-6px 0 18px rgba(12,31,74,.04);overflow-y:auto;z-index:20}
+  .cl-page .cl-in{max-width:none;margin:0;padding:0 24px 28px}
+  .cl-ph{padding:36px 0 16px}
+  #clAllBack{display:none}
+  .cl-toast{left:calc(50% + var(--side-w) / 2 - 220px);bottom:24px}
 }

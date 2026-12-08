@@ -35,3 +35,9 @@
   .row { gap: 12px; padding: 10px 14px; }
   .row-icon { width: 40px; height: 40px; }
 }
+@media (min-width: 1024px) {
+  .top-bar { padding: calc(28px + env(safe-area-inset-top)) 40px 16px 40px; }
+  .settings { max-width: none; margin: 0; padding: 6px 40px 0 40px; }
+  .me-card { padding: 20px 24px; }
+  .row { padding: 14px 24px; }
+}

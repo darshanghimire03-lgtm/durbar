@@ -37,6 +37,7 @@
   var scrolledToUpcoming = false;
 
   function $(id) { return document.getElementById(id); }
+  function isDesktop() { return window.matchMedia("(min-width: 1024px)").matches; }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -441,6 +442,7 @@
   function render() {
     if (!state.year || !cache[state.year] || !cache[state.year][state.month]) return;
     if (!$("clGrid")) return;
+    var desktop = isDesktop();
     var built = dayCells();
     var cells = built.cells, all = built.all, month = built.month;
     $("clLabel").textContent = mName(state.month) + " " + state.year;
@@ -457,16 +459,22 @@
     var today = state.today;
     var isCurrent = today && today.year === state.year && today.month === state.month;
     var todayKey = today ? bsKey(today.year, today.month, today.day) : null;
-    var relevant = isCurrent ? monthEvents.filter(function (e) { return endOf(e) >= todayKey; }) : monthEvents;
+    var relevant;
+    if (desktop && todayKey != null) {
+      relevant = all.filter(function (e) { return endOf(e) >= todayKey; }).sort(function (a, b) { return a.startKey - b.startKey || ord(a) - ord(b); });
+    } else {
+      relevant = isCurrent ? monthEvents.filter(function (e) { return endOf(e) >= todayKey; }) : monthEvents;
+    }
     shownMonth = relevant.slice(0, 3);
     $("clMonthList").innerHTML = shownMonth.map(function (e, i) { return eventItem(e, todayKey, i); }).join("");
     $("clMonthList").onclick = function (ev) {
       var c = ev.target.closest(".cl-ev");
       if (c) showEventDetail(shownMonth[parseInt(c.dataset.i, 10)]);
     };
-    $("clEmpty").textContent = isCurrent ? "No upcoming events this month" : "No events this month";
+    $("clListTitle").textContent = desktop ? "Upcoming events" : "Events this month";
+    $("clEmpty").textContent = desktop ? "No upcoming events" : (isCurrent ? "No upcoming events this month" : "No events this month");
     $("clEmpty").hidden = relevant.length > 0;
-    $("clSeeAll").hidden = !all.length;
+    $("clSeeAll").hidden = desktop || !all.length;
   }
   function show(year, month) {
     state.year = year;
@@ -674,6 +682,18 @@
       var dd = t && t.year === state.year && t.month === state.month ? t.day : 1;
       goAdd(state.month, dd);
     };
+    var mq = window.matchMedia("(min-width: 1024px)");
+    var sync = function () {
+      if (mq.matches) {
+        if (!allUnsub) openAll();
+      } else {
+        closeAll();
+      }
+      render();
+    };
+    if (mq.addEventListener) mq.addEventListener("change", sync);
+    else mq.addListener(sync);
+    sync();
   }
   function applyRole(role) {
     canManage = ROLES.indexOf(role) !== -1;
