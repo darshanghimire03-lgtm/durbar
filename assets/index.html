@@ -60,6 +60,7 @@ a{color:inherit;text-decoration:none}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;height:260px;color:#fff;text-align:center;padding:20px}
 .tile .ext{font-size:48px;font-weight:800;letter-spacing:.04em;text-shadow:0 6px 18px rgba(0,0,0,.25)}
 .tile svg{width:54px;height:54px;fill:rgba(255,255,255,.9)}
+.tile .note{font-size:14px;font-weight:600;line-height:1.5}
 .info{padding:18px}
 .fname{font-size:17px;font-weight:700;word-break:break-word;line-height:1.35}
 .badge{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--blue);background:var(--tint);padding:4px 10px;border-radius:20px;letter-spacing:.04em}
@@ -67,9 +68,8 @@ a{color:inherit;text-decoration:none}
 .dl{flex:1;min-width:150px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;background:linear-gradient(135deg,#1f4aa8,#4f8cff);color:#fff;font:700 15px Inter,sans-serif;padding:14px 18px;cursor:pointer;box-shadow:0 12px 24px -12px rgba(31,74,168,.8);transition:transform .1s,opacity .15s}
 .dl:active{transform:scale(.98)}
 .dl:disabled{opacity:.7;cursor:wait}
+.dl.locked,.dl.locked:disabled{background:var(--muted);box-shadow:none;cursor:not-allowed;opacity:1}
 .dl svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.open{display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--tint);color:var(--blue);font:700 15px Inter,sans-serif;padding:14px 22px;transition:background .15s}
-.open:hover{background:#d6e3fb}
 .empty{text-align:center;color:var(--muted);font-size:15px;padding:50px 0;background:#fff;border:1px dashed var(--line);border-radius:24px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:500;max-width:90%;display:none;z-index:30;box-shadow:0 12px 30px -10px rgba(0,0,0,.4)}
 .toast.on{display:block}
@@ -86,7 +86,7 @@ a{color:inherit;text-decoration:none}
   .tile{height:200px}
   .tile .ext{font-size:38px}
   .acts{flex-direction:column}
-  .dl,.open{width:100%;min-width:0}
+  .dl{width:100%;min-width:0}
 }
 </style>
 </head>
@@ -132,6 +132,10 @@ a{color:inherit;text-decoration:none}
   var UPLOAD_PRESET = "Durbar";
   var MAX_BYTES = 10 * 1024 * 1024;
 
+  // Files stay locked until 07:00 AM, 9 December 2026 (Nepal time, UTC+05:45)
+  var UNLOCK_AT = Date.parse("2026-12-09T07:00:00+05:45");
+  var UNLOCK_TEXT = "9 December 2026, 07:00 AM";
+
   var GRADIENTS = [
     "linear-gradient(135deg,#1f4aa8,#4f8cff)",
     "linear-gradient(135deg,#7a3cff,#b07bff)",
@@ -156,8 +160,16 @@ a{color:inherit;text-decoration:none}
   var busy = false;
   var toastTimer = null;
   var started = false;
+  var loaded = false;
   var profiles = {};
   var rows = [];
+  var serverOffset = 0;
+
+  function isLocked() {
+    return Date.now() + serverOffset < UNLOCK_AT;
+  }
+
+  var shownLocked = isLocked();
 
   function toast(msg) {
     toastEl.textContent = msg;
@@ -237,6 +249,8 @@ a{color:inherit;text-decoration:none}
 
   var FILE_PATH = "M6 2c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6H6zm7 7V3.5L18.5 9H13z";
   var DL_PATH = "M12 4v12M7 11l5 5 5-5M5 20h14";
+  var LOCK_FILL_PATH = "M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6z";
+  var LOCK_LINE_PATH = "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4";
 
   function attachmentUrl(url, name) {
     var base = name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_\-]+/g, "_") || "file";
@@ -256,7 +270,7 @@ a{color:inherit;text-decoration:none}
   }
 
   function downloadFile(url, name, btn, label) {
-    if (btn.disabled) return;
+    if (btn.disabled || isLocked()) return;
     btn.disabled = true;
     label.textContent = "Downloading...";
     fetch(url, { mode: "cors" }).then(function (res) {
@@ -298,11 +312,36 @@ a{color:inherit;text-decoration:none}
     });
   }
 
+  function buildTile(ext, iconPath, title, note) {
+    var tile = document.createElement("div");
+    tile.className = "tile";
+    tile.style.background = gradientFor(ext || "file");
+    tile.appendChild(svgEl(iconPath));
+    var t = document.createElement("div");
+    t.className = "ext";
+    t.textContent = title;
+    tile.appendChild(t);
+    if (note) {
+      var n = document.createElement("div");
+      n.className = "note";
+      n.textContent = note;
+      tile.appendChild(n);
+    }
+    return tile;
+  }
+
   function buildMedia(url, name, safe) {
     var media = document.createElement("div");
     media.className = "media";
     var kind = kindOf(name);
     var ext = extOf(name);
+    var title = ext ? ext.toUpperCase() : "FILE";
+
+    // While locked, the file link is never put on the page
+    if (isLocked()) {
+      media.appendChild(buildTile(ext, LOCK_FILL_PATH, title, "Available on " + UNLOCK_TEXT));
+      return media;
+    }
 
     if (safe && kind === "image") {
       var img = document.createElement("img");
@@ -331,15 +370,7 @@ a{color:inherit;text-decoration:none}
       media.appendChild(au);
       return media;
     }
-    var tile = document.createElement("div");
-    tile.className = "tile";
-    tile.style.background = gradientFor(ext || "file");
-    tile.appendChild(svgEl(FILE_PATH));
-    var t = document.createElement("div");
-    t.className = "ext";
-    t.textContent = ext ? ext.toUpperCase() : "FILE";
-    tile.appendChild(t);
-    media.appendChild(tile);
+    media.appendChild(buildTile(ext, FILE_PATH, title, ""));
     return media;
   }
 
@@ -349,6 +380,7 @@ a{color:inherit;text-decoration:none}
     var url = String(data.fileUrl || "");
     var name = String(data.fileName || "File");
     var safe = /^https:\/\//i.test(url);
+    var locked = isLocked();
 
     var item = document.createElement("article");
     item.className = "item";
@@ -400,11 +432,12 @@ a{color:inherit;text-decoration:none}
     var acts = document.createElement("div");
     acts.className = "acts";
     var dl = document.createElement("button");
-    dl.className = "dl";
+    dl.className = locked ? "dl locked" : "dl";
     dl.type = "button";
-    dl.appendChild(svgEl(DL_PATH));
+    dl.disabled = locked;
+    dl.appendChild(svgEl(locked ? LOCK_LINE_PATH : DL_PATH));
     var dlLabel = document.createElement("span");
-    dlLabel.textContent = "Download";
+    dlLabel.textContent = locked ? "Locked until 9 Dec, 07:00 AM" : "Download";
     dl.appendChild(dlLabel);
     dl.addEventListener("click", function () {
       if (!safe) {
@@ -414,14 +447,6 @@ a{color:inherit;text-decoration:none}
       downloadFile(url, name, dl, dlLabel);
     });
     acts.appendChild(dl);
-
-    var open = document.createElement("a");
-    open.className = "open";
-    open.target = "_blank";
-    open.rel = "noopener noreferrer";
-    open.href = safe ? url : "#";
-    open.textContent = "Open";
-    acts.appendChild(open);
     info.appendChild(acts);
     item.appendChild(info);
 
@@ -435,6 +460,7 @@ a{color:inherit;text-decoration:none}
   }
 
   function renderList() {
+    shownLocked = isLocked();
     listEl.textContent = "";
     countBadge.textContent = rows.length + (rows.length === 1 ? " file" : " files");
     if (!rows.length) {
@@ -455,6 +481,7 @@ a{color:inherit;text-decoration:none}
     });
     next.sort(function (a, b) { return (b.data.createdAt || 0) - (a.data.createdAt || 0); });
     rows = next;
+    loaded = true;
     renderList();
   }
 
@@ -471,10 +498,19 @@ a{color:inherit;text-decoration:none}
       showListMessage("Realtime Database is not configured.");
       return;
     }
+    // Use Firebase server time so changing the phone clock does not unlock files
+    rtdb.ref(".info/serverTimeOffset").on("value", function (snap) {
+      serverOffset = snap.val() || 0;
+    });
     rtdb.ref("assets").orderByChild("createdAt").limitToLast(200).on("value", onAssets, function () {
       showListMessage("Could not load files.");
     });
   }
+
+  // Refresh the list automatically when the unlock time arrives
+  setInterval(function () {
+    if (loaded && isLocked() !== shownLocked) renderList();
+  }, 1000);
 
   function setProgress(pct) {
     barFill.style.width = pct + "%";
