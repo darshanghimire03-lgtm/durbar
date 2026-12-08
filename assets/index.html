@@ -57,10 +57,15 @@ a{color:inherit;text-decoration:none}
 .media img.prev{display:block;width:100%;max-height:560px;min-height:240px;object-fit:cover;cursor:zoom-in;background:var(--card)}
 .media video,.media audio{display:block;width:100%;max-height:560px;background:#000}
 .media audio{background:var(--card);padding:18px}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;height:260px;color:#fff;text-align:center;padding:20px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:260px;color:#fff;text-align:center;padding:20px}
 .tile .ext{font-size:48px;font-weight:800;letter-spacing:.04em;text-shadow:0 6px 18px rgba(0,0,0,.25)}
 .tile svg{width:54px;height:54px;fill:rgba(255,255,255,.9)}
 .tile .note{font-size:14px;font-weight:600;line-height:1.5}
+.tile .countdown{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.25);padding:8px 16px;border-radius:12px}
+.timer{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;text-align:center;box-shadow:0 14px 34px -20px rgba(12,31,74,.35)}
+.timer[hidden]{display:none}
+.timer p{font-size:13px;font-weight:600;color:var(--muted)}
+.timer .countdown{font-size:32px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums;margin-top:6px}
 .info{padding:18px}
 .fname{font-size:17px;font-weight:700;word-break:break-word;line-height:1.35}
 .badge{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--blue);background:var(--tint);padding:4px 10px;border-radius:20px;letter-spacing:.04em}
@@ -83,7 +88,7 @@ a{color:inherit;text-decoration:none}
   .page{padding:14px 12px 40px}
   .up{border-radius:20px;padding:18px}
   .item{border-radius:20px}
-  .tile{height:200px}
+  .tile{min-height:240px}
   .tile .ext{font-size:38px}
   .acts{flex-direction:column}
   .dl{width:100%;min-width:0}
@@ -113,6 +118,11 @@ a{color:inherit;text-decoration:none}
     <div class="picked" id="picked"></div>
     <div class="bar" id="bar"><i id="barFill"></i></div>
     <button class="btn" id="uploadBtn" type="button" disabled>Upload</button>
+  </section>
+
+  <section class="timer" id="timer" hidden>
+    <p>Files unlock on 9 December 2026, 07:00 AM</p>
+    <div class="countdown"></div>
   </section>
 
   <div class="sec"><h3>Uploaded files</h3></div>
@@ -170,6 +180,26 @@ a{color:inherit;text-decoration:none}
   }
 
   var shownLocked = isLocked();
+  var timerEl = document.getElementById("timer");
+
+  function pad(n) {
+    return (n < 10 ? "0" : "") + n;
+  }
+
+  function timeLeft() {
+    var s = Math.max(0, Math.ceil((UNLOCK_AT - Date.now() - serverOffset) / 1000));
+    var d = Math.floor(s / 86400);
+    var h = Math.floor((s % 86400) / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    return (d ? d + "d " : "") + pad(h) + "h " + pad(m) + "m " + pad(s % 60) + "s";
+  }
+
+  function updateCountdown() {
+    timerEl.hidden = !isLocked();
+    var text = timeLeft();
+    var els = document.querySelectorAll(".countdown");
+    for (var i = 0; i < els.length; i++) els[i].textContent = text;
+  }
 
   function toast(msg) {
     toastEl.textContent = msg;
@@ -339,7 +369,12 @@ a{color:inherit;text-decoration:none}
 
     // While locked, the file link is never put on the page
     if (isLocked()) {
-      media.appendChild(buildTile(ext, LOCK_FILL_PATH, title, "Available on " + UNLOCK_TEXT));
+      var lockTile = buildTile(ext, LOCK_FILL_PATH, title, "Available on " + UNLOCK_TEXT);
+      var cd = document.createElement("div");
+      cd.className = "countdown";
+      cd.textContent = timeLeft();
+      lockTile.appendChild(cd);
+      media.appendChild(lockTile);
       return media;
     }
 
@@ -507,8 +542,10 @@ a{color:inherit;text-decoration:none}
     });
   }
 
-  // Refresh the list automatically when the unlock time arrives
+  // Tick the countdown and refresh the list when the unlock time arrives
+  updateCountdown();
   setInterval(function () {
+    updateCountdown();
     if (loaded && isLocked() !== shownLocked) renderList();
   }, 1000);
 
