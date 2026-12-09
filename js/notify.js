@@ -38,6 +38,14 @@
       if (!postId) return Promise.resolve(false);
       return send({ type: "post", postId: String(postId) });
     },
+    message: function (chatId, messageId) {
+      if (!chatId || !messageId) return Promise.resolve(false);
+      return send({ type: "message", chatId: String(chatId), messageId: String(messageId) });
+    },
+    groupMessage: function (groupId, messageId) {
+      if (!groupId || !messageId) return Promise.resolve(false);
+      return send({ type: "groupMessage", groupId: String(groupId), messageId: String(messageId) });
+    },
     note: function (subjectKey, unitId, noteId) {
       if (!subjectKey || !unitId || !noteId) return Promise.resolve(false);
       return send({

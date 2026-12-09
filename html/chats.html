@@ -1,3 +1,77 @@
-<div class="page-head">
-  <h1 class="page-title">Chats</h1>
+<div class="page-head chat-head">
+  <div class="chat-head-row">
+    <h1 class="page-title">Chats</h1>
+    <button class="icon-btn tinted" type="button" id="chatNewGroup" aria-label="New group" hidden>
+      <svg viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M18 8v6M15 11h6"/></svg>
+    </button>
+  </div>
+  <label class="chat-search">
+    <svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg>
+    <input id="chatSearch" type="search" placeholder="Search chats and people" autocomplete="off">
+  </label>
+  <div class="chat-chips" id="chatChips">
+    <button type="button" class="chat-chip active" data-filter="all">All</button>
+    <button type="button" class="chat-chip" data-filter="unread">Unread</button>
+    <button type="button" class="chat-chip" data-filter="groups">Groups</button>
+  </div>
+</div>
+
+<ul class="chat-list" id="chatList"></ul>
+<div class="chat-empty" id="chatEmpty" hidden></div>
+
+<section class="chat-room" id="chatRoom" hidden>
+  <div class="room-inner">
+    <header class="room-head">
+      <button class="room-btn" type="button" id="roomBack" aria-label="Back">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button class="room-who" type="button" id="roomWho">
+        <span id="roomAvatar"></span>
+        <span class="room-title">
+          <span id="roomName"></span>
+          <span id="roomSub"></span>
+        </span>
+      </button>
+      <button class="room-btn" type="button" id="roomMenu" aria-label="Menu">
+        <svg viewBox="0 0 24 24"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" style="stroke-width:3.2"/></svg>
+      </button>
+    </header>
+    <div class="room-msgs" id="roomMsgs"></div>
+    <div class="room-bar" id="roomBar" hidden>
+      <div class="room-bar-text">
+        <b id="roomBarTitle"></b>
+        <span id="roomBarText"></span>
+      </div>
+      <button class="room-btn small" type="button" id="roomBarClose" aria-label="Cancel">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="room-preview" id="roomPreview" hidden></div>
+    <div class="room-mention" id="roomMention" hidden></div>
+    <div class="room-compose">
+      <button class="room-btn" type="button" id="roomAttach" aria-label="Attach photos">
+        <svg viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM4 16l4.5-4.5L13 16l3-3 4 4"/></svg>
+      </button>
+      <textarea id="roomInput" rows="1" placeholder="Message" maxlength="4000"></textarea>
+      <button class="room-send" type="button" id="roomSend" aria-label="Send">
+        <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
+      <input type="file" id="roomFile" accept="image/*" multiple hidden>
+    </div>
+  </div>
+</section>
+
+<div class="chat-sheet" id="chatSheet" hidden></div>
+
+<div class="chat-lightbox" id="chatLightbox" hidden>
+  <button class="lb-btn lb-close" type="button" id="lbClose" aria-label="Close">
+    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <button class="lb-btn lb-prev" type="button" id="lbPrev" aria-label="Previous">
+    <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <img id="lbImg" alt="">
+  <button class="lb-btn lb-next" type="button" id="lbNext" aria-label="Next">
+    <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
 </div>

@@ -5,7 +5,7 @@
   var CALENDER_URL = "layout/calender.html";
   var SUBJECT_URL = "/html/subject.html";
   var CHATS_URL = "/html/chats.html";
-  var TAB_SCRIPTS = ["js/post.js", "js/subject.js", "js/mocks.js", "js/calender.js"];
+  var TAB_SCRIPTS = ["js/post.js", "js/subject.js", "js/mocks.js", "js/calender.js", "js/chats.js"];
   var TAB_PATHS = { home: "/home/", subject: "/subject/", chats: "/chats/", mock: "/mock/", calender: "/calendar/" };
   var PATH_TABS = { home: "home", subject: "subject", chats: "chats", mock: "mock", calendar: "calender" };
 
