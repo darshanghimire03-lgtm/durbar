@@ -191,14 +191,18 @@ function readEnv() {
   };
 }
 
-function readCloudinary() {
-  return {
-    cloudName: String(process.env.CLOUDINARY_CLOUD_NAME || "").trim(),
-    uploadPreset: String(process.env.CLOUDINARY_UPLOAD_PRESET || "").trim()
-  };
+async function readCloudinary() {
+  try {
+    const readApiConfig = require("./_config");
+    const files = (await readApiConfig()).files;
+    return { baseUrl: files.baseUrl, cloudName: files.cloudName, uploadPreset: files.preset };
+  } catch (e) {
+    console.error("config/api read failed", e && e.message);
+    return { baseUrl: "", cloudName: "", uploadPreset: "" };
+  }
 }
 
-module.exports = function handler(req, res) {
+module.exports = async function handler(req, res) {
   const env = readEnv();
   res.setHeader("Content-Type", "application/javascript; charset=utf-8");
 
@@ -212,10 +216,11 @@ module.exports = function handler(req, res) {
     return;
   }
 
-  res.setHeader("Cache-Control", "public, max-age=300, s-maxage=300");
+  const cloud = await readCloudinary();
+  res.setHeader("Cache-Control", cloud.cloudName ? "public, max-age=300, s-maxage=300" : "no-store");
 
   const json = JSON.stringify(env).replace(/</g, "\\u003c");
-  const cloudJson = JSON.stringify(readCloudinary()).replace(/</g, "\\u003c");
+  const cloudJson = JSON.stringify(cloud).replace(/</g, "\\u003c");
   let out = "window.APP_ENV=" + json + ";window.CLOUDINARY_ENV=" + cloudJson + ";";
   if (String((req.query && req.query.bundle) || "") === "1") {
     out += "\n" + BUNDLE;

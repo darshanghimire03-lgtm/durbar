@@ -1,4 +1,4 @@
-const IMGBB_URL = "https://api.imgbb.com/1/upload";
+const readApiConfig = require("./_config");
 const LOOKUP_URL = "https://identitytoolkit.googleapis.com/v1/accounts:lookup";
 const MAX_BASE64_LENGTH = 4000000;
 
@@ -33,12 +33,6 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  const apiKey = process.env.IMGBB_API_KEY;
-  if (!apiKey) {
-    res.status(500).send(JSON.stringify({ error: "Server is missing IMGBB_API_KEY" }));
-    return;
-  }
-
   const header = String(req.headers.authorization || "");
   const token = header.indexOf("Bearer ") === 0 ? header.slice(7).trim() : "";
   const allowed = await verifyUser(token);
@@ -58,8 +52,20 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  let img;
   try {
-    const upstream = await fetch(IMGBB_URL + "?key=" + encodeURIComponent(apiKey), {
+    img = (await readApiConfig()).img;
+  } catch (e) {
+    res.status(500).send(JSON.stringify({ error: "Could not read upload settings" }));
+    return;
+  }
+  if (!img.apiKey) {
+    res.status(500).send(JSON.stringify({ error: "Image upload is not configured" }));
+    return;
+  }
+
+  try {
+    const upstream = await fetch(img.baseUrl + "?key=" + encodeURIComponent(img.apiKey), {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ image: image }).toString()
