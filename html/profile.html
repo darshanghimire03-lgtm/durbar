@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Profile · Durbar</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="/img-fix.js"></script>
+<link rel="stylesheet" href="/css/profile.css">
+<link rel="stylesheet" href="/css/sidebar.css">
+</head>
+<body class="flush">
+
+<nav class="side-nav" aria-label="Main">
+  <a class="nav-item" href="/">
+    <svg class="fill-on-active" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8.5a.5.5 0 0 1-.5.5H15v-6H9v6H4.5a.5.5 0 0 1-.5-.5V11z"/></svg>
+    <span>Home</span>
+  </a>
+  <a class="nav-item" href="/#subject">
+    <svg class="fill-on-active" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M5 16.5h14M9 20.5v-1.5M15 20.5v-1.5"/></svg>
+    <span>Subject</span>
+  </a>
+  <a class="nav-item" href="/#rank">
+    <svg class="fill-on-active" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>
+    <span>Rank</span>
+  </a>
+  <a class="nav-item" href="/#mock">
+    <svg class="fill-on-active" viewBox="0 0 24 24"><path d="M7 3.5h8l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 19V5A1.5 1.5 0 0 1 7.5 3.5zM15 3.5V8h4M9 12.5h6M9 16h4"/></svg>
+    <span>Mock</span>
+  </a>
+  <a class="nav-item" href="/#calender">
+    <svg class="fill-on-active" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+    <span>Calendar</span>
+  </a>
+  <span class="nav-sep"></span>
+  <a class="nav-item active" href="/html/profile.html">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+    <span>Profile</span>
+  </a>
+  <a class="nav-item" href="/html/setting.html">
+    <svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M4 12h5M15 12h5"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/><circle cx="12" cy="12" r="2.5"/></svg>
+    <span>Settings</span>
+  </a>
+</nav>
+
+<section class="hero">
+  <div class="banner">
+    <img class="banner-img" id="bannerImg" alt="" hidden>
+  </div>
+
+  <div class="hero-bar">
+    <a class="hero-btn" id="backBtn" href="/index.html" aria-label="Back">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </a>
+    <div class="hero-actions">
+      <a class="hero-btn" id="editBtn" href="/html/account-centre.html" aria-label="Edit profile" hidden>
+        <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z M14 7l3 3"/></svg>
+      </a>
+      <button class="hero-btn" id="shareBtn" type="button" aria-label="Share">
+        <svg viewBox="0 0 24 24"><path d="M12 15V3.5M7.8 7.7L12 3.5l4.2 4.2M5 11.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7.5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <button class="banner-cam" id="bannerCam" type="button" aria-label="Change banner" hidden>
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="13.2" r="3.4"/><path d="M9 3L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.17L15 3H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" fill-rule="evenodd"/></svg>
+  </button>
+</section>
+
+<section class="sheet">
+  <div class="av-wrap">
+    <div class="av-bump">
+      <img class="avatar" id="avatar" alt="Profile photo">
+    </div>
+    <button class="av-cam" id="avatarCam" type="button" aria-label="Change profile photo" hidden>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="13.2" r="3.4"/><path d="M9 3L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.17L15 3H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" fill-rule="evenodd"/></svg>
+    </button>
+  </div>
+
+  <div class="ident">
+    <h2 class="name" id="name"></h2>
+    <div class="role-row">
+      <span class="role" id="role"></span>
+      <svg class="badge" id="badge" viewBox="0 0 24 24" style="display:none"><path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></svg>
+    </div>
+    <button class="msg-btn" type="button" id="msgBtn" hidden>
+      <svg viewBox="0 0 24 24"><path d="M4.5 4.5h15a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H9l-4.5 3.5V5.5a1 1 0 0 1 1-1z"/></svg>
+      <span>Message</span>
+    </button>
+  </div>
+
+  <h3 class="section-title">Posts</h3>
+
+  <input type="file" id="fileInput" accept="image/*" hidden>
+
+  <div id="ownView" hidden>
+    <div class="content" id="content"></div>
+  </div>
+
+  <div id="otherView" hidden>
+    <main class="feed" id="otherFeed"></main>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="/firebase-config.js"></script>
+<script src="/js/post-options.js"></script>
+<script src="/js/profile.js"></script>
+
+</body>
+</html>

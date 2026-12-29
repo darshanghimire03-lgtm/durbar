@@ -1,0 +1,24 @@
+.rk-title{text-align:center;color:var(--navy);padding:18px 0 20px;font-size:1.4rem}
+.rk-podium{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px;text-align:center}
+.rk-place{display:flex;flex-direction:column;align-items:center;min-width:0;padding-top:40px}
+.rk-place.p1{padding-top:0}
+.rk-av{position:relative;width:38px;height:38px;border-radius:50%;overflow:hidden;background:#e8f0fd;color:#1f4aa8;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.rk-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rk-place .rk-av{width:72px;height:72px;border:3px solid #1f4aa8}
+.rk-place.p1 .rk-av{width:90px;height:90px;border-color:#7f66ea}
+.rk-place>b{width:28px;height:28px;margin-top:-14px;z-index:1;border-radius:50%;background:#1f4aa8;color:#fff;display:flex;align-items:center;justify-content:center}
+.rk-place.p1>b{background:#7f66ea}
+.rk-place strong{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--navy);font-size:.9rem}
+.rk-place small,.rk-row small{color:#8a94ad}
+.rk-sheet{margin-top:16px;min-height:50vh;background:#f1f6fe;border-radius:32px 32px 0 0;padding:20px 16px 110px;display:flex;flex-direction:column;gap:8px}
+.rk-row{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px 14px;color:var(--navy)}
+.rk-row>b{width:24px}
+.rk-row strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-row.mine{background:linear-gradient(90deg,#1f4aa8,#7f66ea);color:#fff}
+.rk-row.mine small{color:#fff}
+.rk-msg{text-align:center;color:#8a94ad;padding:32px}
+#view-subject{background:#e8f0fd}
+#view-subject .page-head{background:linear-gradient(#fff,#e8f0fd);padding:20px 20px 16px}
+#view-subject .subject-list{background:#fff;border-radius:32px 32px 0 0;padding:20px 20px 110px;min-height:75vh;align-content:start}
+#view-subject .subject-card{border-radius:24px;padding:16px 16px 16px 14px}
+#view-subject .subject-icon{border-radius:12px}

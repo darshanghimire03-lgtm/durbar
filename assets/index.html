@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c1f4a">
+<title>Durbar · Assets</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="/img-fix.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--navy:#0c1f4a;--blue:#1f4aa8;--sky:#4f8cff;--muted:#8a96b0;--tint:#e6eefc;--line:#dfe6f3;--card:#f3f7ff;--red:#d23b3b}
+body{font-family:Inter,system-ui,sans-serif;background:linear-gradient(180deg,#eef3fd 0,#f8faff 320px,#fff 100%);background-attachment:fixed;color:var(--navy);min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+a{color:inherit;text-decoration:none}
+.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+.top-in{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.back{width:40px;height:40px;border-radius:50%;background:var(--tint);display:flex;align-items:center;justify-content:center;flex:none;transition:transform .15s}
+.back:hover{transform:translateX(-2px)}
+.back svg{width:20px;height:20px;fill:none;stroke:var(--navy);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top h1{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.top .sub{margin-left:auto;font-size:13px;font-weight:600;color:var(--blue);background:var(--tint);padding:5px 12px;border-radius:20px}
+.page{max-width:920px;margin:0 auto;padding:20px 16px 48px}
+.up{background:linear-gradient(135deg,#0c1f4a 0,#1f4aa8 100%);border-radius:24px;padding:22px;color:#fff;box-shadow:0 18px 40px -18px rgba(12,31,74,.55)}
+.up h2{font-size:20px;font-weight:800;margin-bottom:4px}
+.up p{font-size:14px;opacity:.75;margin-bottom:16px}
+.drop{border:2px dashed rgba(255,255,255,.4);background:rgba(255,255,255,.08);border-radius:18px;padding:30px 16px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover,.drop.over{background:rgba(255,255,255,.16);border-color:#fff}
+.drop svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:8px}
+.drop strong{display:block;font-size:16px;margin-bottom:4px}
+.drop span{font-size:13px;opacity:.7}
+.picked{display:none;margin-top:12px;background:rgba(255,255,255,.14);border-radius:12px;padding:11px 14px;font-size:14px;font-weight:500;word-break:break-all}
+.picked.on{display:block}
+.bar{display:none;height:7px;background:rgba(255,255,255,.2);border-radius:7px;margin-top:12px;overflow:hidden}
+.bar.on{display:block}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:7px;transition:width .15s}
+.btn{width:100%;margin-top:14px;border:0;border-radius:14px;background:#fff;color:var(--navy);font:700 15px Inter,sans-serif;padding:15px;cursor:pointer;transition:transform .1s,opacity .15s}
+.btn:active{transform:scale(.99)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.sec{margin:34px 0 14px;display:flex;align-items:center;justify-content:space-between}
+.sec h3{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.items{display:flex;flex-direction:column;gap:22px}
+.item{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 14px 34px -20px rgba(12,31,74,.35);transition:transform .2s,box-shadow .2s}
+.item:hover{transform:translateY(-3px);box-shadow:0 22px 44px -20px rgba(12,31,74,.45)}
+.who{display:flex;align-items:center;gap:12px;padding:16px 18px}
+.who .lnk{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.av{width:46px;height:46px;border-radius:50%;background:var(--tint);flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:var(--blue);overflow:hidden;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--line)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.nm{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt{font-size:12.5px;color:var(--muted);margin-top:2px}
+.del{border:0;background:transparent;color:var(--red);font:700 13px Inter,sans-serif;padding:8px 12px;border-radius:10px;cursor:pointer;flex:none}
+.del:hover{background:#fdecec}
+.del.sure{background:var(--red);color:#fff}
+.media{position:relative;background:#0c1f4a}
+.media img.prev{display:block;width:100%;max-height:560px;min-height:240px;object-fit:cover;cursor:zoom-in;background:var(--card)}
+.media video,.media audio{display:block;width:100%;max-height:560px;background:#000}
+.media audio{background:var(--card);padding:18px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:260px;color:#fff;text-align:center;padding:20px}
+.tile .ext{font-size:48px;font-weight:800;letter-spacing:.04em;text-shadow:0 6px 18px rgba(0,0,0,.25)}
+.tile svg{width:54px;height:54px;fill:rgba(255,255,255,.9)}
+.tile .note{font-size:14px;font-weight:600;line-height:1.5}
+.tile .countdown{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.25);padding:8px 16px;border-radius:12px}
+.timer{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;text-align:center;box-shadow:0 14px 34px -20px rgba(12,31,74,.35)}
+.timer[hidden]{display:none}
+.timer p{font-size:13px;font-weight:600;color:var(--muted)}
+.timer .countdown{font-size:32px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums;margin-top:6px}
+.info{padding:18px}
+.fname{font-size:17px;font-weight:700;word-break:break-word;line-height:1.35}
+.badge{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--blue);background:var(--tint);padding:4px 10px;border-radius:20px;letter-spacing:.04em}
+.acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.dl{flex:1;min-width:150px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;background:linear-gradient(135deg,#1f4aa8,#4f8cff);color:#fff;font:700 15px Inter,sans-serif;padding:14px 18px;cursor:pointer;box-shadow:0 12px 24px -12px rgba(31,74,168,.8);transition:transform .1s,opacity .15s}
+.dl:active{transform:scale(.98)}
+.dl:disabled{opacity:.7;cursor:wait}
+.dl.locked,.dl.locked:disabled{background:var(--muted);box-shadow:none;cursor:not-allowed;opacity:1}
+.dl svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.empty{text-align:center;color:var(--muted);font-size:15px;padding:50px 0;background:#fff;border:1px dashed var(--line);border-radius:24px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:500;max-width:90%;display:none;z-index:30;box-shadow:0 12px 30px -10px rgba(0,0,0,.4)}
+.toast.on{display:block}
+@media(min-width:1100px){
+  .top-in,.page{max-width:980px}
+  .page{padding-top:28px}
+  .up{padding:30px}
+  .media img.prev{max-height:620px}
+}
+@media(max-width:560px){
+  .page{padding:14px 12px 40px}
+  .up{border-radius:20px;padding:18px}
+  .item{border-radius:20px}
+  .tile{min-height:240px}
+  .tile .ext{font-size:38px}
+  .acts{flex-direction:column}
+  .dl{width:100%;min-width:0}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="/" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+    <h1>Assets</h1>
+    <span class="sub" id="countBadge">0 files</span>
+  </div>
+</header>
+
+<main class="page">
+  <section class="up">
+    <h2>Share a file</h2>
+    <p>Upload anything for everyone to see and download.</p>
+    <div class="drop" id="drop">
+      <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <strong>Tap or drop a file here</strong>
+      <span>Any file type, up to 10 MB</span>
+    </div>
+    <input type="file" id="fileInput" hidden>
+    <div class="picked" id="picked"></div>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <button class="btn" id="uploadBtn" type="button" disabled>Upload</button>
+  </section>
+
+  <section class="timer" id="timer" hidden>
+    <p>Files unlock on 9 December 2026, 07:00 AM</p>
+    <div class="countdown"></div>
+  </section>
+
+  <div class="sec"><h3>Uploaded files</h3></div>
+  <div class="items" id="list"><div class="empty">Loading...</div></div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="/firebase-config.js"></script>
+<script>
+(function () {
+  var CLOUD_NAME = "ok4pu6zt";
+  var UPLOAD_PRESET = "Durbar";
+  var MAX_BYTES = 10 * 1024 * 1024;
+
+  // Files stay locked until 07:00 AM, 9 December 2026 (Nepal time, UTC+05:45)
+  var UNLOCK_AT = Date.parse("2026-12-09T07:00:00+05:45");
+  var UNLOCK_TEXT = "9 December 2026, 07:00 AM";
+
+  var GRADIENTS = [
+    "linear-gradient(135deg,#1f4aa8,#4f8cff)",
+    "linear-gradient(135deg,#7a3cff,#b07bff)",
+    "linear-gradient(135deg,#e5484d,#ff8a65)",
+    "linear-gradient(135deg,#0f9d78,#46d9a8)",
+    "linear-gradient(135deg,#f08a00,#ffc247)",
+    "linear-gradient(135deg,#0c1f4a,#3a5bb0)"
+  ];
+
+  var drop = document.getElementById("drop");
+  var fileInput = document.getElementById("fileInput");
+  var picked = document.getElementById("picked");
+  var bar = document.getElementById("bar");
+  var barFill = document.getElementById("barFill");
+  var uploadBtn = document.getElementById("uploadBtn");
+  var listEl = document.getElementById("list");
+  var countBadge = document.getElementById("countBadge");
+  var toastEl = document.getElementById("toast");
+
+  var currentUser = null;
+  var chosen = null;
+  var busy = false;
+  var toastTimer = null;
+  var started = false;
+  var loaded = false;
+  var profiles = {};
+  var rows = [];
+  var serverOffset = 0;
+
+  function isLocked() {
+    return Date.now() + serverOffset < UNLOCK_AT;
+  }
+
+  var shownLocked = isLocked();
+  var timerEl = document.getElementById("timer");
+
+  function pad(n) {
+    return (n < 10 ? "0" : "") + n;
+  }
+
+  function timeLeft() {
+    var s = Math.max(0, Math.ceil((UNLOCK_AT - Date.now() - serverOffset) / 1000));
+    var d = Math.floor(s / 86400);
+    var h = Math.floor((s % 86400) / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    return (d ? d + "d " : "") + pad(h) + "h " + pad(m) + "m " + pad(s % 60) + "s";
+  }
+
+  function updateCountdown() {
+    timerEl.hidden = !isLocked();
+    var text = timeLeft();
+    var els = document.querySelectorAll(".countdown");
+    for (var i = 0; i < els.length; i++) els[i].textContent = text;
+  }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("on"); }, 3200);
+  }
+
+  function profileUrl(uid) {
+    return "/html/profile.html?uid=" + encodeURIComponent(uid);
+  }
+
+  function extOf(name) {
+    var m = /\.([A-Za-z0-9]{1,8})$/.exec(name || "");
+    return m ? m[1].toLowerCase() : "";
+  }
+
+  function kindOf(name) {
+    var e = extOf(name);
+    if (/^(png|jpe?g|gif|webp|avif|bmp|svg)$/.test(e)) return "image";
+    if (/^(mp4|webm|mov|m4v|ogv)$/.test(e)) return "video";
+    if (/^(mp3|wav|ogg|m4a|aac|flac)$/.test(e)) return "audio";
+    return "file";
+  }
+
+  function gradientFor(ext) {
+    var h = 0;
+    for (var i = 0; i < ext.length; i++) h = (h * 31 + ext.charCodeAt(i)) >>> 0;
+    return GRADIENTS[h % GRADIENTS.length];
+  }
+
+  function fmtDate(ms) {
+    var d = new Date(ms);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) + " · " +
+      d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function makeAvatar(name, photo) {
+    var av = document.createElement("div");
+    av.className = "av";
+    if (photo) {
+      var im = document.createElement("img");
+      im.className = "avatar";
+      im.alt = "";
+      im.src = photo;
+      av.appendChild(im);
+    } else {
+      av.textContent = (name || "D").charAt(0).toUpperCase();
+    }
+    return av;
+  }
+
+  function loadProfile(uid) {
+    if (profiles[uid]) return profiles[uid];
+    profiles[uid] = docGet("users/" + uid).then(function (snap) {
+      var u = snap.val() || {};
+      return {
+        name: typeof u.fullName === "string" && u.fullName.trim() ? u.fullName.trim() : "Durbar User",
+        photo: typeof u.profileImageUrl === "string" ? u.profileImageUrl : ""
+      };
+    }).catch(function () {
+      return { name: "Durbar User", photo: "" };
+    });
+    return profiles[uid];
+  }
+
+  function svgEl(pathD) {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    var p = document.createElementNS(ns, "path");
+    p.setAttribute("d", pathD);
+    svg.appendChild(p);
+    return svg;
+  }
+
+  var FILE_PATH = "M6 2c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6H6zm7 7V3.5L18.5 9H13z";
+  var DL_PATH = "M12 4v12M7 11l5 5 5-5M5 20h14";
+  var LOCK_FILL_PATH = "M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6z";
+  var LOCK_LINE_PATH = "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4";
+
+  function attachmentUrl(url, name) {
+    var base = name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_\-]+/g, "_") || "file";
+    var label = url.indexOf("/raw/upload/") !== -1 ? (base + (extOf(name) ? "." + extOf(name) : "")) : base;
+    return url.replace("/upload/", "/upload/fl_attachment:" + encodeURIComponent(label) + "/");
+  }
+
+  function saveBlob(blob, name) {
+    var obj = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = obj;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(obj); }, 4000);
+  }
+
+  function downloadFile(url, name, btn, label) {
+    if (btn.disabled || isLocked()) return;
+    btn.disabled = true;
+    label.textContent = "Downloading...";
+    fetch(url, { mode: "cors" }).then(function (res) {
+      if (!res.ok) throw new Error("bad");
+      return res.blob();
+    }).then(function (blob) {
+      saveBlob(blob, name);
+    }).catch(function () {
+      var a = document.createElement("a");
+      a.href = url.indexOf("/upload/") !== -1 ? attachmentUrl(url, name) : url;
+      a.download = name;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }).then(function () {
+      btn.disabled = false;
+      label.textContent = "Download";
+    });
+  }
+
+  function removeAsset(id, btn) {
+    if (!btn.classList.contains("sure")) {
+      btn.classList.add("sure");
+      btn.textContent = "Tap again";
+      setTimeout(function () {
+        btn.classList.remove("sure");
+        btn.textContent = "Delete";
+      }, 3000);
+      return;
+    }
+    btn.disabled = true;
+    rtdb.ref("assets/" + id).remove().then(function () {
+      toast("File deleted");
+    }).catch(function () {
+      btn.disabled = false;
+      toast("Could not delete file");
+    });
+  }
+
+  function buildTile(ext, iconPath, title, note) {
+    var tile = document.createElement("div");
+    tile.className = "tile";
+    tile.style.background = gradientFor(ext || "file");
+    tile.appendChild(svgEl(iconPath));
+    var t = document.createElement("div");
+    t.className = "ext";
+    t.textContent = title;
+    tile.appendChild(t);
+    if (note) {
+      var n = document.createElement("div");
+      n.className = "note";
+      n.textContent = note;
+      tile.appendChild(n);
+    }
+    return tile;
+  }
+
+  function buildMedia(url, name, safe) {
+    var media = document.createElement("div");
+    media.className = "media";
+    var kind = kindOf(name);
+    var ext = extOf(name);
+    var title = ext ? ext.toUpperCase() : "FILE";
+
+    // While locked, the file link is never put on the page
+    if (isLocked()) {
+      var lockTile = buildTile(ext, LOCK_FILL_PATH, title, "Available on " + UNLOCK_TEXT);
+      var cd = document.createElement("div");
+      cd.className = "countdown";
+      cd.textContent = timeLeft();
+      lockTile.appendChild(cd);
+      media.appendChild(lockTile);
+      return media;
+    }
+
+    if (safe && kind === "image") {
+      var img = document.createElement("img");
+      img.className = "prev";
+      img.loading = "lazy";
+      img.alt = name;
+      img.src = url;
+      img.addEventListener("click", function () { window.open(url, "_blank", "noopener"); });
+      media.appendChild(img);
+      return media;
+    }
+    if (safe && kind === "video") {
+      var v = document.createElement("video");
+      v.controls = true;
+      v.preload = "metadata";
+      v.playsInline = true;
+      v.src = url;
+      media.appendChild(v);
+      return media;
+    }
+    if (safe && kind === "audio") {
+      var au = document.createElement("audio");
+      au.controls = true;
+      au.preload = "metadata";
+      au.src = url;
+      media.appendChild(au);
+      return media;
+    }
+    media.appendChild(buildTile(ext, FILE_PATH, title, ""));
+    return media;
+  }
+
+  function renderItem(row) {
+    var id = row.id;
+    var data = row.data;
+    var url = String(data.fileUrl || "");
+    var name = String(data.fileName || "File");
+    var safe = /^https:\/\//i.test(url);
+    var locked = isLocked();
+
+    var item = document.createElement("article");
+    item.className = "item";
+
+    var who = document.createElement("div");
+    who.className = "who";
+    var lnk = document.createElement("a");
+    lnk.className = "lnk";
+    lnk.href = profileUrl(data.authorId);
+    var avSlot = document.createElement("div");
+    avSlot.style.flex = "none";
+    var meta = document.createElement("div");
+    meta.style.minWidth = "0";
+    var nm = document.createElement("div");
+    nm.className = "nm";
+    nm.textContent = "...";
+    var dt = document.createElement("div");
+    dt.className = "dt";
+    dt.textContent = fmtDate(data.createdAt);
+    meta.appendChild(nm);
+    meta.appendChild(dt);
+    lnk.appendChild(avSlot);
+    lnk.appendChild(meta);
+    who.appendChild(lnk);
+
+    if (currentUser && data.authorId === currentUser.uid) {
+      var del = document.createElement("button");
+      del.className = "del";
+      del.type = "button";
+      del.textContent = "Delete";
+      del.addEventListener("click", function () { removeAsset(id, del); });
+      who.appendChild(del);
+    }
+    item.appendChild(who);
+
+    item.appendChild(buildMedia(url, name, safe));
+
+    var info = document.createElement("div");
+    info.className = "info";
+    var fname = document.createElement("div");
+    fname.className = "fname";
+    fname.textContent = name;
+    info.appendChild(fname);
+    var badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = extOf(name) ? extOf(name).toUpperCase() : "FILE";
+    info.appendChild(badge);
+
+    var acts = document.createElement("div");
+    acts.className = "acts";
+    var dl = document.createElement("button");
+    dl.className = locked ? "dl locked" : "dl";
+    dl.type = "button";
+    dl.disabled = locked;
+    dl.appendChild(svgEl(locked ? LOCK_LINE_PATH : DL_PATH));
+    var dlLabel = document.createElement("span");
+    dlLabel.textContent = locked ? "Locked until 9 Dec, 07:00 AM" : "Download";
+    dl.appendChild(dlLabel);
+    dl.addEventListener("click", function () {
+      if (!safe) {
+        toast("File link is invalid");
+        return;
+      }
+      downloadFile(url, name, dl, dlLabel);
+    });
+    acts.appendChild(dl);
+    info.appendChild(acts);
+    item.appendChild(info);
+
+    loadProfile(data.authorId).then(function (p) {
+      nm.textContent = p.name;
+      avSlot.textContent = "";
+      avSlot.appendChild(makeAvatar(p.name, p.photo));
+    });
+
+    return item;
+  }
+
+  function renderList() {
+    shownLocked = isLocked();
+    listEl.textContent = "";
+    countBadge.textContent = rows.length + (rows.length === 1 ? " file" : " files");
+    if (!rows.length) {
+      var e = document.createElement("div");
+      e.className = "empty";
+      e.textContent = "No files uploaded yet.";
+      listEl.appendChild(e);
+      return;
+    }
+    rows.forEach(function (r) { listEl.appendChild(renderItem(r)); });
+  }
+
+  function onAssets(snap) {
+    var next = [];
+    snap.forEach(function (child) {
+      var v = child.val();
+      if (v && typeof v === "object") next.push({ id: child.key, data: v });
+    });
+    next.sort(function (a, b) { return (b.data.createdAt || 0) - (a.data.createdAt || 0); });
+    rows = next;
+    loaded = true;
+    renderList();
+  }
+
+  function showListMessage(text) {
+    listEl.textContent = "";
+    var e = document.createElement("div");
+    e.className = "empty";
+    e.textContent = text;
+    listEl.appendChild(e);
+  }
+
+  function watchAssets() {
+    if (!rtdb) {
+      showListMessage("Realtime Database is not configured.");
+      return;
+    }
+    // Use Firebase server time so changing the phone clock does not unlock files
+    rtdb.ref(".info/serverTimeOffset").on("value", function (snap) {
+      serverOffset = snap.val() || 0;
+    });
+    rtdb.ref("assets").orderByChild("createdAt").limitToLast(200).on("value", onAssets, function () {
+      showListMessage("Could not load files.");
+    });
+  }
+
+  // Tick the countdown and refresh the list when the unlock time arrives
+  updateCountdown();
+  setInterval(function () {
+    updateCountdown();
+    if (loaded && isLocked() !== shownLocked) renderList();
+  }, 1000);
+
+  function setProgress(pct) {
+    barFill.style.width = pct + "%";
+  }
+
+  function cloudUpload(file) {
+    return new Promise(function (resolve, reject) {
+      var fd = new FormData();
+      fd.append("file", file);
+      fd.append("upload_preset", UPLOAD_PRESET);
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", "https://api.cloudinary.com/v1_1/" + encodeURIComponent(CLOUD_NAME) + "/auto/upload");
+      xhr.upload.onprogress = function (ev) {
+        if (ev.lengthComputable) setProgress(Math.round((ev.loaded / ev.total) * 100));
+      };
+      xhr.onload = function () {
+        var body = null;
+        try { body = JSON.parse(xhr.responseText); } catch (e) {}
+        if (xhr.status >= 200 && xhr.status < 300 && body && body.secure_url) {
+          resolve(body.secure_url);
+        } else {
+          reject(new Error((body && body.error && body.error.message) || "Upload failed"));
+        }
+      };
+      xhr.onerror = function () { reject(new Error("Network error")); };
+      xhr.send(fd);
+    });
+  }
+
+  function saveRecord(url, name) {
+    return rtdb.ref("assets").push().set({
+      authorId: currentUser.uid,
+      fileUrl: url,
+      fileName: name,
+      createdAt: Date.now()
+    });
+  }
+
+  function resetPicker() {
+    chosen = null;
+    fileInput.value = "";
+    picked.classList.remove("on");
+    picked.textContent = "";
+    uploadBtn.disabled = true;
+  }
+
+  function pick(f) {
+    if (!f) return;
+    if (f.size > MAX_BYTES) {
+      toast("File is larger than 10 MB");
+      resetPicker();
+      return;
+    }
+    chosen = f;
+    picked.textContent = f.name;
+    picked.classList.add("on");
+    uploadBtn.disabled = false;
+  }
+
+  function doUpload() {
+    if (busy || !chosen || !currentUser) return;
+    if (!rtdb) {
+      toast("Realtime Database is not configured");
+      return;
+    }
+    busy = true;
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = "Uploading...";
+    bar.classList.add("on");
+    setProgress(0);
+    var file = chosen;
+    cloudUpload(file).then(function (url) {
+      return saveRecord(url, file.name);
+    }).then(function () {
+      toast("File uploaded");
+      resetPicker();
+    }).catch(function (err) {
+      toast(err && err.message ? err.message : "Upload failed");
+      uploadBtn.disabled = false;
+    }).then(function () {
+      busy = false;
+      uploadBtn.textContent = "Upload";
+      bar.classList.remove("on");
+      setProgress(0);
+    });
+  }
+
+  drop.addEventListener("click", function () {
+    if (!busy) fileInput.click();
+  });
+
+  ["dragenter", "dragover"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) {
+      e.preventDefault();
+      drop.classList.add("over");
+    });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) {
+      e.preventDefault();
+      drop.classList.remove("over");
+    });
+  });
+  drop.addEventListener("drop", function (e) {
+    if (busy) return;
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    pick(f);
+  });
+
+  fileInput.addEventListener("change", function () {
+    pick(fileInput.files && fileInput.files[0]);
+  });
+
+  uploadBtn.addEventListener("click", doUpload);
+
+  auth.onAuthStateChanged(function (user) {
+    if (!user) return;
+    currentUser = user;
+    if (started) return;
+    started = true;
+    watchAssets();
+  });
+})();
+</script>
+
+</body>
+</html>
