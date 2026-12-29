@@ -1,71 +1,101 @@
 (function () {
-  var BOOK_PATH = "M4 5.5A1.5 1.5 0 0 1 5.5 4H9v15H5.5A1.5 1.5 0 0 1 4 17.5v-12zM9 4h6v15H9zM15 4h3.5A1.5 1.5 0 0 1 20 5.5v12a1.5 1.5 0 0 1-1.5 1.5H15zM9.8 19v1.8M14.2 19v1.8";
-  var CHEVRON_PATH = "M9 5l7 7-7 7";
-  var SVG_NS = "http://www.w3.org/2000/svg";
+  var css = document.createElement("style");
+  css.textContent = ".au{background:#e8f0fd;color:#0c1f4a;min-height:100vh}.au-head{display:flex;gap:14px;align-items:center;padding:20px;background:linear-gradient(#fff,#e8f0fd)}.au-head h1{font-size:28px}.au-head p{font-size:14px;color:#8a94ad}.au-back{width:46px;height:46px;border:0;border-radius:50%;background:#fff;font-size:22px;color:#0c1f4a}.au-sheet{background:#fff;border-radius:32px 32px 0 0;padding:20px 20px 120px;min-height:75vh;display:flex;flex-direction:column;gap:12px}.au-card{display:flex;align-items:center;gap:16px;width:100%;border:0;border-radius:24px;background:#f3f7ff;padding:16px;text-align:left;font:inherit;color:inherit;cursor:pointer}.au-card i{width:52px;height:52px;border-radius:12px;background:#e8f0fd;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px}.au-card span{flex:1;min-width:0}.au-card b{display:block;font-size:17px}.au-card small{font-size:14px;color:#8a94ad}";
+  document.head.appendChild(css);
 
-  var subjectListEl = document.getElementById("subjectList");
+  var list = null;
+  var listeners = [];
+  var watching = false;
 
-  function el(tag, className, text) {
-    var node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-  }
-
-  function iconSvg(d) {
-    var s = document.createElementNS(SVG_NS, "svg");
-    s.setAttribute("viewBox", "0 0 24 24");
-    var p = document.createElementNS(SVG_NS, "path");
-    p.setAttribute("d", d);
-    s.appendChild(p);
-    return s;
-  }
-
-  function unitsLabel(n) {
-    return n + (n === 1 ? " unit" : " units");
-  }
-
-  function buildSubjectCard(subjectName) {
-    var subjectKey = sanitizeKey(subjectName);
-    var a = el("a", "subject-card");
-     a.href = "/layout/unit.html?subjectName=" + encodeURIComponent(subjectName) +
-         "&subjectKey=" + encodeURIComponent(subjectKey);
-
-    var icon = el("span", "subject-icon");
-    icon.appendChild(iconSvg(BOOK_PATH));
-    a.appendChild(icon);
-
-    var info = el("span", "subject-info");
-    info.style.display = "block";
-    info.appendChild(el("div", "subject-name", subjectName));
-    var count = el("div", "subject-count", "Loading...");
-    info.appendChild(count);
-    a.appendChild(info);
-
-    var chevron = iconSvg(CHEVRON_PATH);
-    chevron.setAttribute("class", "subject-chevron");
-    a.appendChild(chevron);
-
-    unitsGet(subjectKey).then(function (snap) {
-      count.textContent = unitsLabel(snap.numChildren());
-    }).catch(function () {
-      count.textContent = "Units unavailable";
+  function subjects(cb) {
+    listeners.push(cb);
+    if (list) cb(list);
+    if (watching) return;
+    watching = true;
+    colWatch("subjects", function (snap) {
+      var data = snap.val() || {};
+      list = Object.keys(data).filter(function (id) {
+        return data[id].calendarOnly !== true;
+      }).map(function (id) {
+        var d = data[id];
+        return { name: String(d.name || "").trim() || id, order: typeof d.order === "number" ? d.order : 1000 };
+      }).sort(function (a, b) {
+        return a.order - b.order || a.name.localeCompare(b.name);
+      }).map(function (s) { return s.name; });
+      list = Array.from(new Set(list));
+      listeners.forEach(function (f) { f(list); });
+    }, function () {
+      watching = false;
+      listeners.forEach(function (f) { f([], "Couldn't load subjects."); });
     });
-
-    var li = document.createElement("li");
-    li.appendChild(a);
-    return li;
   }
 
-  function buildSubjects() {
-    subjectListEl.textContent = "";
-    SUBJECTS.forEach(function (name) {
-      subjectListEl.appendChild(buildSubjectCard(name));
+  function node(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function screen(target, title, subtitle, rows, onClick, onBack) {
+    var page = node("div", "au");
+    var head = node("div", "au-head");
+    if (onBack) {
+      var back = node("button", "au-back", "←");
+      back.onclick = onBack;
+      head.appendChild(back);
+    }
+    var text = node("div");
+    text.append(node("h1", "", title), node("p", "", subtitle));
+    head.appendChild(text);
+    var sheet = node("div", "au-sheet");
+    rows.forEach(function (r) {
+      var card = node("button", "au-card");
+      var info = node("span");
+      info.append(node("b", "", r.title), node("small", "", r.sub));
+      card.append(node("i", "", "📘"), info, node("em", "", "›"));
+      card.onclick = function () { onClick(r); };
+      sheet.appendChild(card);
+    });
+    page.append(head, sheet);
+    target.replaceChildren(page);
+  }
+
+  window.AppUI = { subjects: subjects, screen: screen, node: node };
+
+  var counts = {};
+  var watched = {};
+  var names = [];
+  var error = "";
+
+  function render() {
+    screen(document.getElementById("subjectSlot"), "Subjects", error || "All subjects",
+      names.map(function (n) {
+        var c = counts[n];
+        return { title: n, sub: c === undefined ? "" : c + (c === 1 ? " unit" : " units") };
+      }),
+      function (r) {
+        location.href = "/layout/unit.html?subjectName=" + encodeURIComponent(r.title) +
+          "&subjectKey=" + encodeURIComponent(sanitizeKey(r.title));
+      });
+  }
+
+  function start() {
+    subjects(function (next, message) {
+      names = next;
+      error = message || (next.length ? "" : "No subjects found in database");
+      names.forEach(function (n) {
+        if (watched[n]) return;
+        watched[n] = true;
+        colWatch(unitsPath(sanitizeKey(n)), function (snap) {
+          counts[n] = Object.keys(snap.val() || {}).length;
+          render();
+        }, function () {});
+      });
+      render();
     });
   }
 
   window.Tabs = window.Tabs || {};
-  window.Tabs.subject = {
-    start: buildSubjects
-  };
+  window.Tabs.subject = { start: start };
 })();
