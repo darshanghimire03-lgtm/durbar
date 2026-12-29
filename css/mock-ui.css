@@ -1,0 +1,43 @@
+body.mk-solo { max-width: 760px; padding-bottom: 0; }
+.mk-screen { background: #e8f0fd; min-height: 100vh; display: flex; flex-direction: column; }
+.mk-screen .mk-hdr { background: linear-gradient(#fff, #e8f0fd); padding-top: calc(20px + env(safe-area-inset-top)); }
+.mk-screen .mk-round { background: #fff; }
+.mk-head { flex: 1; min-width: 0; }
+.mk-head b { display: block; font-size: 26px; color: #0c1f4a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-head small { display: block; font-size: 14px; color: #8b93a0; margin-top: 4px; }
+.mk-sheet { flex: 1; background: #fff; border-radius: 32px 32px 0 0; padding: 8px 0 120px; }
+.mk-page { display: flex; flex-direction: column; min-height: 100vh; background: #fff; }
+.mk-grow { flex: 1; }
+.mk-qcard { background: #f3f7ff; border-radius: 22px; padding: 14px; }
+.mk-qtop { display: flex; align-items: flex-start; gap: 12px; }
+.mk-badge { width: 34px; height: 34px; border-radius: 50%; background: #1f4aa8; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+.mk-qtext { flex: 1; min-width: 0; padding-top: 6px; font-weight: 700; color: #0c1f4a; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mk-more { border: 0; background: none; font-size: 22px; color: #8a94ad; cursor: pointer; padding: 4px 8px; }
+.mk-toggle { display: flex; justify-content: space-between; width: 100%; margin-top: 12px; border: 0; border-radius: 14px; background: #e6eefb; color: #1f4aa8; font-family: inherit; font-size: 14px; font-weight: 700; padding: 10px 14px; cursor: pointer; }
+.mk-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 10px; border-radius: 14px; background: #fff; color: #0c1f4a; }
+.mk-row i { width: 30px; height: 30px; border-radius: 10px; background: #e6eefb; color: #1f4aa8; font-style: normal; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mk-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mk-row.ok { background: #e1efe2; font-weight: 700; }
+.mk-row.ok i { background: #2e7d32; color: #fff; }
+.mk-foot { position: sticky; bottom: 0; background: #fff; padding: 8px 16px calc(16px + env(safe-area-inset-bottom)); }
+.mk-note { font-size: 13px; color: #0c1f4a; white-space: pre-line; margin-bottom: 8px; }
+.mk-two { display: flex; gap: 12px; }
+.mk-b { flex: 1; height: 50px; border-radius: 25px; border: 1px solid #1f4aa8; background: #1f4aa8; color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.mk-b.line { background: #fff; color: #1f4aa8; }
+.mk-b.small { flex: 0 0 auto; height: 42px; padding: 0 20px; }
+.mk-b:disabled { opacity: .45; cursor: default; }
+.mk-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.mk-dlg { width: 100%; max-width: 440px; max-height: 90vh; overflow: auto; background: #fff; border-radius: 24px; padding: 22px; color: #0c1f4a; }
+.mk-dlg h2 { font-size: 20px; margin-bottom: 14px; }
+.mk-dlg textarea, .mk-dlg input[type=text] { width: 100%; min-width: 0; border: 1px solid #cfd9ec; border-radius: 14px; padding: 14px; font: inherit; }
+.mk-dlg label { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.mk-dlg .mk-two { margin-top: 16px; }
+.mk-quest { background: #f1f6fe; border-radius: 16px; padding: 14px; margin-top: 12px; }
+.mk-quest .mk-two { align-items: center; justify-content: space-between; margin-top: 10px; }
+.mk-quest progress { width: 100%; height: 8px; margin-top: 10px; accent-color: #6a4fd8; }
+.mk-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 10px; }
+.mk-grid button { height: 46px; border: 0; border-radius: 14px; background: #f1f6fe; color: #ea5c68; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.mk-grid button.on { background: #ea5c68; color: #fff; }
+.mk-ans { grid-column: 1 / -1; background: #f1f6fe; border-radius: 20px; padding: 18px; }
+.mk-ans small { display: block; color: #8a94ad; }
+.mk-ans b { display: block; margin-bottom: 10px; }
