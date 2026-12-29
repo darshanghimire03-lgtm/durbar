@@ -24,8 +24,31 @@
 <link rel="stylesheet" href="css/calender.css">
 <link rel="stylesheet" href="css/auth-sheet.css">
 <link rel="stylesheet" href="css/ai-fab.css">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400&family=Roboto+Condensed:wght@400&display=swap" rel="stylesheet">
+<style>
+  #splash { position: fixed; inset: 0; z-index: 100000; visibility: visible !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; padding-top: 6vh; background: #d7e6fe; color: #0c1f4a; text-align: center; transition: opacity 0.3s ease; }
+  #splash.hide { opacity: 0; pointer-events: none; }
+  #splash h1 { margin: 0; font-family: 'Roboto Condensed', 'Roboto', sans-serif-condensed, system-ui, sans-serif; font-size: 2.9rem; font-weight: 400; line-height: 1.1; }
+  #splash p { margin: 0; font-family: 'Roboto', system-ui, sans-serif; font-size: 1rem; }
+</style>
 </head>
 <body>
+
+<div id="splash">
+  <h1>Durbar</h1>
+  <p>For your higher education</p>
+</div>
+<script>
+  (function () {
+    var seen = false;
+    try { seen = sessionStorage.getItem("durbar_splash") === "1"; } catch (e) {}
+    if (seen) {
+      document.getElementById("splash").remove();
+      return;
+    }
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", "#d7e6fe");
+  })();
+</script>
 
 <section class="view active" id="view-home">
   <div id="headerSlot"></div>
@@ -70,6 +93,38 @@
 <script src="js/notify.js"></script>
 <script src="js/index.js"></script>
 <script src="js/push.js"></script>
+<script>
+  (function () {
+    var splash = document.getElementById("splash");
+    if (!splash) return;
+    var start = Date.now();
+    var done = false;
+
+    function hide() {
+      if (done) return;
+      done = true;
+      setTimeout(function () {
+        splash.classList.add("hide");
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", "#ffffff");
+        try { sessionStorage.setItem("durbar_splash", "1"); } catch (e) {}
+        setTimeout(function () { splash.remove(); }, 350);
+      }, Math.max(0, 1200 - (Date.now() - start)));
+    }
+
+    function waitForApp() {
+      if (document.querySelector(".bottom-nav")) hide();
+      else setTimeout(waitForApp, 100);
+    }
+
+    if (typeof auth === "undefined") hide();
+    else auth.onAuthStateChanged(function (user) {
+      if (user) waitForApp();
+      else hide();
+    });
+
+    setTimeout(hide, 6000);
+  })();
+</script>
 
 </body>
 </html>
