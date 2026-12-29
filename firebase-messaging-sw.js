@@ -3,6 +3,10 @@ var OFFLINE_CACHE = "durbar-offline-v1";
 var OFFLINE_URL = "/offline.html";
 var UID_KEY = "/__push_uid";
 var PREFS_KEY = "/__chat_prefs";
+var CATEGORY_KEY = "/__notify_categories";
+var LIST_KEY = "/__notify_list";
+var LIST_LIMIT = 50;
+var CATEGORIES = { post: "posts", note: "notes", event: "events" };
 var ICON = "/favicon.png";
 var EVENT_TYPES = ["test", "exam", "school_event", "vacation"];
 
@@ -47,9 +51,17 @@ self.addEventListener("activate", function (event) {
 self.addEventListener("message", function (event) {
   var data = event.data || {};
   if (data.type === "uid") {
+    var uid = String(data.uid || "");
     event.waitUntil(
       caches.open(CACHE_NAME).then(function (cache) {
-        return cache.put(UID_KEY, new Response(String(data.uid || "")));
+        return cache.match(UID_KEY).then(function (res) {
+          return res ? res.text() : "";
+        }).then(function (previous) {
+          var clear = !uid || (previous && previous !== uid) ? cache.delete(LIST_KEY) : null;
+          return Promise.resolve(clear).then(function () {
+            return cache.put(UID_KEY, new Response(uid));
+          });
+        });
       })
     );
     return;
@@ -174,6 +186,46 @@ function buildEvent(data) {
   };
 }
 
+function readJson(key, fallback) {
+  return caches.open(CACHE_NAME).then(function (cache) {
+    return cache.match(key);
+  }).then(function (res) {
+    return res ? res.json() : fallback;
+  }).catch(function () {
+    return fallback;
+  });
+}
+
+function categoryEnabled(type) {
+  var name = CATEGORIES[type];
+  if (!name) return Promise.resolve(true);
+  return readJson(CATEGORY_KEY, {}).then(function (value) {
+    return !value || value[name] !== false;
+  });
+}
+
+function remember(type, shown) {
+  return readJson(LIST_KEY, []).then(function (list) {
+    var tag = shown.options.tag;
+    var items = (Array.isArray(list) ? list : []).filter(function (item) { return item.tag !== tag; });
+    items.unshift({
+      category: CATEGORIES[type],
+      tag: tag,
+      title: shown.title,
+      body: shown.options.body,
+      url: shown.options.data.url,
+      at: Date.now()
+    });
+    return caches.open(CACHE_NAME).then(function (cache) {
+      return cache.put(LIST_KEY, new Response(JSON.stringify(items.slice(0, LIST_LIMIT))));
+    });
+  }).then(function () {
+    return self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  }).then(function (clients) {
+    clients.forEach(function (client) { client.postMessage({ type: "notifications-updated" }); });
+  }).catch(function () {});
+}
+
 function build(data, uid, prefs, visible) {
   switch (data.type) {
     case "post": return buildPost(data, uid);
@@ -204,10 +256,13 @@ self.addEventListener("push", function (event) {
   var data = payload && payload.data ? payload.data : {};
 
   event.waitUntil(
-    Promise.all([currentUid(), chatPrefs(), appVisible()]).then(function (parts) {
+    Promise.all([currentUid(), chatPrefs(), appVisible(), categoryEnabled(data.type)]).then(function (parts) {
       var shown = parts[0] ? build(data, parts[0], parts[1], parts[2]) : null;
-      if (!shown) return discard();
-      return self.registration.showNotification(shown.title, shown.options);
+      if (!shown || !parts[3]) return discard();
+      return Promise.all([
+        self.registration.showNotification(shown.title, shown.options),
+        remember(data.type, shown)
+      ]);
     })
   );
 });
