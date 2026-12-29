@@ -61,14 +61,27 @@
 .mk-sugg-div { height: 1px; background: #e1eaf8; margin: 0 18px; }
 .mk-toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); background: rgba(10, 26, 61, .92); color: #fff; padding: 12px 20px; border-radius: 24px; font-size: .9rem; z-index: 250; max-width: 90%; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .mk-toast.show { opacity: 1; }
+@media (max-width: 360px) {
+  .mk-hdr { gap: 8px; padding: calc(12px + env(safe-area-inset-top)) 12px 10px 12px; }
+  .mk-timer { padding: 7px 12px; flex-shrink: 0; }
+  .mk-wrap { padding: 8px 14px 20px 14px; }
+  .mk-rules-h { font-size: 1.85rem; }
+  .mk-rtitle { font-size: 1.7rem; }
+  .mk-rscore { font-size: 2.2rem; }
+  .mk-q { font-size: 1.2rem; }
+  .mk-opt { padding: 12px; }
+  .mk-ot { margin-left: 12px; font-size: 0.98rem; }
+  .mk-photos img { height: 90px; }
+}
 @media (max-width: 1023px) {
   html.mk-testing .bottom-nav, html.mk-testing .ai-fab { display: none; }
 }
 @media (min-width: 640px) {
-  .mk-list { padding-left: 24px; padding-right: 24px; }
+  .mk-list, .mk-manage-row, .mk-hdr, .mk-wrap { padding-left: 24px; padding-right: 24px; }
 }
 @media (min-width: 1024px) {
   #view-mock { max-width: 1400px; margin: 0 auto; }
+  .mk-root { max-width: 960px; margin: 0 auto; }
   .mk-list { padding-left: 40px; padding-right: 40px; }
   .mk-manage-row { padding-left: 40px; }
   .mk-hdr { padding-left: 40px; padding-right: 40px; }

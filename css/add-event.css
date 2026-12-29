@@ -34,3 +34,7 @@ input[type=time].ae-fld{cursor:pointer}
 .ae-btn{flex:1;height:52px;border-radius:26px;border:0;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;color:var(--navy);background:var(--tint)}
 .ae-btn.p{background:var(--blue);color:#fff}
 .ae-toast{position:fixed;left:50%;bottom:calc(32px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b2540;color:#fff;padding:12px 20px;border-radius:24px;font-size:.9rem;z-index:200;max-width:calc(100% - 48px);text-align:center;animation:aefi .15s}
+@media (max-width:360px){
+  .ae-two{grid-template-columns:1fr}
+  .ae-dlg{width:min(420px,calc(100% - 24px));padding:16px;border-radius:22px}
+}

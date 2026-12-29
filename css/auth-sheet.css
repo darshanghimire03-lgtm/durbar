@@ -9,7 +9,7 @@
 .as-overlay[hidden], .as-sheet [hidden] { display: none !important; }
 
 .as-sheet {
-  width: 100%; max-width: 520px; max-height: 94vh; overflow-y: auto;
+  width: 100%; max-width: 520px; max-height: 94vh; max-height: 94dvh; overflow-y: auto;
   background: #f8fbff;
   border-radius: 28px 28px 0 0;
   padding: 12px 26px calc(22px + env(safe-area-inset-bottom)) 26px;
@@ -153,9 +153,14 @@
 .as-foot { margin-top: 18px; text-align: center; font-size: 0.9rem; color: #8a96b0; }
 .as-foot strong { color: #3d7be4; font-weight: 700; }
 
+@media (max-width: 360px) {
+  .as-sheet { padding: 12px 18px calc(20px + env(safe-area-inset-bottom)) 18px; }
+  .as-head-text h2 { font-size: 1.55rem; }
+  .as-prefix { padding: 0 10px; font-size: 0.9rem; }
+}
 @media (min-width: 600px) {
   .as-overlay { align-items: center; }
-  .as-sheet { border-radius: 28px; max-height: 90vh; padding-bottom: 26px; }
+  .as-sheet { border-radius: 28px; max-height: 90vh; max-height: 90dvh; padding-bottom: 26px; }
   .as-handle { display: none; }
 }
 

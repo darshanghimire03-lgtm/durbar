@@ -94,7 +94,7 @@ form { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
 .seg label { position: relative; display: block; cursor: pointer; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg span {
-  min-height: 50px; padding: 0 10px; text-align: center; display: flex; align-items: center; justify-content: center;
+  min-height: 50px; padding: 8px 10px; text-align: center; display: flex; align-items: center; justify-content: center;
   border: 2px solid #d6e2f5; border-radius: 14px; background: #fff;
   font-weight: 600; color: #0c1f4a; transition: all 0.15s ease;
 }
@@ -125,6 +125,17 @@ form { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
 .signout { align-self: center; }
 .foot { margin-top: 22px; text-align: center; font-size: 0.9rem; color: #8a96b0; }
 .foot strong { color: #3d7be4; font-weight: 700; }
+
+@media (max-width: 360px) {
+  body { padding: calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
+  .head h1 { font-size: 1.55rem; }
+  .avatar-btn { width: 96px; height: 96px; }
+  .prefix { padding: 0 10px; font-size: 0.9rem; }
+  .seg span { font-size: 0.92rem; }
+}
+@media (min-width: 640px) {
+  .wrap { max-width: 520px; }
+}
 </style>
 </head>
 <body>

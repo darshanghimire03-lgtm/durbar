@@ -89,17 +89,46 @@
 .cl-ph b{font-size:1.5rem;display:block;color:var(--navy)}
 .cl-ph span{font-size:.82rem;color:var(--muted);display:block}
 .cl-toast{position:fixed;left:50%;bottom:calc(var(--nav-h,80px) + 24px);transform:translateX(-50%);background:#1b2540;color:#fff;padding:12px 20px;border-radius:24px;font-size:.9rem;z-index:200;max-width:calc(100% - 48px);text-align:center;animation:clfi .15s}
+@media (max-width:360px){
+  .cl-card{margin:0 12px 4px;border-radius:22px}
+  .cl-cell{height:42px;margin:2px;border-radius:12px}
+  .cl-cell .cl-d{font-size:.92rem}
+  .cl-cell .cl-e{font-size:.55rem;right:4px;bottom:3px}
+  .cl-lh{margin:22px 14px 10px 14px}
+  .cl-list{padding:0 12px}
+  .cl-ev{padding:12px;border-radius:16px}
+  .cl-ev .cl-bg{width:42px;height:42px;font-size:1.1rem}
+  .cl-ev .cl-m{margin-left:10px}
+  .cl-ev .cl-dy{padding:6px 8px;font-size:.92rem;min-width:38px}
+  .cl-dlg{width:min(420px,calc(100% - 24px));padding:16px;border-radius:22px}
+  .cl-dh .cl-row{margin-right:44px;flex-wrap:wrap;gap:8px}
+  .cl-dh .cl-pill{margin-left:0}
+}
+@media (min-width:640px){
+  .cl-card{margin:0 24px 4px}
+  .cl-lh{margin:26px 24px 10px 24px}
+  .cl-list{padding:0 24px}
+}
 @media (min-width:1024px){
-  #view-calender{margin-right:440px}
   .cl-card{max-width:none;margin:0 40px 4px}
   .cl-cell{height:62px}
   .cl-lh{max-width:none;margin:26px 40px 10px 40px}
   .cl-list{max-width:none;padding:0 40px}
   .cl-empty{padding:24px 40px;text-align:left}
+  .cl-page{left:var(--side-w)}
+  .cl-toast{left:calc(50% + var(--side-w) / 2);bottom:24px}
+}
+@media (min-width:1280px){
+  #view-calender{margin-right:360px}
   #clSeeAll{display:none}
-  .cl-page{position:fixed;top:0;right:0;bottom:0;left:auto;width:440px;background:#fff;border-left:1.5px solid var(--tint);box-shadow:-6px 0 18px rgba(12,31,74,.04);overflow-y:auto;z-index:20}
+  .cl-page{position:fixed;top:0;right:0;bottom:0;left:auto;width:360px;background:#fff;border-left:1.5px solid var(--tint);box-shadow:-6px 0 18px rgba(12,31,74,.04);overflow-y:auto;z-index:20}
   .cl-page .cl-in{max-width:none;margin:0;padding:0 24px 28px}
   .cl-ph{padding:36px 0 16px}
   #clAllBack{display:none}
-  .cl-toast{left:calc(50% + var(--side-w) / 2 - 220px);bottom:24px}
+  .cl-toast{left:calc(50% + var(--side-w) / 2 - 180px)}
+}
+@media (min-width:1440px){
+  #view-calender{margin-right:440px}
+  .cl-page{width:440px}
+  .cl-toast{left:calc(50% + var(--side-w) / 2 - 220px)}
 }

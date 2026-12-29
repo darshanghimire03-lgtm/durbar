@@ -1,6 +1,6 @@
 #sheetWrap{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,26,61,.4)}
 #sheetWrap[hidden]{display:none}
-#sheet{width:100%;max-width:560px;height:50vh;min-height:320px;background:#fff;border-radius:28px 28px 0 0;display:flex;flex-direction:column;animation:sheetUp .25s ease;padding-bottom:env(safe-area-inset-bottom,0px)}
+#sheet{width:100%;max-width:560px;height:auto;min-height:min(320px,70dvh);max-height:80vh;max-height:80dvh;background:#fff;border-radius:28px 28px 0 0;display:flex;flex-direction:column;animation:sheetUp .25s ease;padding-bottom:env(safe-area-inset-bottom,0px)}
 @keyframes sheetUp{from{transform:translateY(100%)}}
 #sheet .handle{width:36px;height:4px;border-radius:2px;background:#E4E7F5;margin:10px auto 0;flex:none}
 #sheet .sh{position:relative;height:60px;flex:none;display:grid;place-items:center;font-size:18px;color:#0B1550}
@@ -13,3 +13,8 @@
 .mo small{display:block;font-size:14px;color:#5C5F99;margin-top:3px}
 .mo svg{width:28px;height:28px;color:#0B3BFF;margin-left:12px;visibility:hidden;flex:none}
 .mo.on svg{visibility:visible}
+@media (min-width:640px){
+  #sheetWrap{align-items:center}
+  #sheet{border-radius:28px;max-height:75dvh;padding-bottom:0}
+  #sheet .handle{display:none}
+}

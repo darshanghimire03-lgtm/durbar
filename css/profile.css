@@ -95,6 +95,14 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; color: #11182
   .avatar { width: 104px; height: 104px; }
   .ident { padding-top: 86px; }
   .name { font-size: 1.55rem; }
+  .banner-cam { right: 12px; bottom: 48px; }
+  .msg-btn { padding: 0 18px; font-size: 0.98rem; }
+  .feed .action { padding: 6px 8px; font-size: 0.95rem; }
+  .feed .action svg { width: 26px; height: 26px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .hero { height: 220px; }
+  .hero-bar { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
 }
 @media (min-width: 640px) {
   body { max-width: 760px; }
