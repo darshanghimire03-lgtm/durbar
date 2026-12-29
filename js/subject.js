@@ -23,10 +23,11 @@
         return a.order - b.order || a.name.localeCompare(b.name);
       }).map(function (s) { return s.name; });
       list = Array.from(new Set(list));
+      if (!list.length) list = SUBJECTS.slice();
       listeners.forEach(function (f) { f(list); });
     }, function () {
       watching = false;
-      listeners.forEach(function (f) { f([], "Couldn't load subjects."); });
+      listeners.forEach(function (f) { f(SUBJECTS.slice(), "Couldn't load subjects."); });
     });
   }
 
@@ -36,6 +37,8 @@
     if (text) n.textContent = text;
     return n;
   }
+
+  var BOOK = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1e2a78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4,5.5C4,4.67 4.67,4 5.5,4H10.5C12.43,4 14,5.57 14,7.5V20C13.16,19.37 12.12,19 11,19H5.5C4.67,19 4,18.33 4,17.5Z"/><path d="M20,5.5C20,4.67 19.33,4 18.5,4H13.5C11.57,4 10,5.57 10,7.5V20C10.84,19.37 11.88,19 13,19H18.5C19.33,19 20,18.33 20,17.5Z"/></svg>';
 
   function screen(target, title, subtitle, rows, onClick, onBack) {
     var page = node("div", "au");
@@ -53,7 +56,9 @@
       var card = node("button", "au-card");
       var info = node("span");
       info.append(node("b", "", r.title), node("small", "", r.sub));
-      card.append(node("i", "", "📘"), info, node("em", "", "›"));
+      var icon = node("i");
+      icon.innerHTML = BOOK;
+      card.append(icon, info, node("em", "", "›"));
       card.onclick = function () { onClick(r); };
       sheet.appendChild(card);
     });
@@ -75,15 +80,17 @@
         return { title: n, sub: c === undefined ? "" : c + (c === 1 ? " unit" : " units") };
       }),
       function (r) {
-        location.href = "/layout/unit.html?subjectName=" + encodeURIComponent(r.title) +
+        location.href = "/html/unit.html?subjectName=" + encodeURIComponent(r.title) +
           "&subjectKey=" + encodeURIComponent(sanitizeKey(r.title));
       });
   }
 
   function start() {
+    error = "Loading...";
+    render();
     subjects(function (next, message) {
       names = next;
-      error = message || (next.length ? "" : "No subjects found in database");
+      error = message || "";
       names.forEach(function (n) {
         if (watched[n]) return;
         watched[n] = true;

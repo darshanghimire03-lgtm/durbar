@@ -1,9 +1,7 @@
 (function () {
   var HEADER_URL = "layout/header.html";
   var NAV_URL = "layout/navigation.html";
-  var MOCKS_URL = "layout/mocks.html";
   var CALENDER_URL = "layout/calender.html";
-  var SUBJECT_URL = "/html/subject.html";
   var TAB_SCRIPTS = ["js/post.js", "js/subject.js", "js/mocks.js", "js/calender.js"];
   var TAB_PATHS = { home: "/home/", subject: "/subject/", rank: "/rank/", mock: "/mock/", calender: "/calendar/" };
   var PATH_TABS = { home: "home", subject: "subject", rank: "rank", mock: "mock", calendar: "calender" };
@@ -113,15 +111,11 @@
   Promise.all([
     fetchText(HEADER_URL),
     fetchText(NAV_URL),
-    fetchOptional(MOCKS_URL),
-    fetchOptional(CALENDER_URL),
-    fetchText(SUBJECT_URL)
+    fetchOptional(CALENDER_URL)
   ]).then(function (parts) {
     mount("headerSlot", parts[0]);
     mount("navSlot", parts[1]);
-    mount("mockSlot", parts[2]);
-    mount("calenderSlot", parts[3]);
-    mount("subjectSlot", parts[4]);
+    mount("calenderSlot", parts[2]);
     return loadTabScripts();
   }).then(initApp).catch(showBootError);
 
