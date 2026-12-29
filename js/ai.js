@@ -1,7 +1,5 @@
 const API = 'https://durbar-ai.vercel.app';
 const PROFILE_URL = 'https://durbar-plus2.vercel.app/durbar/user/';
-const IMGBB_URL = 'https://api.imgbb.com/1/upload';
-const IMGBB_KEY = '0575ff9da4246868dc605e19b912df98';
 const BADGES = {
   professor: 'https://res.cloudinary.com/ddgpgkjpz/image/upload/v1780672320/fwxew1kh1vqpti1hzljq.png',
   captain: 'https://res.cloudinary.com/ddgpgkjpz/image/upload/v1780672320/fwxew1kh1vqpti1hzljq.png',
@@ -613,14 +611,22 @@ async function prepare(file) {
 
 async function upload(file, signal) {
   const blob = await prepare(file);
-  const fd = new FormData();
-  fd.append('image', blob, 'photo.jpg');
-  const r = await fetch(IMGBB_URL + '?key=' + IMGBB_KEY, { method: 'POST', body: fd, signal });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  const j = await r.json();
-  const url = j && j.data && j.data.url;
-  if (!url) throw new Error('bad response');
-  return url;
+  const image = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+    reader.onerror = () => reject(new Error('image error'));
+    reader.readAsDataURL(blob);
+  });
+  const token = await auth.currentUser.getIdToken();
+  const r = await fetch('/api/upload', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ image }),
+    signal
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j || !j.url) throw new Error((j && j.error) || 'HTTP ' + r.status);
+  return j.url;
 }
 
 function buildBody(text, hist, images) {

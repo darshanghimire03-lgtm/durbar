@@ -356,7 +356,7 @@
     data.append("file", file);
     data.append("upload_preset", env.uploadPreset);
     data.append("public_id", "durbar/notes/" + Date.now() + "_" + Math.random().toString(36).slice(2, 8) + ".pdf");
-    return fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(env.cloudName) + "/raw/upload", {
+    return fetch((env.baseUrl || "https://api.cloudinary.com/v1_1") + "/" + encodeURIComponent(env.cloudName) + "/raw/upload", {
       method: "POST",
       body: data
     }).then(function (res) {

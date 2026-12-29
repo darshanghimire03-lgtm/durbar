@@ -1,11 +1,43 @@
 var CACHE_NAME = "durbar-push";
+var OFFLINE_CACHE = "durbar-offline-v1";
+var OFFLINE_URL = "/offline.html";
 var UID_KEY = "/__push_uid";
 var PREFS_KEY = "/__chat_prefs";
 var ICON = "/favicon.png";
 var EVENT_TYPES = ["test", "exam", "school_event", "vacation"];
 
-self.addEventListener("install", function () {
-  self.skipWaiting();
+self.addEventListener("install", function (event) {
+  event.waitUntil(
+    caches.open(OFFLINE_CACHE).then(function (cache) {
+      return cache.addAll([OFFLINE_URL, "/favicon.png"]);
+    }).then(function () {
+      return self.skipWaiting();
+    })
+  );
+});
+
+self.addEventListener("fetch", function (event) {
+  var request = event.request;
+  if (request.method !== "GET") return;
+  var url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).catch(function () {
+        return caches.match(OFFLINE_URL);
+      })
+    );
+    return;
+  }
+
+  if (url.pathname === "/favicon.png") {
+    event.respondWith(
+      fetch(request).catch(function () {
+        return caches.match("/favicon.png");
+      })
+    );
+  }
 });
 
 self.addEventListener("activate", function (event) {
@@ -98,41 +130,6 @@ function buildPost(data, uid) {
   };
 }
 
-function buildChat(data, uid, prefs, visible, group) {
-  var messageId = text(data.messageId);
-  var senderUid = text(data.senderUid);
-  var groupId = text(data.groupId);
-  if (!messageId) return null;
-  if (group ? !groupId : !senderUid) return null;
-  if (senderUid && senderUid === uid) return null;
-  if (data.toUid && data.toUid !== uid) return null;
-
-  var key = group ? "g:" + groupId : "u:" + senderUid;
-  if (prefs.muted.indexOf(key) !== -1) return null;
-  if (visible && prefs.active === key) return null;
-
-  var count = parseInt(data.photoCount, 10) || 0;
-  var body = text(data.text).trim();
-  if (!body && count > 0) body = count === 1 ? "Photo" : count + " photos";
-  if (!body) body = "New message";
-
-  var sender = text(data.senderName) || "Someone";
-  var query = group ? "g=" + encodeURIComponent(groupId) : "u=" + encodeURIComponent(senderUid);
-
-  return {
-    title: group ? (text(data.groupName) || "Group") : sender,
-    options: {
-      body: group ? sender + ": " + body : body,
-      icon: (group ? text(data.groupPhotoUrl) : text(data.senderPhotoUrl)) || ICON,
-      badge: ICON,
-      image: text(data.photoUrl) || undefined,
-      tag: "chat_" + key,
-      renotify: true,
-      data: { url: "/chats/?" + query, chat: query }
-    }
-  };
-}
-
 function buildNote(data) {
   var noteId = text(data.noteId);
   var subject = text(data.subjectKey) || text(data.subject);
@@ -180,8 +177,6 @@ function buildEvent(data) {
 function build(data, uid, prefs, visible) {
   switch (data.type) {
     case "post": return buildPost(data, uid);
-    case "message": return buildChat(data, uid, prefs, visible, false);
-    case "groupMessage": return buildChat(data, uid, prefs, visible, true);
     case "note": return buildNote(data);
     case "event": return buildEvent(data);
     default: return null;
@@ -220,7 +215,7 @@ self.addEventListener("push", function (event) {
 function shellClient(list) {
   for (var i = 0; i < list.length; i++) {
     var path = new URL(list[i].url).pathname;
-    if (/^\/(home|subject|chats|mock|calendar)\/?$/.test(path) && "focus" in list[i]) return list[i];
+    if (/^\/(home|subject|rank|mock|calendar)\/?$/.test(path) && "focus" in list[i]) return list[i];
   }
   return null;
 }
