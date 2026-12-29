@@ -9,9 +9,12 @@
   var meRole = document.getElementById("meRole");
   var backBtn = document.getElementById("backBtn");
   var apkRow = document.getElementById("apkRow");
+  var installRow = document.getElementById("installRow");
+  var installSub = document.getElementById("installSub");
 
   var currentUser = null;
   var apkBusy = false;
+  var installPrompt = null;
 
   function showToast(message) {
     toastEl.textContent = message;
@@ -44,8 +47,7 @@
   }
 
   function loadMe(user) {
-    var fallbackName = user.displayName || (user.email ? user.email.split("@")[0] : "Profile");
-    meName.textContent = fallbackName;
+    meName.textContent = user.displayName || (user.email ? user.email.split("@")[0] : "Profile");
     if (user.photoURL) meAvatar.src = user.photoURL;
 
     docGet("users/" + user.uid).then(function (snap) {
@@ -102,12 +104,36 @@
     });
   }
 
-  document.querySelectorAll("[data-demo]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      showToast(btn.getAttribute("data-demo") + " is for demo only");
-    });
+  function isInstalled() {
+    return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  }
+
+  function markInstalled() {
+    installSub.textContent = "Already installed";
+    installRow.disabled = true;
+  }
+
+  function installApp() {
+    if (installPrompt) {
+      installPrompt.prompt();
+      installPrompt = null;
+      return;
+    }
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    showToast(ios ? "Tap Share, then Add to Home Screen" : "Open the browser menu, then tap Install app");
+  }
+
+  if (isInstalled()) markInstalled();
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    installPrompt = e;
   });
 
+  window.addEventListener("appinstalled", markInstalled);
+
+  installRow.addEventListener("click", installApp);
   apkRow.addEventListener("click", downloadApk);
 
   document.getElementById("shareRow").addEventListener("click", function () {
