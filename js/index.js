@@ -1,8 +1,8 @@
 (function () {
   var HEADER_URL = "layout/header.html";
   var NAV_URL = "layout/navigation.html";
-  var CALENDER_URL = "layout/calender.html";
-  var TAB_SCRIPTS = ["js/post.js", "js/subject.js", "js/mocks.js", "js/calender.js"];
+  var PAGES = { home: "/html/home.html", subject: "/html/subject.html", rank: "/html/rank.html", mock: "/html/mock.html", calender: "/html/calendar.html" };
+  var TAB_SCRIPTS = ["js/post.js", "js/subject.js", "js/mocks.js", "js/calender.js", "js/rank.js"];
   var TAB_PATHS = { home: "/home/", subject: "/subject/", rank: "/rank/", mock: "/mock/", calender: "/calendar/" };
   var PATH_TABS = { home: "home", subject: "subject", rank: "rank", mock: "mock", calendar: "calender" };
 
@@ -36,12 +36,6 @@
     });
   }
 
-  function fetchOptional(url) {
-    return fetchText(url).catch(function () {
-      return "";
-    });
-  }
-
   function mount(slotId, html) {
     var slot = document.getElementById(slotId);
     if (!slot) return;
@@ -63,7 +57,7 @@
   }
 
   function showBootError(err) {
-    var feed = document.getElementById("feed");
+    var feed = document.getElementById("feed") || document.getElementById("view-home");
     if (!feed) return;
     var detail = err && err.message ? err.message : "";
     if (typeof auth === "undefined" || typeof fs === "undefined") {
@@ -108,14 +102,16 @@
     });
   }
 
-  Promise.all([
-    fetchText(HEADER_URL),
-    fetchText(NAV_URL),
-    fetchOptional(CALENDER_URL)
-  ]).then(function (parts) {
-    mount("headerSlot", parts[0]);
-    mount("navSlot", parts[1]);
-    mount("calenderSlot", parts[2]);
+  var keys = Object.keys(PAGES);
+
+  Promise.all(keys.map(function (key) {
+    return fetchText(PAGES[key]);
+  }).concat(fetchText(HEADER_URL), fetchText(NAV_URL))).then(function (parts) {
+    keys.forEach(function (key, i) {
+      document.getElementById("view-" + key).innerHTML = parts[i];
+    });
+    mount("headerSlot", parts[keys.length]);
+    mount("navSlot", parts[keys.length + 1]);
     return loadTabScripts();
   }).then(initApp).catch(showBootError);
 

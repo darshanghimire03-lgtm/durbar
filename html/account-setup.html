@@ -236,7 +236,7 @@ form { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
 (function () {
   var MAX_SIDE = 640;
   var DEFAULT_AVATAR = "/favicon.png";
-  var SUBJ = typeof SUBJECTS !== "undefined" ? SUBJECTS : ["Economic", "Account", "Computer Science", "English", "Nepali"];
+  var SUBJ = SUBJECTS;
 
   var form = document.getElementById("setupForm");
   var loadingBox = document.getElementById("loadingBox");
@@ -590,9 +590,10 @@ form { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
     if (started) return;
     started = true;
     currentUser = user;
-    buildSubjects();
-
-    docGet("users/" + user.uid).then(function (snap) {
+    loadSubjects().then(function () {
+      buildSubjects();
+      return docGet("users/" + user.uid);
+    }).then(function (snap) {
       var p = snap.val() || {};
       if (isComplete(p)) {
         location.replace(nextUrl);

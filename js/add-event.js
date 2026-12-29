@@ -1,6 +1,7 @@
 (function () {
   var NAMES = ["Baisakh", "Jestha", "Asadh", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"];
-  var SUBJ = typeof SUBJECTS !== "undefined" ? SUBJECTS : ["Economic", "Account", "Computer Science", "English", "Nepali"];
+  var SUBJ = CALENDAR_SUBJECTS;
+  auth.onAuthStateChanged(function (user) { if (user) loadSubjects(); });
   var NATIONAL_NODE = "national_day";
   var ROLES = ["captain", "professor"];
   var NOTIFY_TYPES = ["test", "exam", "school_event", "vacation"];

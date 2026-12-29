@@ -1,5 +1,5 @@
 (function () {
-  var SUBJECT_LIST = ["Economic", "Account", "Computer Science", "English", "Nepali"];
+  auth.onAuthStateChanged(function (user) { if (user) loadSubjects(); });
   var STAFF_ROLES = ["professor", "moderator"];
   var OPTION_COUNT = 4;
   var MAX_PHOTOS = 4;
@@ -89,7 +89,7 @@
   function assignedSubject() {
     var assigned = String((state.user && state.user.assignedSubject) || "").trim();
     if (!assigned) return "";
-    var match = SUBJECT_LIST.filter(function (s) { return s.toLowerCase() === assigned.toLowerCase(); })[0];
+    var match = SUBJECTS.filter(function (s) { return s.toLowerCase() === assigned.toLowerCase(); })[0];
     return match || assigned;
   }
 

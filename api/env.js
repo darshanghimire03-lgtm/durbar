@@ -93,7 +93,72 @@ function deleteMapEntry(docPath, parts) {
   return fs.doc(docPath).update(fieldPathOf(parts), FieldValue.delete());
 }
 
-const SUBJECTS = ["Economic", "Account", "Computer Science", "English", "Nepali"];
+const SUBJECTS = [];
+const CALENDAR_SUBJECTS = [];
+var subjectWatchers = [];
+var subjectState = null;
+var subjectStop = null;
+
+function publishSubjects(all, calendar, error) {
+  SUBJECTS.length = 0;
+  CALENDAR_SUBJECTS.length = 0;
+  Array.from(new Set(all)).forEach(function (n) { SUBJECTS.push(n); });
+  Array.from(new Set(calendar)).forEach(function (n) { CALENDAR_SUBJECTS.push(n); });
+  subjectState = { error: error || "" };
+  subjectWatchers.forEach(function (f) { f(SUBJECTS.slice(), subjectState.error); });
+}
+
+function failSubjects() {
+  subjectStop = null;
+  publishSubjects([], [], "Couldn't load subjects.");
+}
+
+function fallbackSubjects() {
+  return Promise.all([colGet("Mock"), fs.collectionGroup("unitItems").get()]).then(function (r) {
+    var mocks = r[0].val() || {};
+    var names = Object.keys(mocks).map(function (id) { return String(mocks[id].subject || "").trim() || id; });
+    r[1].forEach(function (d) { names.push(d.ref.parent.parent.id); });
+    var seen = {};
+    return names.filter(function (n) {
+      var key = n.toLowerCase();
+      if (seen[key]) return false;
+      seen[key] = true;
+      return true;
+    }).sort();
+  });
+}
+
+function watchSubjects(cb) {
+  subjectWatchers.push(cb);
+  if (subjectState) cb(SUBJECTS.slice(), subjectState.error);
+  if (subjectStop) return;
+  subjectStop = fs.collection("subjects").onSnapshot(function (snapshot) {
+    if (snapshot.empty) {
+      if (snapshot.metadata.fromCache) return;
+      fallbackSubjects().then(function (names) { publishSubjects(names, names); }, failSubjects);
+      return;
+    }
+    var entries = snapshot.docs.map(function (doc) {
+      var d = doc.data();
+      return { name: String(d.name || "").trim() || doc.id, order: typeof d.order === "number" ? d.order : 1000, calendarOnly: d.calendarOnly === true };
+    }).sort(function (a, b) {
+      return a.order - b.order || a.name.localeCompare(b.name);
+    });
+    var names = function (list) { return list.map(function (e) { return e.name; }); };
+    publishSubjects(names(entries.filter(function (e) { return !e.calendarOnly; })), names(entries));
+  }, failSubjects);
+}
+
+function loadSubjects() {
+  return new Promise(function (resolve) {
+    var done = false;
+    watchSubjects(function () {
+      if (done) return;
+      done = true;
+      resolve(SUBJECTS);
+    });
+  });
+}
 
 const IS_AUTH_PAGE = /^\/((index(\.html)?)|login\/?|signup\/?|signup\/prof\/[A-Za-z0-9]+\/?)?$/.test(location.pathname) || /(^|\/)reset-password(\/(index\.html)?)?$/.test(location.pathname);
 
