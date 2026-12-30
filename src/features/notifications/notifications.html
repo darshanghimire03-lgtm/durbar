@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Notifications · Durbar</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="/src/shared/services/img-fix.js"></script>
+<link rel="stylesheet" href="/src/shared/styles/pages.css">
+<link rel="stylesheet" href="/src/features/profile/setting.css">
+<style>
+  #pushPrompt { display: none !important; }
+  .nt-head { display: flex; align-items: center; gap: 14px; max-width: 720px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) var(--gutter) 14px; }
+  .nt-back { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: var(--tint); color: var(--navy); }
+  .nt-back svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .nt-head h1 { font-size: 1.6rem; color: var(--navy); }
+  .nt-btn { border: 0; border-radius: 999px; padding: 10px 18px; background: var(--blue); color: #fff; font: 700 0.9rem Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+  .nt-switch { width: 48px; height: 28px; flex-shrink: 0; appearance: none; -webkit-appearance: none; border-radius: 999px; background: #c5cfe3; position: relative; cursor: pointer; transition: background 0.15s ease; }
+  .nt-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.15s ease; }
+  .nt-switch:checked { background: var(--blue); }
+  .nt-switch:checked::after { transform: translateX(20px); }
+  .nt-title-row { display: flex; align-items: center; justify-content: space-between; }
+  .nt-clear { border: 0; background: none; color: var(--blue); font: 700 0.9rem Inter, system-ui, sans-serif; padding: 0 6px 10px; cursor: pointer; }
+  .nt-empty { padding: 24px 18px; text-align: center; color: var(--muted); }
+  .nt-body { display: block; margin-top: 2px; font-size: 0.9rem; color: #374151; white-space: pre-line; overflow-wrap: anywhere; }
+</style>
+</head>
+<body class="flush">
+
+<header class="nt-head">
+  <a class="nt-back" href="/src/features/profile/setting.html" aria-label="Back">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+  </a>
+  <h1>Notifications</h1>
+</header>
+
+<main class="settings">
+  <section class="group">
+    <div class="group-card">
+      <div class="row">
+        <span class="row-text">
+          <span class="row-label">Phone notifications</span>
+          <span class="row-sub" id="ntStatus">Checking...</span>
+        </span>
+        <button class="nt-btn" type="button" id="ntAction" hidden></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="group-title">Categories</h2>
+    <div class="group-card">
+      <label class="row">
+        <span class="row-text">
+          <span class="row-label">Posts</span>
+          <span class="row-sub">New posts from your school</span>
+        </span>
+        <input class="nt-switch" type="checkbox" data-category="posts" checked>
+      </label>
+      <label class="row">
+        <span class="row-text">
+          <span class="row-label">Notes</span>
+          <span class="row-sub">New notes in your subjects</span>
+        </span>
+        <input class="nt-switch" type="checkbox" data-category="notes" checked>
+      </label>
+      <label class="row">
+        <span class="row-text">
+          <span class="row-label">Events</span>
+          <span class="row-sub">Tests, exams, events and vacations</span>
+        </span>
+        <input class="nt-switch" type="checkbox" data-category="events" checked>
+      </label>
+    </div>
+  </section>
+
+  <section class="group">
+    <div class="nt-title-row">
+      <h2 class="group-title">Recent</h2>
+      <button class="nt-clear" type="button" id="ntClear" hidden>Clear</button>
+    </div>
+    <div class="group-card" id="ntList"></div>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
+<script src="/firebase-config.js"></script>
+<script src="/src/features/notifications/notifications.js"></script>
+<script src="/src/features/notifications/push.js"></script>
+
+</body>
+</html>

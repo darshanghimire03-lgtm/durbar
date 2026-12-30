@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="/img-fix.js"></script>
+<script src="/src/shared/services/img-fix.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--navy:#0c1f4a;--blue:#1f4aa8;--sky:#4f8cff;--muted:#8a96b0;--tint:#e6eefc;--line:#dfe6f3;--card:#f3f7ff;--red:#d23b3b}
@@ -142,7 +142,6 @@ a{color:inherit;text-decoration:none}
   var UPLOAD_PRESET = "Durbar";
   var MAX_BYTES = 10 * 1024 * 1024;
 
-  // Files stay locked until 07:00 AM, 9 December 2026 (Nepal time, UTC+05:45)
   var UNLOCK_AT = Date.parse("2026-12-09T07:00:00+05:45");
   var UNLOCK_TEXT = "9 December 2026, 07:00 AM";
 
@@ -209,7 +208,7 @@ a{color:inherit;text-decoration:none}
   }
 
   function profileUrl(uid) {
-    return "/html/profile.html?uid=" + encodeURIComponent(uid);
+    return "/src/features/profile/profile.html?uid=" + encodeURIComponent(uid);
   }
 
   function extOf(name) {
@@ -367,7 +366,6 @@ a{color:inherit;text-decoration:none}
     var ext = extOf(name);
     var title = ext ? ext.toUpperCase() : "FILE";
 
-    // While locked, the file link is never put on the page
     if (isLocked()) {
       var lockTile = buildTile(ext, LOCK_FILL_PATH, title, "Available on " + UNLOCK_TEXT);
       var cd = document.createElement("div");
@@ -533,7 +531,6 @@ a{color:inherit;text-decoration:none}
       showListMessage("Realtime Database is not configured.");
       return;
     }
-    // Use Firebase server time so changing the phone clock does not unlock files
     rtdb.ref(".info/serverTimeOffset").on("value", function (snap) {
       serverOffset = snap.val() || 0;
     });
@@ -542,7 +539,6 @@ a{color:inherit;text-decoration:none}
     });
   }
 
-  // Tick the countdown and refresh the list when the unlock time arrives
   updateCountdown();
   setInterval(function () {
     updateCountdown();

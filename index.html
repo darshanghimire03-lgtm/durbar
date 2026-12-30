@@ -14,19 +14,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Durbar">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="/js/pwa.js"></script>
+<script src="/src/shared/services/pwa.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="/img-fix.js"></script>
-<link rel="stylesheet" href="css/index.css">
-<link rel="stylesheet" href="css/mock.css">
-<link rel="stylesheet" href="css/calender.css">
-<link rel="stylesheet" href="css/auth-sheet.css">
-<link rel="stylesheet" href="css/ai-fab.css">
-<link rel="stylesheet" href="css/app-screens.css">
-<link rel="stylesheet" href="css/mock-ui.css">
-<script 
+<script src="/src/shared/services/img-fix.js"></script>
+<link rel="stylesheet" href="/src/shared/styles/index.css">
+<link rel="stylesheet" href="/src/features/mocks/mock.css">
+<link rel="stylesheet" href="/src/features/calendar/calendar.css">
+<link rel="stylesheet" href="/src/features/auth/auth-sheet.css">
+<link rel="stylesheet" href="/src/features/ai/ai-fab.css">
+<link rel="stylesheet" href="/src/shared/styles/app-screens.css">
+<link rel="stylesheet" href="/src/features/mocks/mock-ui.css">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400&family=Roboto+Condensed:wght@400&display=swap" rel="stylesheet">
 <style>
   #splash { position: fixed; inset: 0; z-index: 100000; visibility: visible !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; padding-top: 6vh; background: #d7e6fe; color: #0c1f4a; text-align: center; transition: opacity 0.3s ease; }
@@ -61,7 +60,7 @@
 
 <div id="navSlot"></div>
 
-<a class="ai-fab" id="aiFab" href="/html/ai.html" aria-label="Ask Durbar AI">
+<a class="ai-fab" id="aiFab" href="/src/features/ai/ai.html" aria-label="Ask Durbar AI">
   <span class="ai-fab-text">AI</span>
   <img src="/assets/durbar_ai.png" alt="" onerror="this.remove()">
 </a>
@@ -73,12 +72,12 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="js/auth-sheet.js"></script>
-<script src="js/post-options.js"></script>
-<script src="js/notify.js"></script>
-<script src="js/index.js"></script>
-<script src="js/push.js"></script>
+<script src="/firebase-config.js"></script>
+<script src="/src/features/auth/auth-sheet.js"></script>
+<script src="/src/features/feed/post-options.js"></script>
+<script src="/src/features/notifications/notify.js"></script>
+<script src="/src/shared/services/index.js"></script>
+<script src="/src/features/notifications/push.js"></script>
 <script>
   (function () {
     var splash = document.getElementById("splash");
