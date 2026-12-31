@@ -1,14 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Durbar · Rank</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/src/shared/styles/index.css">
 <style>
-.rk-head{padding:20px;font-size:28px;font-weight:700;color:#0c1f4a}
-.rk-list{display:flex;flex-direction:column;gap:12px;padding:0 20px 120px;max-width:640px;margin:auto}
-.rk-row{display:flex;align-items:center;gap:12px;padding:14px;border-radius:24px;background:#f3f7ff;color:#0c1f4a}
-.rk-row.top{background:#e6eefc;border:2px solid #d3dff5}
-.rk-row.me{border:2px solid #1f4aa8}
-.rk-pos{min-width:36px;font-weight:700;text-align:center}
-.rk-pic{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;color:#1f4aa8;flex:none}
-.rk-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rk-row button{border:0;border-radius:12px;padding:8px 12px;background:#1f4aa8;color:#fff;font:inherit}
-.rk-note{text-align:center;color:#6b7a99;padding:32px}
+h1{text-align:center;font-size:22px;font-weight:900;padding:18px;color:#0c1f4a}
+#podium{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px;text-align:center;align-items:start}
+.place{padding-top:40px;min-width:0;color:#6b7a99;font-size:12px}
+.place.first{padding-top:0}
+.crown{color:#7464e0;font-size:30px}
+.pic{width:72px;height:72px;margin:auto;border-radius:50%;border:3px solid #1f4aa8;background:#eef3ff center/cover;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#1f4aa8}
+.first .pic{width:90px;height:90px;border-color:#7464e0}
+.num{display:inline-block;position:relative;margin-top:-14px;width:28px;height:28px;line-height:28px;border-radius:50%;background:#1f4aa8;color:#fff;font-weight:900}
+.first .num{background:#7464e0}
+.name{display:block;font-size:14px;color:#0c1f4a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list{margin-top:16px;padding:20px 16px;min-height:45vh;background:#f1f6fe;border-radius:32px 32px 0 0;display:flex;flex-direction:column;gap:8px}
+.line{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:#fff;color:#0c1f4a}
+.line .pic{width:38px;height:38px;margin:0;border:0;font-size:16px;flex:none}
+.line .name{flex:1;min-width:0;color:inherit}
+.line.mine{background:linear-gradient(90deg,#1f4aa8,#7464e0);color:#fff}
+dialog{margin:auto;border:0;border-radius:28px;padding:24px;width:min(320px,90vw);text-align:center}
+dialog .pic{width:120px;height:120px;margin:12px auto}
+dialog button{width:100%;height:48px;margin-top:20px;border:0;border-radius:24px;background:linear-gradient(90deg,#1f4aa8,#7464e0);color:#fff;font-weight:700}
 </style>
-<h1 class="rk-head">Rank</h1>
-<div class="rk-list" id="rankList"><p class="rk-note">Loading...</p></div>
+</head>
+<body>
+<h1>🏆 Rank</h1>
+<div id="podium"></div>
+<div id="list">Loading...</div>
+<dialog id="card"></dialog>
+<div id="navSlot"></div>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="/firebase-config.js"></script>
+<script>
+(function () {
+  var users, records, me;
+  var list = document.getElementById("list");
+  var card = document.getElementById("card");
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function avatar(p) {
+    var n = el("div", "pic", p.name.charAt(0).toUpperCase());
+    if (p.photo) {
+      n.textContent = "";
+      n.style.backgroundImage = "url(" + JSON.stringify(p.photo) + ")";
+    }
+    return n;
+  }
+
+  function share(p, position) {
+    var c = el("canvas");
+    c.width = c.height = 1080;
+    var x = c.getContext("2d");
+    x.fillStyle = "#eef3ff";
+    x.fillRect(0, 0, 1080, 1080);
+    x.textAlign = "center";
+    function write(text, y, size, color) {
+      x.fillStyle = color;
+      x.font = "bold " + size + "px sans-serif";
+      x.fillText(text, 540, y, 960);
+    }
+    write("#" + position, 210, 130, "#7464e0");
+    x.beginPath();
+    x.arc(540, 450, 170, 0, Math.PI * 2);
+    x.fillStyle = "#fff";
+    x.fill();
+    write(p.name.charAt(0).toUpperCase(), 500, 150, "#1f4aa8");
+    write(p.name, 725, 64, "#1b2140");
+    write(p.points + " pts", 840, 80, "#1f4aa8");
+    write("Durbar", 1000, 44, "#1b2140");
+    c.toBlob(function (blob) {
+      var file = new File([blob], "rank.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch(function () {});
+      } else {
+        var a = el("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "rank.png";
+        a.click();
+      }
+    });
+  }
+
+  function open(p, position) {
+    var button = el("button", "", "Share");
+    button.onclick = function () { share(p, position); };
+    card.replaceChildren(el("h1", "", "#" + position), avatar(p), el("b", "", p.name), el("div", "", p.points + " pts"), button);
+    card.showModal();
+  }
+
+  function draw() {
+    if (!users || !records) return;
+    var all = users.filter(function (u) { return records[u.id]; }).map(function (u) {
+      var r = records[u.id], d = u.data();
+      return {
+        id: u.id,
+        name: d.fullName || "?",
+        photo: d.profileImageUrl,
+        points: (Number(r.highscore) || 0) + (Number(r.questPoints) || 0),
+        time: typeof r.averageTime === "number" ? r.averageTime : Number.MAX_VALUE
+      };
+    }).sort(function (a, b) {
+      return b.points - a.points || a.time - b.time || a.name.localeCompare(b.name);
+    });
+    var podium = document.getElementById("podium");
+    podium.replaceChildren();
+    list.replaceChildren();
+    if (!all.length) {
+      list.textContent = "No ranks yet. Complete a quest in Mock to be first.";
+      return;
+    }
+    [1, 0, 2].forEach(function (i) {
+      var p = all[i], box = el("div", "place" + (i ? "" : " first"));
+      podium.append(box);
+      if (!p) return;
+      if (!i) box.append(el("div", "crown", "♛"));
+      box.append(avatar(p), el("span", "num", i + 1), el("b", "name", p.id === me ? "You" : p.name), el("div", "", p.points + " pts"));
+      if (p.id === me) box.onclick = function () { open(p, i + 1); };
+    });
+    all.slice(3).forEach(function (p, i) {
+      var row = el("div", "line" + (p.id === me ? " mine" : ""));
+      row.append(el("b", "", i + 4), avatar(p), el("b", "name", p.id === me ? "You" : p.name), el("span", "", p.points + " pts"));
+      if (p.id === me) row.onclick = function () { open(p, i + 4); };
+      list.append(row);
+    });
+  }
+
+  function fail() { list.textContent = "Couldn't load the leaderboard."; }
+
+  card.onclick = function (e) { if (e.target === card) card.close(); };
+
+  fetch("/src/shared/components/navigation.html").then(function (r) { return r.text(); }).then(function (html) {
+    var t = el("template");
+    t.innerHTML = html;
+    document.getElementById("navSlot").replaceWith(t.content);
+    document.querySelectorAll(".nav-item").forEach(function (n) {
+      n.classList.toggle("active", n.dataset.nav === "rank");
+      var view = n.dataset.view;
+      if (view) n.onclick = function () { location.href = view === "calender" ? "/calendar/" : "/" + view + "/"; };
+    });
+  });
+
+  var started = false;
+  auth.onAuthStateChanged(function (user) {
+    if (!user) return location.replace("/");
+    if (started) return;
+    started = true;
+    me = user.uid;
+    fs.collection("users").onSnapshot(function (s) { users = s.docs; draw(); }, fail);
+    fs.collection("Rank").onSnapshot(function (s) {
+      records = {};
+      s.forEach(function (d) { records[d.id] = d.data(); });
+      draw();
+    }, fail);
+  });
+})();
+</script>
+</body>
+</html>

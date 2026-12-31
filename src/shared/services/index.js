@@ -1,20 +1,21 @@
 (function () {
   var HEADER_URL = "/src/shared/components/header.html";
   var NAV_URL = "/src/shared/components/navigation.html";
-  var PAGES = { home: "/src/features/feed/home.html", subject: "/src/features/study/subject.html", rank: "/src/features/mocks/rank.html", calender: "/src/features/calendar/calendar.html" };
-  var TAB_SCRIPTS = ["/src/features/feed/post.js", "/src/features/study/subject.js", "/src/features/calendar/calendar.js", "/src/features/mocks/rank.js"];
-  var TAB_PATHS = { home: "/home/", subject: "/subject/", rank: "/rank/", calender: "/calendar/" };
-  var PATH_TABS = { home: "home", subject: "subject", rank: "rank", calendar: "calender" };
+  var PAGES = { home: "/src/features/feed/home.html", subject: "/src/features/study/subject.html", calender: "/src/features/calendar/calendar.html" };
+  var TAB_SCRIPTS = ["/src/features/feed/post.js", "/src/features/study/subject.js", "/src/features/calendar/calendar.js"];
+  var TAB_PATHS = { home: "/home/", subject: "/subject/", calender: "/calendar/" };
+  var PATH_TABS = { home: "home", subject: "subject", calendar: "calender" };
 
   function tabFromPath() {
-    var m = location.pathname.match(/^\/(home|subject|rank|calendar)\/?$/);
+    var m = location.pathname.match(/^\/(home|subject|calendar)\/?$/);
     return m ? PATH_TABS[m[1]] : "";
   }
 
   function tabFromLegacyUrl() {
     if (location.hash === "#subject") return "subject";
-    if (location.hash === "#rank") return "rank";
     if (location.hash === "#calender") return "calender";
+    if (location.hash === "#rank") location.replace("/src/features/mocks/rank.html");
+    if (location.hash === "#mock") location.replace("/src/features/mocks/mock.html");
     return "";
   }
 
@@ -119,7 +120,6 @@
     var views = {
       home: document.getElementById("view-home"),
       subject: document.getElementById("view-subject"),
-      rank: document.getElementById("view-rank"),
       calender: document.getElementById("view-calender")
     };
     var tabButtons = document.querySelectorAll(".nav-item[data-view]");
