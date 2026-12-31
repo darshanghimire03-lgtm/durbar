@@ -1,6 +1,47 @@
+<style>
+body:has(#view-home.active){padding-bottom:0}
+#view-home{background:#e8f0fd}
+#view-home.active{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+#view-home .top-bar{background:linear-gradient(#fff,#e8f0fd)}
+#view-home .home-sheet{flex:1;background:#fff;border-radius:32px 32px 0 0;padding:20px 0 120px}
+#view-home .chips{display:flex;gap:10px;overflow-x:auto;padding:0 16px 16px;scrollbar-width:none}
+#view-home .chips button{flex:none;border:0;border-radius:24px;padding:12px 20px;background:#e8f0fd;color:#1f4aa8;font:inherit;font-weight:700}
+#view-home .chips button.on{background:#1f4aa8;color:#fff}
+#view-home .post{background:#e8f0fd;border-radius:22px}
+#view-home .post .role{color:#1f4aa8}
+#view-home .post .date,#view-home .post .dot{color:#8b93a0}
+#view-home .post.off{display:none}
+</style>
+
 <div id="headerSlot"></div>
 
-<main class="feed" id="feed">
-  <div class="skeleton"></div>
-  <div class="skeleton"></div>
-</main>
+<div class="home-sheet">
+  <div class="chips" onclick="
+    var chip = event.target.closest('button');
+    if (!chip) return;
+    var feed = document.getElementById('feed');
+    this.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === chip); });
+    feed.dataset.role = chip.dataset.role;
+    function apply() {
+      var want = feed.dataset.role;
+      feed.querySelectorAll('.post').forEach(function (p) {
+        var role = p.querySelector('.role');
+        p.classList.toggle('off', !!want && (!role || role.textContent.trim().toLowerCase() !== want));
+      });
+    }
+    if (!feed.watcher) {
+      feed.watcher = new MutationObserver(apply);
+      feed.watcher.observe(feed, { childList: true, subtree: true });
+    }
+    apply();
+  ">
+    <button type="button" class="on" data-role="">All</button>
+    <button type="button" data-role="professor">Professor</button>
+    <button type="button" data-role="captain">Captain</button>
+    <button type="button" data-role="moderator">Moderator</button>
+  </div>
+  <main class="feed" id="feed">
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+  </main>
+</div>

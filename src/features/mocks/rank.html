@@ -4,27 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Durbar · Rank</title>
-<link rel="icon" href="/favicon.png">
-<link rel="stylesheet" href="/src/shared/styles/index.css">
+<script src="/src/shared/services/img-fix.js"></script>
 <style>
-h1{text-align:center;font-size:22px;font-weight:900;padding:18px;color:#0c1f4a}
-#podium{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px;text-align:center;align-items:start}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:#fff;color:#0c1f4a;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+h1{text-align:center;font-size:22px;font-weight:900;padding:18px}
+#podium{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px;text-align:center;align-items:start;width:100%;max-width:640px;margin:auto;margin-block:0}
 .place{padding-top:40px;min-width:0;color:#6b7a99;font-size:12px}
 .place.first{padding-top:0}
-.crown{color:#7464e0;font-size:30px}
-.pic{width:72px;height:72px;margin:auto;border-radius:50%;border:3px solid #1f4aa8;background:#eef3ff center/cover;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#1f4aa8}
-.first .pic{width:90px;height:90px;border-color:#7464e0}
+.crown{color:#7f66ea;font-size:30px}
+.pic{display:flex;align-items:center;justify-content:center;width:72px;height:72px;margin:auto;border-radius:50%;border:3px solid #1f4aa8;background:#eef3ff;object-fit:cover;font-weight:700;font-size:22px;color:#1f4aa8;flex:none}
+.first .pic{width:90px;height:90px;border-color:#7f66ea}
 .num{display:inline-block;position:relative;margin-top:-14px;width:28px;height:28px;line-height:28px;border-radius:50%;background:#1f4aa8;color:#fff;font-weight:900}
-.first .num{background:#7464e0}
+.first .num{background:#7f66ea}
 .name{display:block;font-size:14px;color:#0c1f4a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#list{margin-top:16px;padding:20px 16px;min-height:45vh;background:#f1f6fe;border-radius:32px 32px 0 0;display:flex;flex-direction:column;gap:8px}
-.line{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:#fff;color:#0c1f4a}
-.line .pic{width:38px;height:38px;margin:0;border:0;font-size:16px;flex:none}
+#list{flex:1;margin-top:16px;padding:20px 16px 40px;background:#f1f6fe;border-radius:32px 32px 0 0;display:flex;flex-direction:column;gap:8px}
+.line{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:#fff}
+.line .pic{width:38px;height:38px;margin:0;border:0;font-size:16px}
 .line .name{flex:1;min-width:0;color:inherit}
-.line.mine{background:linear-gradient(90deg,#1f4aa8,#7464e0);color:#fff}
-dialog{margin:auto;border:0;border-radius:28px;padding:24px;width:min(320px,90vw);text-align:center}
+.line.mine{background:linear-gradient(90deg,#1f4aa8,#7f66ea);color:#fff}
+dialog{margin:auto;border:0;border-radius:28px;padding:24px;width:min(320px,90vw);text-align:center;color:#0c1f4a}
 dialog .pic{width:120px;height:120px;margin:12px auto}
-dialog button{width:100%;height:48px;margin-top:20px;border:0;border-radius:24px;background:linear-gradient(90deg,#1f4aa8,#7464e0);color:#fff;font-weight:700}
+dialog button{width:100%;height:48px;margin-top:20px;border:0;border-radius:24px;background:linear-gradient(90deg,#1f4aa8,#7f66ea);color:#fff;font-weight:700}
 </style>
 </head>
 <body>
@@ -32,14 +33,14 @@ dialog button{width:100%;height:48px;margin-top:20px;border:0;border-radius:24px
 <div id="podium"></div>
 <div id="list">Loading...</div>
 <dialog id="card"></dialog>
-<div id="navSlot"></div>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="/firebase-config.js"></script>
 <script>
 (function () {
-  var users, records, me;
+  if (window.top === window) return location.replace("/?open=rank");
+  var users, records, me, started = false;
   var list = document.getElementById("list");
   var card = document.getElementById("card");
 
@@ -51,12 +52,13 @@ dialog button{width:100%;height:48px;margin-top:20px;border:0;border-radius:24px
   }
 
   function avatar(p) {
-    var n = el("div", "pic", p.name.charAt(0).toUpperCase());
-    if (p.photo) {
-      n.textContent = "";
-      n.style.backgroundImage = "url(" + JSON.stringify(p.photo) + ")";
-    }
-    return n;
+    var letter = el("div", "pic", p.name.charAt(0).toUpperCase());
+    if (!p.photo) return letter;
+    var img = el("img", "pic avatar");
+    img.alt = "";
+    img.onerror = function () { img.replaceWith(letter); };
+    img.src = p.photo;
+    return img;
   }
 
   function share(p, position) {
@@ -66,20 +68,11 @@ dialog button{width:100%;height:48px;margin-top:20px;border:0;border-radius:24px
     x.fillStyle = "#eef3ff";
     x.fillRect(0, 0, 1080, 1080);
     x.textAlign = "center";
-    function write(text, y, size, color) {
-      x.fillStyle = color;
-      x.font = "bold " + size + "px sans-serif";
-      x.fillText(text, 540, y, 960);
-    }
-    write("#" + position, 210, 130, "#7464e0");
-    x.beginPath();
-    x.arc(540, 450, 170, 0, Math.PI * 2);
-    x.fillStyle = "#fff";
-    x.fill();
-    write(p.name.charAt(0).toUpperCase(), 500, 150, "#1f4aa8");
-    write(p.name, 725, 64, "#1b2140");
-    write(p.points + " pts", 840, 80, "#1f4aa8");
-    write("Durbar", 1000, 44, "#1b2140");
+    [["#" + position, 300, 150, "#7f66ea"], [p.name, 560, 70, "#1b2140"], [p.points + " pts", 720, 90, "#1f4aa8"], ["Durbar", 1000, 44, "#1b2140"]].forEach(function (t) {
+      x.fillStyle = t[3];
+      x.font = "bold " + t[2] + "px sans-serif";
+      x.fillText(t[0], 540, t[1], 960);
+    });
     c.toBlob(function (blob) {
       var file = new File([blob], "rank.png", { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -141,20 +134,8 @@ dialog button{width:100%;height:48px;margin-top:20px;border:0;border-radius:24px
 
   card.onclick = function (e) { if (e.target === card) card.close(); };
 
-  fetch("/src/shared/components/navigation.html").then(function (r) { return r.text(); }).then(function (html) {
-    var t = el("template");
-    t.innerHTML = html;
-    document.getElementById("navSlot").replaceWith(t.content);
-    document.querySelectorAll(".nav-item").forEach(function (n) {
-      n.classList.toggle("active", n.dataset.nav === "rank");
-      var view = n.dataset.view;
-      if (view) n.onclick = function () { location.href = view === "calender" ? "/calendar/" : "/" + view + "/"; };
-    });
-  });
-
-  var started = false;
   auth.onAuthStateChanged(function (user) {
-    if (!user) return location.replace("/");
+    if (!user) return window.top.location.replace("/");
     if (started) return;
     started = true;
     me = user.uid;
