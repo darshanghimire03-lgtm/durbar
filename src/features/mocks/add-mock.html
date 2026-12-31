@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Durbar · Mock preview</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #eef3ff; color: #1b2140; }
+  main { max-width: 480px; margin: 0 auto; padding: 16px; }
+  h1 { margin: 12px 0 2px; font-size: 1.6rem; }
+  p { margin: 6px 0; }
+  .sub { color: #6b7390; font-size: 0.9rem; }
+  .tabs, .row { display: flex; gap: 8px; align-items: center; }
+  .tabs button, .row .grow { flex: 1; }
+  button { border: 0; border-radius: 14px; padding: 11px 16px; font: inherit; background: #fff; color: #1f4aa8; cursor: pointer; }
+  button.main { background: #1f4aa8; color: #fff; }
+  button:disabled { opacity: 0.45; }
+  .card { display: block; width: 100%; text-align: left; background: #fff; color: #1b2140; border-radius: 18px; padding: 16px; margin-top: 12px; }
+  .opt { display: block; width: 100%; text-align: left; margin-top: 8px; border: 2px solid #dfe6f8; }
+  .opt.on { border-color: #1f4aa8; background: #e6eefc; }
+  .opt.ok { border-color: #1a8f55; background: #e4f6ec; }
+  input[type=text], textarea { width: 100%; padding: 10px; margin: 4px 0; border: 1px solid #c9d3ee; border-radius: 10px; font: inherit; }
+  .note { background: #fff6d8; border-radius: 12px; padding: 10px; margin-top: 12px; white-space: pre-line; }
+  .big { font-size: 2.4rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <div class="tabs">
+    <button id="tp" data-a="role" data-v="prof">Professor</button>
+    <button id="ts" data-a="role" data-v="stu">Student</button>
+  </div>
+  <div id="app"></div>
+  <div id="msg"></div>
+</main>
+<script>
+(function () {
+  var SUBJECTS = ["Sample Subject A", "Sample Subject B"];
+  var UNITS = ["Unit 1", "Unit 2"];
+  var app = document.getElementById("app");
+  var msg = document.getElementById("msg");
+  var saved = {};
+  var role = "prof", view = "subjects", subject = "", unit = "";
+  var draft = [], dirty = false, busy = false, notice = "", editing = null, open = {};
+  var test = [], answers = [], at = 0, choice = -1, left = 60, timer = null, job = null, made = 0, reveal = -1;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; });
+  }
+
+  function key(u) { return subject + "/" + (u || unit); }
+
+  function say(text) {
+    msg.innerHTML = text ? '<div class="note">' + esc(text) + "</div>" : "";
+  }
+
+  function sample() {
+    made++;
+    var a = made + 2, b = made * 3, sum = a + b;
+    return { q: "Sample " + made + ": what is " + a + " + " + b + "?", o: [sum - 1, sum, sum + 1, sum + 2].map(String), a: 1 };
+  }
+
+  function head(title, sub, back) {
+    return (back ? '<p><button data-a="back">← Back</button></p>' : "") +
+      "<h1>" + esc(title) + '</h1><p class="sub">' + esc(sub) + "</p>";
+  }
+
+  function card(title, sub, action, value) {
+    return '<button class="card" data-a="' + action + '" data-v="' + esc(value) + '"><b>' + esc(title) + '</b><br><span class="sub">' + esc(sub) + "</span></button>";
+  }
+
+  function count(s, u) { return (saved[s + "/" + u] || []).length; }
+
+  function subjects() {
+    if (role === "prof") {
+      return head("Choose subject", "Manage mock questions") + SUBJECTS.map(function (s) { return card(s, "Units", "subject", s); }).join("");
+    }
+    var rows = SUBJECTS.map(function (s) {
+      var n = UNITS.filter(function (u) { return count(s, u); }).length;
+      return n ? card(s, n + " unit tests", "subject", s) : "";
+    }).join("");
+    return head("Mock Tests", "All subjects") + (rows || '<p class="sub">Nothing saved yet. Switch to Professor, generate and save.</p>');
+  }
+
+  function units() {
+    var list = UNITS.filter(function (u) { return role === "prof" || count(subject, u); });
+    var sub = role === "prof" ? "Choose a unit to manage questions" : list.length ? "Unit wise mock tests" : "No unit tests yet";
+    return head(subject, sub, true) + list.map(function (u) { return card(u, count(subject, u) + " questions", "unit", u); }).join("");
+  }
+
+  function editor() {
+    var html = head(unit, draft.length + " questions", true) + '<button class="main" data-a="add" ' + (busy ? "disabled" : "") + ">Add question</button>";
+    if (editing !== null) {
+      var item = draft[editing] || { q: "", o: ["", "", "", ""], a: 0 };
+      html += '<div class="card"><textarea id="fq" placeholder="Question">' + esc(item.q) + '</textarea><p class="sub">Select the correct option</p>' +
+        item.o.map(function (o, i) {
+          return '<div class="row"><input type="radio" name="fa" value="' + i + '" ' + (i === item.a ? "checked" : "") + '><input type="text" class="fo" placeholder="Option ' + "ABCD"[i] + '" value="' + esc(o) + '"></div>';
+        }).join("") +
+        '<div class="row"><button data-a="cancel">Cancel</button><button class="main" data-a="apply">' + (editing < draft.length ? "Update" : "Add") + "</button></div></div>";
+    }
+    if (!draft.length) html += '<p class="sub">No questions yet</p>';
+    html += draft.map(function (x, n) {
+      return '<div class="card"><b>' + (n + 1) + ". " + esc(x.q) + '</b><div class="row"><button data-a="show" data-v="' + n + '">' + (open[n] ? "Hide answer" : "Show answer") +
+        '</button><button data-a="edit" data-v="' + n + '">Edit</button><button data-a="del" data-v="' + n + '">Delete</button></div>' +
+        (open[n] ? x.o.map(function (o, i) { return '<div class="card opt' + (i === x.a ? " ok" : "") + '">' + "ABCD"[i] + ". " + esc(o) + "</div>"; }).join("") : "") + "</div>";
+    }).join("");
+    if (notice) html += '<div class="note">' + esc(notice) + "</div>";
+    return html + '<p class="row"><button class="grow" data-a="gen" ' + (busy ? "disabled" : "") + ">" + (busy ? "Generating..." : "Generate new") +
+      '</button><button class="grow main" data-a="save" ' + (!dirty || busy ? "disabled" : "") + ">Save</button></p>";
+  }
+
+  function rules() {
+    var lines = [
+      "This test has 20 questions, all from " + subject + ".",
+      "Questions appear in a random order.",
+      "You get 60 seconds for each question.",
+      "When the time ends, the question is skipped and the next one opens.",
+      "Choose an option and tap Next. You can't go back to a previous question.",
+      "Every correct answer gives 1 point. Wrong answers don't lose points.",
+      "You need at least 10 correct answers to pass.",
+      "Leaving the test in the middle will lose your progress."
+    ];
+    return head("Mock Test", subject + " · 20 questions", true) + '<div class="card"><b>Rules</b><ol>' +
+      lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + '</ol></div><p><button class="main" data-a="start">Start Test</button></p>';
+  }
+
+  function question() {
+    var x = test[at];
+    return head(subject, "Question " + (at + 1) + " of " + test.length) + '<p><b id="clock">00:' + String(left).padStart(2, "0") + '</b></p><div class="card"><b>' + esc(x.q) + "</b>" +
+      x.o.map(function (o, i) { return '<button class="opt' + (i === choice ? " on" : "") + '" data-a="pick" data-v="' + i + '">' + "ABCD"[i] + ". " + esc(o) + "</button>"; }).join("") +
+      '</div><p><button class="main" data-a="next" ' + (choice < 0 ? "disabled" : "") + ">" + (at === test.length - 1 ? "Finish" : "Next") + "</button></p>";
+  }
+
+  function result() {
+    var score = 0, skipped = 0, wrong = [];
+    test.forEach(function (x, i) {
+      if (answers[i] === x.a) score++;
+      else if (answers[i] < 0) skipped++;
+      else wrong.push(i);
+    });
+    var html = head(score >= 10 ? "Passed" : "Failed", subject) + '<div class="big">' + score + " / " + test.length + "</div><p>" +
+      score + " correct · " + wrong.length + " wrong · " + skipped + " skipped</p>";
+    if (wrong.length) {
+      html += "<p><b>Wrong answers (" + wrong.length + ')</b></p><p class="sub">Tap a number to see the answer</p>' +
+        wrong.map(function (i) { return '<button data-a="reveal" data-v="' + i + '">' + (i + 1) + "</button> "; }).join("");
+      if (reveal >= 0) {
+        var x = test[reveal];
+        html += '<div class="card"><b>' + esc(x.q) + "</b><p>Your answer: " + esc(x.o[answers[reveal]]) + "</p><p>Correct answer: " + esc(x.o[x.a]) + "</p></div>";
+      }
+    }
+    return html + '<p><button class="main" data-a="home">Finish</button></p>';
+  }
+
+  function render() {
+    document.getElementById("tp").className = role === "prof" ? "main" : "";
+    document.getElementById("ts").className = role === "stu" ? "main" : "";
+    app.innerHTML = { subjects: subjects, units: units, editor: editor, rules: rules, test: question, result: result }[view]();
+  }
+
+  function stop() {
+    clearInterval(timer);
+    clearTimeout(job);
+    busy = false;
+  }
+
+  function begin() {
+    clearInterval(timer);
+    left = 60;
+    choice = -1;
+    timer = setInterval(function () {
+      left--;
+      if (left <= 0) return submit(-1);
+      document.getElementById("clock").textContent = "00:" + String(left).padStart(2, "0");
+    }, 1000);
+  }
+
+  function submit(value) {
+    answers[at++] = value;
+    if (at >= test.length) {
+      clearInterval(timer);
+      view = "result";
+      reveal = -1;
+    } else begin();
+    render();
+  }
+
+  function apply() {
+    var q = document.getElementById("fq").value.trim();
+    var o = Array.prototype.map.call(document.querySelectorAll(".fo"), function (e) { return e.value.trim(); });
+    var a = Number(document.querySelector("input[name=fa]:checked").value);
+    var twin = draft.some(function (x, i) { return i !== editing && x.q.toLowerCase() === q.toLowerCase(); });
+    if (!q || o.indexOf("") >= 0 || twin) return say("Fill every field with a unique question");
+    draft[editing] = { q: q, o: o, a: a };
+    editing = null;
+    dirty = true;
+    render();
+  }
+
+  function leaving() {
+    return view !== "editor" || !(dirty || busy) || confirm("Discard unsaved changes?");
+  }
+
+  var actions = {
+    role: function (v) {
+      if (view === "test") return say("Back is disabled during the test");
+      if (!leaving()) return;
+      stop();
+      role = v;
+      view = "subjects";
+      render();
+    },
+    back: function () {
+      if (!leaving()) return;
+      stop();
+      view = view === "units" ? "subjects" : "units";
+      render();
+    },
+    home: function () { view = "units"; render(); },
+    subject: function (v) { subject = v; view = "units"; render(); },
+    unit: function (v) {
+      unit = v;
+      if (role === "prof") {
+        draft = (saved[key()] || []).slice();
+        dirty = false;
+        notice = "";
+        editing = null;
+        open = {};
+        view = "editor";
+      } else {
+        var n = (saved[key()] || []).length;
+        if (n < 20) return say("This unit has " + n + " questions. 20 are needed.");
+        view = "rules";
+      }
+      render();
+    },
+    add: function () { editing = draft.length; render(); },
+    edit: function (v) { editing = Number(v); render(); },
+    cancel: function () { editing = null; render(); },
+    apply: apply,
+    del: function (v) { draft.splice(Number(v), 1); dirty = true; editing = null; open = {}; render(); },
+    show: function (v) { open[v] = !open[v]; render(); },
+    gen: function () {
+      busy = true;
+      editing = null;
+      notice = "Reading notes of this unit...";
+      render();
+      job = setTimeout(function () {
+        for (var i = 0; i < 10; i++) draft.push(sample());
+        busy = false;
+        dirty = true;
+        notice = "10 new questions. Tap Save to keep them.";
+        render();
+      }, 1500);
+    },
+    save: function () {
+      saved[key()] = draft.slice();
+      dirty = false;
+      notice = "";
+      render();
+      say("Saved");
+    },
+    start: function () {
+      test = saved[key()].slice().sort(function () { return Math.random() - 0.5; }).slice(0, 20);
+      answers = [];
+      at = 0;
+      view = "test";
+      begin();
+      render();
+    },
+    pick: function (v) { choice = Number(v); render(); },
+    next: function () { submit(choice); },
+    reveal: function (v) { reveal = Number(v); render(); }
+  };
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]");
+    if (!b || b.disabled) return;
+    say("");
+    actions[b.dataset.a](b.dataset.v);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

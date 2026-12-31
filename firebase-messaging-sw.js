@@ -137,7 +137,7 @@ function buildPost(data, uid) {
       badge: ICON,
       image: text(data.photoUrl) || undefined,
       tag: "post_" + postId,
-      data: { url: "/html/comment.html?postId=" + encodeURIComponent(postId) }
+      data: { url: "/src/features/feed/comment.html?postId=" + encodeURIComponent(postId) }
     }
   };
 }
@@ -150,7 +150,7 @@ function buildNote(data) {
   var title = text(data.title).trim();
   var unitId = text(data.unitId);
   var url = unitId
-    ? "/html/notes.html?unitId=" + encodeURIComponent(unitId) + "&subjectKey=" + encodeURIComponent(subject)
+    ? "/src/features/study/notes.html?unitId=" + encodeURIComponent(unitId) + "&subjectKey=" + encodeURIComponent(subject)
     : "/#subject";
 
   return {

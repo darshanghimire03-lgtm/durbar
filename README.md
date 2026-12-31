@@ -30,3 +30,10 @@ The posts feed query orders by `createdAt`. If Firestore asks for an index, open
 See `.env.example`. `FIREBASE_DATABASE_URL` is used for the invite-link check (defaults to the project's default RTDB URL). `FIREBASE_SERVICE_ACCOUNT` is used by `/api/share` and `/api/notify`.
 
 `api/notify.js` still reads chat messages and `config/app_update` from the Realtime Database, since those belong to the mobile app.
+
+## Project structure
+
+- `src/features/`: one folder per feature (HTML, CSS, JS)
+- `src/shared/`: components, services and styles used across features
+- `api/`: Vercel functions
+- Old `/html/...` URLs redirect in `vercel.json`
