@@ -2,7 +2,14 @@
 body:has(#view-subject.active){padding-bottom:0}
 #view-subject{background:#e8f0fd}
 #view-subject.active{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
-#subjectSlot,#view-subject .au{flex:1;display:flex;flex-direction:column;min-height:0}
-#view-subject .au-sheet{flex:1;min-height:0}
+#subjectSlot,#view-subject .au{flex:1;display:flex;flex-direction:column;min-height:0;background:#e8f0fd}
+#view-subject .au-head{position:sticky;top:0;z-index:20;padding:28px 20px 22px}
+#view-subject .au-head::after{content:"";position:absolute;left:0;right:0;top:100%;height:32px;border-radius:32px 32px 0 0;background:linear-gradient(#fff 35%,rgba(255,255,255,0));pointer-events:none}
+#view-subject .au-head h1{font-size:30px;font-weight:800;margin:0}
+#view-subject .au-head p{margin:8px 0 0;color:#8b93a0}
+#view-subject .au-sheet{flex:1;min-height:0;padding:28px 20px 120px}
+#view-subject .au-card b{font-size:17px}
+#view-subject .au-card small{display:block;margin-top:8px;color:#8b93a0}
+#view-subject .au-card em{font-style:normal;font-size:26px;color:#8b93a0}
 </style>
 <div id="subjectSlot"></div>

@@ -1,28 +1,42 @@
+<style>
+body:has(#view-calender.active){padding-bottom:0}
+#view-calender{background:#e8f0fd}
+#view-calender.active{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+#view-calender .cl-head{position:sticky;top:0;z-index:20;margin:0;padding:28px 20px 22px;background:linear-gradient(#fff,#e8f0fd)}
+#view-calender .cl-head::after{content:"";position:absolute;left:0;right:0;top:100%;height:32px;border-radius:32px 32px 0 0;background:linear-gradient(#fff 35%,rgba(255,255,255,0));pointer-events:none}
+#view-calender .page-title{font-size:30px;font-weight:800;margin:0}
+#view-calender .page-sub{margin:8px 0 0;font-size:14px;color:#8b93a0}
+#view-calender .cl-sheet{flex:1;background:#fff;border-radius:32px 32px 0 0;padding:24px 0 120px}
+#view-calender .cl-cell{height:56px}
+#view-calender .cl-ev{margin-bottom:14px}
+</style>
 <div class="page-head cl-head">
   <div class="cl-t">
     <h1 class="page-title">Calendar</h1>
-    <p class="page-sub">Dates and schedule</p>
+    <p class="page-sub">Stay organized, never miss an important day.</p>
   </div>
   <button class="cl-add" id="clAdd" type="button" aria-label="Add event" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
-<div class="cl-card">
-  <div class="cl-mh">
-    <button class="cl-nav" id="clPrev" type="button" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="cl-mt"><b id="clLabel"></b><span id="clSub"></span></div>
-    <button class="cl-nav" id="clNext" type="button" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<div class="cl-sheet">
+  <div class="cl-card">
+    <div class="cl-mh">
+      <button class="cl-nav" id="clPrev" type="button" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="cl-mt"><b id="clLabel"></b><span id="clSub"></span></div>
+      <button class="cl-nav" id="clNext" type="button" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="cl-wk"><span class="r">SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span class="r">SAT</span></div>
+    <div class="cl-grid" id="clGrid"></div>
+    <div class="cl-legend">
+      <span><i style="background:#EE6B72"></i>Holiday</span>
+      <span><i style="background:#5C8DEB"></i>Exam</span>
+      <span><i style="background:#F5A54A"></i>Test</span>
+      <span><i style="background:#4CAF6A"></i>School event</span>
+    </div>
   </div>
-  <div class="cl-wk"><span class="r">SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span class="r">SAT</span></div>
-  <div class="cl-grid" id="clGrid"></div>
-  <div class="cl-legend">
-    <span><i style="background:#EE6B72"></i>Holiday</span>
-    <span><i style="background:#5C8DEB"></i>Exam</span>
-    <span><i style="background:#F5A54A"></i>Test</span>
-    <span><i style="background:#4CAF6A"></i>School event</span>
-  </div>
+  <div class="cl-lh"><h2 id="clListTitle">Events this month</h2><a id="clSeeAll" hidden>See all</a></div>
+  <div class="cl-list" id="clMonthList"></div>
+  <div class="cl-empty" id="clEmpty" hidden>No events this month</div>
 </div>
-<div class="cl-lh"><h2 id="clListTitle">Events this month</h2><a id="clSeeAll" hidden>See all</a></div>
-<div class="cl-list" id="clMonthList"></div>
-<div class="cl-empty" id="clEmpty" hidden>No events this month</div>
 <div class="cl-progress" id="clProgress" hidden><div class="cl-spin"></div></div>
 <div class="cl-page" id="clAllPage" hidden>
   <div class="cl-in">
