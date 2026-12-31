@@ -3,37 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Durbar · Mock Tests</title>
+<title>Durbar · Mock Test</title>
 <link rel="stylesheet" href="/src/features/mocks/mocks.css">
-<style>
-.sk{height:84px;border-radius:24px;background:linear-gradient(90deg,#f5f8ff 25%,#e8f0fd 50%,#f5f8ff 75%);background-size:200% 100%;animation:sk 1.2s linear infinite}
-@keyframes sk{to{background-position:-200% 0}}
-#err{position:fixed;left:16px;right:16px;bottom:16px;padding:14px;border-radius:16px;background:#fdecee;color:#b4232f;overflow-wrap:anywhere;z-index:9}
-</style>
 </head>
 <body>
 <main id="app">
-  <header><div><h1>Mock Tests</h1><small>Loading...</small></div></header>
-  <section>
-    <div class="sk"></div>
-    <div class="sk"></div>
-    <div class="sk"></div>
-  </section>
+<header><div><h1>Mock Test</h1><small>Loading...</small></div></header>
+<section></section>
 </main>
-<div id="err" hidden></div>
-<script>
-window.addEventListener("error", function (e) {
-  var box = document.getElementById("err");
-  var file = e.target && e.target.src;
-  box.textContent = file ? "Could not load " + file : e.message + " (" + e.filename + ":" + e.lineno + ")";
-  box.hidden = false;
-}, true);
-</script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="/firebase-config.js"></script>
 <script src="/src/features/mocks/common.js"></script>
-<script src="/src/features/mocks/mock.js"></script>
+<script src="/src/features/mocks/test.js"></script>
 </body>
 </html>
