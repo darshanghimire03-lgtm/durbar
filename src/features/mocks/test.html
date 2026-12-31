@@ -4,7 +4,59 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Durbar · Mock Test</title>
-<link rel="stylesheet" href="/src/features/mocks/mocks.css">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap");
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Roboto,system-ui,sans-serif;background:#fff;color:#0c1f4a}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+svg{width:24px;height:24px;fill:currentColor;flex:none}
+main{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:640px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;padding:max(20px,env(safe-area-inset-top)) 16px 12px}
+header div{flex:1;min-width:0}
+h1{font-size:20px;font-weight:700;overflow-wrap:anywhere}
+small{display:block;font-size:14px;color:#8b93ad}
+header small:empty{display:none}
+.icon{width:46px;height:46px;border-radius:50%;background:#e8f0fd;display:flex;align-items:center;justify-content:center;flex:none}
+.timer{display:flex;align-items:center;gap:8px;background:#e8f0fd;color:#1f4aa8;border-radius:22px;padding:11px 14px;font-weight:700;font-variant-numeric:tabular-nums}
+.timer svg{width:18px;height:18px}
+section{flex:1;min-height:0;overflow-y:auto;padding:12px 20px 20px;display:flex;flex-direction:column;gap:14px}
+section>*{flex-shrink:0}
+footer{padding:10px 20px calc(18px + env(safe-area-inset-bottom))}
+.main{width:100%;height:60px;border-radius:30px;background:#1f4aa8;color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.line{width:1px;height:28px;background:rgba(255,255,255,.35);margin:0 8px}
+.pill{align-self:flex-start;display:flex;align-items:center;gap:10px;background:#e8f0fd;color:#1f4aa8;border-radius:22px;padding:10px 18px;font-weight:700;font-size:14px}
+.pill svg{width:18px;height:18px}
+.big{font-size:42px;font-weight:900;color:#1f4aa8}
+.sub{font-size:16px;margin-top:-6px}
+.item{display:flex;gap:16px;align-items:flex-start;padding:8px 0;line-height:1.5;font-size:16px}
+.num{flex:none;width:40px;height:40px;border-radius:50%;background:#e8f0fd;color:#1f4aa8;display:flex;align-items:center;justify-content:center;font-weight:700}
+.count{font-weight:700}
+.bar{height:6px;border-radius:3px;background:#e8f0fd}
+.bar div{height:100%;width:100%;border-radius:3px;background:#1f4aa8;transition:width .25s linear}
+.question{font-size:21px;line-height:1.45;font-weight:700;overflow-wrap:anywhere;white-space:pre-wrap;margin:8px 0}
+.question pre{overflow-x:auto;font-size:14px;background:#eef3ff;padding:12px;border-radius:12px}
+.opt{display:flex;gap:16px;align-items:center;text-align:left;border-radius:20px;background:#ebf1fd;padding:14px;min-height:70px;font-size:16px;overflow-wrap:anywhere}
+.opt i{flex:none;width:42px;height:42px;border-radius:12px;background:#dfe8f9;color:#1f4aa8;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700}
+.opt.on{background:#d3e2fc;box-shadow:inset 0 0 0 2px #1f4aa8}
+.opt.on i{background:#1f4aa8;color:#fff}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.photos:empty{display:none}
+.photos img{width:100%;height:120px;object-fit:cover;border-radius:12px}
+.art{width:140px;height:140px;align-self:center}
+.status{text-align:center;font-size:42px;font-weight:900;color:#ea5c68}
+.status.pass{color:#2e9e5b}
+.score{text-align:center;font-size:52px;font-weight:900;margin-top:-10px}
+.center{text-align:center}
+.title{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:700;margin-top:14px;padding:0 6px}
+.title svg{width:30px;height:30px;color:#6ea8fb}
+.card{background:#f1f5fd;border-radius:28px;padding:6px 18px}
+.card .item{padding:18px 0}
+.card .item+.item{border-top:1px solid #cfd9ec}
+.review{background:#f1f5fd;border-radius:20px;padding:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.review b{display:block;margin-bottom:8px}
+.ok{color:#2e9e5b}
+.no{color:#ea5c68}
+</style>
 </head>
 <body>
 <main id="app">
@@ -16,6 +68,179 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="/firebase-config.js"></script>
 <script src="/src/features/mocks/common.js"></script>
-<script src="/src/features/mocks/test.js"></script>
+<script>
+M.start(function (s) {
+  var el = M.el, text = M.text;
+  var subject = s.subject, TOTAL = 20, SECONDS = 60, PASS = 10;
+  var pool = [], items = [], answers = [], at = 0, timer, running = false;
+  if (!subject || !s.unit) return location.replace(M.BASE + "mock.html");
+
+  var ICONS = {
+    play: "M8 5v14l11-7z",
+    flag: "M5 3h2v1h7l.4 2H20v10h-7l-.4-2H7v7H5z",
+    clock: "M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 16a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm-1-11h2v4l3 2-1 1.6-4-2.6zM2 5.6 6 2l1.3 1.5-4 3.6zM22 5.6 18 2l-1.3 1.5 4 3.6z",
+    bulb: "M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM8 18.5h8V20H8zm2 2.5h4v1.5h-4z"
+  };
+
+  function svg(name) {
+    var n = el("span");
+    n.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + ICONS[name] + '"/></svg>';
+    return n.firstChild;
+  }
+  function action(label, onclick, before, after) {
+    var b = el("button", { type: "button", className: "main", onclick: onclick });
+    if (before) b.append(svg(before), el("span", { className: "line" }));
+    b.append(text("span", label));
+    if (after) b.append(M.icon(after));
+    return b;
+  }
+  function screen(back, extra, nodes, bottom) {
+    var head = el("header", {},
+      el("button", { type: "button", className: "icon", onclick: back, ariaLabel: "Back" }, M.icon("back")),
+      el("div", {}, text("h1", subject)), extra);
+    var body = el("section");
+    body.append.apply(body, nodes.filter(Boolean));
+    M.app.replaceChildren(head, body, el("footer", {}, bottom));
+  }
+  function row(number, value) {
+    return el("div", { className: "item" }, text("span", number, "num"), text("div", value));
+  }
+  function exit() {
+    M.go("sets", { subject: subject });
+  }
+  function leave() {
+    if (!confirm("Leave the test? Your progress will be lost.")) return;
+    running = false;
+    clearInterval(timer);
+    exit();
+  }
+  function load(src) {
+    return new Promise(function (ok) { document.head.append(el("script", { src: src, onload: ok, onerror: ok })); });
+  }
+  function rich(value) {
+    var n = text("div", value, "question");
+    if (/`|\*\*|\n|\|/.test(value) && window.marked && window.DOMPurify) {
+      n.style.whiteSpace = "normal";
+      n.innerHTML = DOMPurify.sanitize(marked.parse(value));
+    }
+    return n;
+  }
+  function art(passed) {
+    var n = el("div");
+    n.innerHTML = '<svg class="art" viewBox="0 0 120 120" fill="none"><rect x="34" y="22" width="52" height="70" rx="8" fill="#E4EEFC" stroke="#B8D0F8" stroke-width="3"/>' +
+      '<rect x="50" y="14" width="20" height="10" rx="3" fill="#B8D0F8"/><path d="M46 38H74M46 48H74M46 58H62M14 38l8 6M12 60h10M14 82l8-6M106 38l-8 6M108 60H98M106 82l-8-6" stroke="#B8D0F8" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="84" cy="76" r="14" fill="' + (passed ? "#2E9E5B" : "#EF4B58") + '" stroke="#fff" stroke-width="2"/><path d="' + (passed ? "M77 76l5 5 9-10" : "M78 70l12 12M90 70L78 82") + '" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>';
+    return n.firstChild;
+  }
+  function shuffle(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+    }
+    return a;
+  }
+  function start() {
+    items = shuffle(pool).slice(0, TOTAL);
+    answers = [];
+    at = 0;
+    running = true;
+    question();
+  }
+  function rules() {
+    var lines = [
+      "This test has " + TOTAL + " questions, all from " + subject + ".",
+      "Questions appear in a random order.",
+      "You get " + SECONDS + " seconds for each question.",
+      "When the time ends, the question is skipped and the next one opens.",
+      "Choose an option and tap Next. You can't go back to a previous question.",
+      "Every correct answer gives 1 point. Wrong answers don't lose points.",
+      "You need at least " + PASS + " correct answers to pass.",
+      "Leaving the test in the middle will lose your progress."
+    ];
+    screen(exit, null, [
+      el("div", { className: "pill" }, M.icon("book"), text("span", "Mock Test")),
+      text("div", "Rules", "big"),
+      text("small", subject + " · " + TOTAL + " questions", "sub"),
+      el.apply(null, ["div", {}].concat(lines.map(function (l, i) { return row(i + 1, l); })))
+    ], action("Start Test", start, "play"));
+  }
+  function question() {
+    var q = items[at], choice = -1, end = Date.now() + SECONDS * 1000;
+    var time = text("span", "");
+    var fill = el("div");
+    var options = q.options.map(function (o, i) {
+      return el("button", { type: "button", className: "opt", onclick: function () {
+        choice = i;
+        options.forEach(function (b, j) { b.className = i === j ? "opt on" : "opt"; });
+      } }, text("i", "ABCD"[i]), text("span", o));
+    });
+    screen(leave, el("div", { className: "timer" }, svg("clock"), time), [
+      text("small", "Question " + (at + 1) + " of " + TOTAL, "count"),
+      el("div", { className: "bar" }, fill),
+      rich(q.question),
+      M.photos(q.photos)
+    ].concat(options), action(at === TOTAL - 1 ? "Finish" : "Next", function () { submit(choice); }, null, "arrow"));
+    function tick() {
+      var ms = end - Date.now(), left = Math.ceil(ms / 1000);
+      if (left <= 0) return submit(-1);
+      time.textContent = left === 60 ? "01:00" : "00:" + String(left).padStart(2, "0");
+      fill.style.width = ms / (SECONDS * 10) + "%";
+    }
+    timer = setInterval(tick, 250);
+    tick();
+  }
+  function submit(value) {
+    clearInterval(timer);
+    answers[at++] = value;
+    if (at < TOTAL) question();
+    else result();
+  }
+  function result() {
+    running = false;
+    var score = 0, skipped = 0, wrong = [];
+    items.forEach(function (q, i) {
+      if (answers[i] === q.answerIndex) score++;
+      else if (answers[i] < 0) skipped++;
+      else wrong.push(i);
+    });
+    var passed = score >= PASS;
+    var tips = passed
+      ? ["You needed " + PASS + " correct answers and got " + score + ".", "Great work. Keep revising " + subject + " to stay sharp."]
+      : ["You needed " + PASS + " correct answers and were " + (PASS - score) + " short.", "Revise your " + subject + " notes and units before trying again."];
+    if (skipped) tips.push(skipped + " question(s) were skipped. Practise answering faster, you get " + SECONDS + " seconds each.");
+    if (wrong.length) tips.push(wrong.length + " answer(s) were wrong. Check them below.");
+    var review = wrong.map(function (i) {
+      var q = items[i];
+      return el("div", { className: "review" },
+        text("b", q.question),
+        text("div", "Your answer: " + q.options[answers[i]], "no"),
+        text("div", "Correct answer: " + q.options[q.answerIndex], "ok"));
+    });
+    screen(exit, null, [
+      art(passed),
+      text("div", passed ? "Passed" : "Failed", passed ? "status pass" : "status"),
+      text("div", score + " / " + TOTAL, "score"),
+      text("small", score + " correct  ·  " + wrong.length + " wrong  ·  " + skipped + " skipped", "center"),
+      el("div", { className: "title" }, svg("bulb"), text("span", "Suggestions")),
+      el.apply(null, ["div", { className: "card" }].concat(tips.map(function (t, i) { return row(i + 1, t); })))
+    ].concat(review), action("Finish", exit, "flag"));
+  }
+
+  window.addEventListener("beforeunload", function (e) {
+    if (running) { e.preventDefault(); e.returnValue = ""; }
+  });
+  Promise.all([
+    M.questionsDoc(subject, s.unit).get(),
+    load("https://cdn.jsdelivr.net/npm/marked@15.0.6/marked.min.js"),
+    load("https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js")
+  ]).then(function (r) {
+    pool = M.read(r[0]);
+    if (pool.length < TOTAL) M.screen("Mock Test", "This unit has " + pool.length + " questions. " + TOTAL + " are needed.", exit);
+    else rules();
+  }).catch(M.fail);
+});
+</script>
 </body>
 </html>
