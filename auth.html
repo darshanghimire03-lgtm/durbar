@@ -260,7 +260,9 @@ a{color:#1f4aa8;font-weight:700}
   function collectImages(value, key, found) {
     if (typeof value === "string") {
       var url = value.trim().replace(/^["']+|["']+$/g, "");
-      if (/^(https?:)?\/\//i.test(url)) found[/banner/i.test(key) ? "unshift" : "push"](url);
+      var banner = /banner/i.test(key);
+      if (banner && /^[\w-]+(\.[\w-]+)+\//.test(url)) url = "https://" + url;
+      if (/^(https?:)?\/\//i.test(url)) found[banner ? "unshift" : "push"](url);
     } else if (value && typeof value === "object") {
       Object.keys(value).forEach(function (k) { collectImages(value[k], key + "/" + k, found); });
     }
@@ -273,6 +275,7 @@ a{color:#1f4aa8;font-weight:700}
     img.onload = function () {
       img.hidden = false;
       $("head").classList.add("banner");
+      try { localStorage.setItem("bannerUrl", urls[0]); } catch (e) {}
     };
     img.onerror = function () {
       console.warn("Banner image failed to load:", urls[0]);
@@ -282,20 +285,25 @@ a{color:#1f4aa8;font-weight:700}
   }
 
   function readBanner(request, source) {
-    return request.then(function (snap) { return snap.val(); }).catch(function (err) {
+    return request.catch(function (err) {
       console.warn(source + " banner read failed:", err.code || "", err.message);
       return null;
     });
   }
 
   function loadBanner() {
+    var cached = "";
+    try { cached = localStorage.getItem("bannerUrl") || ""; } catch (e) {}
+    if (cached) showBanner([cached]);
+    var value = function (snap) { return snap.val(); };
     Promise.all([
-      readBanner(colGet("badge"), "Firestore"),
-      readBanner(rtdbGet("badge"), "Realtime Database")
+      readBanner(fetch("/api/banner").then(function (res) { return res.json(); }), "Server"),
+      readBanner(colGet("badge").then(value), "Firestore"),
+      readBanner(rtdbGet("badge").then(value), "Realtime Database")
     ]).then(function (results) {
-      var urls = collectImages(results[0], "", []).concat(collectImages(results[1], "", []));
-      if (!urls.length) console.warn("No image link found in badge");
-      showBanner(urls);
+      var urls = results.reduce(function (all, data) { return all.concat(collectImages(data, "", [])); }, []);
+      if (!urls.length) return console.warn("No image link found in badge");
+      if (urls[0] !== cached) showBanner(urls);
     });
   }
 

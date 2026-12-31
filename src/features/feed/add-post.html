@@ -2,59 +2,378 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>Durbar · Create post</title>
-<link rel="icon" type="image/png" href="/favicon.png">
-<link rel="apple-touch-icon" href="/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Durbar · New post</title>
+<link rel="icon" href="/favicon.png">
 <script src="/src/shared/services/img-fix.js"></script>
-<link rel="stylesheet" href="/src/shared/styles/pages.css">
-<link rel="stylesheet" href="/src/features/feed/add-post.css">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap");
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{font-family:Roboto,system-ui,sans-serif;background:#fff;color:#0c1f4a}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+svg{width:22px;height:22px;fill:currentColor;flex:none}
+main{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:640px;margin:0 auto}
+header{display:grid;grid-template-columns:80px 1fr 80px;align-items:center;padding:max(16px,env(safe-area-inset-top)) 14px 12px;border-bottom:1px solid #d3dff5}
+h1{font-size:19px;font-weight:700;text-align:center}
+.back{width:44px;height:44px;border-radius:50%;background:#e8f0fd;display:flex;align-items:center;justify-content:center}
+.post{height:42px;border-radius:21px;background:#1f4aa8;color:#fff;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.post:disabled{opacity:.4}
+.gate{flex:1;padding:60px 24px;text-align:center;color:#8b93a6}
+.body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:18px 16px}
+.author{display:flex;gap:12px;align-items:flex-start}
+.avatar{width:50px;height:50px;border-radius:50%;object-fit:cover;border:1.5px solid #b9c9e8;padding:1px;flex:none}
+.name{display:flex;align-items:center;gap:4px;font-size:17px;font-weight:700;margin-bottom:6px;overflow-wrap:anywhere}
+.badge{width:16px;height:16px;fill:#1d9bf0}
+.badge.grey{fill:#7b8190}
+.aud{position:relative;display:inline-flex;align-items:center;gap:8px;background:#e8f0fd;color:#1f4aa8;border-radius:18px;padding:7px 12px;font-size:14px;font-weight:700}
+.aud svg{width:18px;height:18px}
+.aud select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px;cursor:pointer}
+textarea{flex:1;min-height:140px;width:100%;margin-top:18px;border:0;outline:0;resize:none;font:inherit;font-size:20px;line-height:1.45;color:#0c1f4a}
+textarea::placeholder{color:#8b93a6}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:none}
+.tile{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#e8f0fd}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile.done{outline:3px solid #2e9e5b;outline-offset:-3px}
+.tile button{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(12,31,74,.7);color:#fff;display:flex;align-items:center;justify-content:center}
+.tile button svg{width:16px;height:16px}
+footer{display:flex;align-items:center;justify-content:space-between;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #d3dff5}
+.photo{display:flex;align-items:center;gap:10px;height:44px;padding:0 18px;border-radius:22px;background:#e8f0fd;font-weight:700}
+.photo svg{color:#1f4aa8}
+.photo:disabled{opacity:.5}
+.count{font-size:14px;color:#8b93a6}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b2540;color:#fff;padding:12px 20px;border-radius:24px;font-size:14px;max-width:calc(100% - 48px);width:max-content;text-align:center}
+</style>
 </head>
 <body>
-
-<header class="top-bar">
-  <a class="round-btn" id="apBack" href="/" aria-label="Back">
-    <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-  </a>
-  <h1 class="page-title">Create post</h1>
+<main>
+<header>
+  <button class="back" id="apBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+  <h1>New post</h1>
+  <button class="post" id="apPost" type="button" disabled>Post</button>
 </header>
-
-<div class="ap-gate" id="apGate">Loading...</div>
-
-<main class="ap-form" id="apForm" hidden>
-  <div class="ap-author">
-    <img class="ap-avatar" id="apAvatar" src="/favicon.png" alt="">
+<div class="gate" id="apGate">Loading...</div>
+<div class="body" id="apBody" hidden>
+  <div class="author">
+    <img class="avatar" id="apAvatar" src="/favicon.png" alt="">
     <div>
-      <div class="ap-name" id="apName"></div>
-      <div class="ap-role" id="apRole"></div>
+      <div class="name"><span id="apName"></span><svg class="badge" id="apBadge" viewBox="0 0 24 24" hidden><path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></svg></div>
+      <label class="aud">
+        <svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05C16.19 13.89 17 15.02 17 16.5V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        <span id="apAudLabel">Everyone</span>
+        <svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg>
+        <select id="apAudience" aria-label="Audience"></select>
+      </label>
     </div>
   </div>
-
-  <div class="ap-lb">Who can see this</div>
-  <div class="ap-aud" id="apAudience" role="radiogroup" aria-label="Audience"></div>
-
-  <textarea class="ap-text" id="apText" rows="6" maxlength="2000" placeholder="What's on your mind?"></textarea>
-  <div class="ap-count"><span id="apChars">0</span>/2000</div>
-
-  <div class="ap-lb">Photos <span class="ap-lb-count" id="apPhotoCount">0/8</span></div>
-  <div class="ap-grid" id="apGrid"></div>
-  <input type="file" id="apFile" accept="image/*" multiple hidden>
-
-  <button class="ap-post" id="apPost" type="button" disabled>Post</button>
+  <textarea id="apText" maxlength="2000" placeholder="What's on your mind ......"></textarea>
+  <div class="grid" id="apGrid"></div>
+</div>
+<footer>
+  <button class="photo" id="apPhoto" type="button" disabled><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V5h14zm-5-6.5-3 3.9-2-2.4L6.5 17h11z"/></svg>Photo</button>
+  <div class="count"><span id="apChars">0</span> / 2000</div>
+</footer>
+<input type="file" id="apFile" accept="image/*" multiple hidden>
 </main>
-
-<div class="ap-toast" id="apToast" role="status" hidden></div>
+<div class="toast" id="apToast" role="status" hidden></div>
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="/firebase-config.js"></script>
 <script src="/src/features/notifications/notify.js"></script>
-<script src="/src/features/feed/add-post.js"></script>
+<script>
+(function () {
+  var MAX_PHOTOS = 8, MAX_SIDE = 1600, MAX_BLOB_BYTES = 2900000, CONCURRENCY = 3;
+  var HOME_URL = "/home/", DEFAULT_AVATAR = "/favicon.png";
+  var $ = function (id) { return document.getElementById(id); };
+  var textEl = $("apText"), postBtn = $("apPost"), photoBtn = $("apPhoto"), selectEl = $("apAudience");
+  var gridEl = $("apGrid"), fileInput = $("apFile"), toastEl = $("apToast");
+  var currentUser = null, items = [], audience = "everyone", classLevel = "11";
+  var busy = false, nextId = 1, started = false, toastTimer = null;
 
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 3200);
+  }
+
+  function updatePostState() {
+    postBtn.disabled = busy || (!textEl.value.trim() && !items.length);
+    photoBtn.disabled = busy || !currentUser || items.length >= MAX_PHOTOS;
+  }
+
+  function setBusy(isBusy, label) {
+    busy = isBusy;
+    textEl.disabled = selectEl.disabled = isBusy;
+    postBtn.textContent = isBusy ? label : "Post";
+    renderGrid();
+    updatePostState();
+  }
+
+  function renderAudience(value) {
+    var sections = String(value || "").split(",").map(function (s) {
+      return s.replace(/^section/i, "").trim().toUpperCase();
+    }).filter(Boolean);
+    selectEl.replaceChildren.apply(selectEl, [new Option("Everyone", "everyone")].concat(sections.map(function (s) {
+      return new Option("Class " + classLevel + " " + s, "section " + s);
+    })));
+    audience = sections.length ? "section " + sections[0] : "everyone";
+    selectEl.value = audience;
+    showAudience();
+  }
+
+  function showAudience() {
+    audience = selectEl.value;
+    $("apAudLabel").textContent = selectEl.options[selectEl.selectedIndex].text;
+  }
+
+  function renderGrid() {
+    gridEl.replaceChildren.apply(gridEl, items.map(function (it) {
+      var tile = document.createElement("div");
+      tile.className = it.url ? "tile done" : "tile";
+      var img = document.createElement("img");
+      img.alt = "";
+      img.src = it.preview;
+      var rm = document.createElement("button");
+      rm.type = "button";
+      rm.disabled = busy;
+      rm.setAttribute("aria-label", "Remove photo");
+      rm.innerHTML = '<svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>';
+      rm.onclick = function () {
+        if (busy) return;
+        URL.revokeObjectURL(it.preview);
+        items = items.filter(function (x) { return x !== it; });
+        renderGrid();
+        updatePostState();
+      };
+      tile.append(img, rm);
+      return tile;
+    }));
+  }
+
+  function resizeImage(file) {
+    var source = window.createImageBitmap
+      ? createImageBitmap(file, { imageOrientation: "from-image" })
+      : Promise.reject(new Error("unsupported"));
+    return source.then(function (bmp) {
+      var scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+      var w = Math.max(1, Math.round(bmp.width * scale));
+      var h = Math.max(1, Math.round(bmp.height * scale));
+      var canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(bmp, 0, 0, w, h);
+      return new Promise(function (resolve) {
+        canvas.toBlob(function (blob) {
+          resolve(blob || file);
+        }, "image/jpeg", 0.85);
+      });
+    }).catch(function () {
+      return file;
+    });
+  }
+
+  function addFiles(fileList) {
+    var files = Array.prototype.slice.call(fileList || []).filter(function (f) {
+      return /^image\//.test(f.type);
+    });
+    if (!files.length) {
+      toast("Please choose image files.");
+      return;
+    }
+    var room = MAX_PHOTOS - items.length;
+    if (room <= 0) {
+      toast("You can add up to " + MAX_PHOTOS + " photos.");
+      return;
+    }
+    if (files.length > room) {
+      toast("Only " + MAX_PHOTOS + " photos allowed. Extra photos were skipped.");
+      files = files.slice(0, room);
+    }
+    Promise.all(files.map(resizeImage)).then(function (blobs) {
+      var tooBig = 0;
+      blobs.forEach(function (blob) {
+        if (items.length >= MAX_PHOTOS) return;
+        if (blob.size > MAX_BLOB_BYTES) {
+          tooBig++;
+          return;
+        }
+        items.push({ id: nextId++, blob: blob, preview: URL.createObjectURL(blob), url: "" });
+      });
+      if (tooBig) toast(tooBig === 1 ? "One photo was too large and was skipped." : tooBig + " photos were too large and were skipped.");
+      renderGrid();
+      updatePostState();
+    });
+  }
+
+  function blobToBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        resolve(String(reader.result || "").split(",")[1] || "");
+      };
+      reader.onerror = function () {
+        reject(new Error("Could not read image"));
+      };
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function uploadImage(blob) {
+    return Promise.all([blobToBase64(blob), currentUser.getIdToken()]).then(function (parts) {
+      if (!parts[0]) throw new Error("Empty image");
+      return fetch("/api/upload", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + parts[1]
+        },
+        body: JSON.stringify({ image: parts[0] })
+      });
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (!res.ok || !data || !data.url) {
+          throw new Error((data && data.error) || "Upload failed");
+        }
+        return data.url;
+      });
+    });
+  }
+
+  function uploadPending(onProgress) {
+    var pending = items.filter(function (it) { return !it.url; });
+    var done = items.length - pending.length;
+    var index = 0;
+    var active = 0;
+    var failure = null;
+
+    return new Promise(function (resolve, reject) {
+      if (!pending.length) {
+        resolve();
+        return;
+      }
+      function next() {
+        if (failure) {
+          if (active === 0) reject(failure);
+          return;
+        }
+        if (index >= pending.length) {
+          if (active === 0) resolve();
+          return;
+        }
+        var item = pending[index++];
+        active++;
+        uploadImage(item.blob).then(function (url) {
+          item.url = url;
+          done++;
+          onProgress(done);
+        }).catch(function (err) {
+          failure = failure || err;
+        }).then(function () {
+          active--;
+          next();
+        });
+        if (active < CONCURRENCY) next();
+      }
+      next();
+    });
+  }
+
+  function submit() {
+    if (busy || !currentUser) return;
+    var text = textEl.value.trim();
+    if (!text && !items.length) {
+      toast("Write something or add a photo.");
+      return;
+    }
+    var total = items.length;
+    setBusy(true, total ? "0/" + total : "Posting");
+
+    uploadPending(function (n) {
+      postBtn.textContent = n + "/" + total;
+      renderGrid();
+    }).then(function () {
+      postBtn.textContent = "Posting";
+      var postId = newId("posts");
+      var data = {
+        postId: postId,
+        authorUid: currentUser.uid,
+        text: text,
+        createdAt: now(),
+        privacy: audience
+      };
+      if (items.length) {
+        data.photos = items.map(function (it) { return it.url; });
+      }
+      return fs.doc("posts/" + postId).set(data).then(function () {
+        return postId;
+      });
+    }).then(function (postId) {
+      return Notify.post(postId);
+    }).then(function () {
+      location.replace(HOME_URL);
+    }).catch(function (err) {
+      setBusy(false);
+      renderGrid();
+      var msg = err && err.message ? err.message : "try again";
+      toast("Couldn't post: " + msg);
+    });
+  }
+
+  $("apBack").addEventListener("click", function () {
+    if (history.length > 1) history.back();
+    else location.href = HOME_URL;
+  });
+  textEl.addEventListener("input", function () {
+    $("apChars").textContent = textEl.value.length;
+    updatePostState();
+  });
+  selectEl.addEventListener("change", showAudience);
+  photoBtn.addEventListener("click", function () { fileInput.click(); });
+  fileInput.addEventListener("change", function () {
+    addFiles(fileInput.files);
+    fileInput.value = "";
+  });
+  postBtn.addEventListener("click", submit);
+
+  function start(user) {
+    if (started) return;
+    started = true;
+    currentUser = user;
+    docGet("users/" + user.uid).then(function (snap) {
+      return snap.val() || {};
+    }).catch(function () {
+      return {};
+    }).then(function (u) {
+      var role = String(u.role || "").toLowerCase();
+      var avatar = $("apAvatar");
+      $("apName").textContent = String(u.fullName || "").trim() || user.displayName || (user.email ? user.email.split("@")[0] : "Durbar User");
+      avatar.onerror = function () {
+        avatar.onerror = null;
+        avatar.src = DEFAULT_AVATAR;
+      };
+      avatar.src = u.profileImageUrl || user.photoURL || DEFAULT_AVATAR;
+      if (role) $("apBadge").removeAttribute("hidden");
+      $("apBadge").classList.toggle("grey", role === "moderator");
+      classLevel = u.classLevel || "11";
+      renderAudience(u.section);
+      updatePostState();
+      $("apGate").hidden = true;
+      $("apBody").hidden = false;
+    });
+  }
+
+  auth.onAuthStateChanged(function (user) {
+    if (user) start(user);
+  });
+})();
+</script>
 </body>
 </html>
