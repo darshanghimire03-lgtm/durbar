@@ -6,11 +6,14 @@
 <meta name="theme-color" content="#eaf0fc">
 <title>Sign in · Durbar</title>
 <link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="/src/shared/services/img-fix.js"></script>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:#fff;color:#0c1f4a;font-family:Roboto,system-ui,sans-serif}
+body{margin:0;background:#fff;color:#0c1f4a;font-family:Inter,system-ui,sans-serif}
 main{max-width:480px;margin:0 auto;min-height:100dvh}
 header{position:relative;overflow:hidden;height:140px;background:radial-gradient(circle at 92% 5%,#1f4aa81a 0 42%,transparent 43%),radial-gradient(circle at 2% 85%,#1f4aa814 0 30%,transparent 31%),linear-gradient(#eaf0fc,#f3f7ff);transition:height .45s}
 header img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
@@ -20,16 +23,16 @@ header.compact{height:90px}
 header.banner.compact{height:180px}
 form{position:relative;display:flex;flex-direction:column;gap:15px;margin-top:-56px;padding:28px 24px 32px;border-radius:40px 40px 0 0;background:linear-gradient(#fff0,#fffb 48px,#fff 96px);animation:up .65s ease-out}
 @keyframes up{from{opacity:0;transform:translateY(60px)}}
-h1{margin:0;font-size:26px;font-weight:800}
-p{margin:4px 0 0;font-size:14px;color:#8b93a0}
-.msg{padding:12px;border-radius:14px;font-size:13px;background:#ea5c681f;border:1px solid #ea5c6859;color:#c93a47}
+h1{margin:0;font-size:30px;font-weight:800}
+p{margin:8px 0 0;font-size:16px;color:#8b93a0}
+.msg{padding:12px;border-radius:14px;font-size:13px;font-weight:600;background:#ea5c681f;border:1px solid #ea5c6859;color:#c93a47}
 .msg.ok{background:#e8f0fd;border-color:#ced9eb;color:#1f4aa8}
 .bars{display:flex;gap:8px}
 .bars i{flex:1;height:5px;border-radius:5px;background:#ced9eb}
 .bars i.on{background:#1f4aa8}
 .field{position:relative;display:block}
-.field span{display:block;margin-bottom:6px;font-size:13px;color:#8b93a0}
-input[type=text],input[type=email],input[type=password],input[type=tel]{width:100%;height:54px;padding:0 16px;font:inherit;font-size:16px;color:inherit;background:#e8f0fd66;border:1px solid #ced9eb;border-radius:16px;outline:0}
+.field span{display:block;margin-bottom:6px;font-size:15px;font-weight:700}
+input[type=text],input[type=email],input[type=password],input[type=tel]{width:100%;height:54px;padding:0 16px;font:inherit;font-size:16px;font-weight:600;color:inherit;background:#e8f0fd66;border:1px solid #ced9eb;border-radius:16px;outline:0}
 input:focus{border:2px solid #1f4aa8!important}
 input:read-only{color:#8b93a0}
 button{font:inherit;cursor:pointer;border:0;background:none;color:#1f4aa8;font-weight:700}
@@ -37,21 +40,21 @@ button:disabled{opacity:.6}
 .eye{position:absolute;right:8px;bottom:17px;font-size:12px}
 .row{display:flex;gap:12px}
 .main,.google,.back{height:56px;border-radius:16px}
-.main{flex:1;color:#fff;font-size:16px;background:linear-gradient(90deg,#1f4aa8,#3f5cd6);box-shadow:0 8px 16px #1f4aa840}
+.main{flex:1;color:#fff;font-size:17px;background:linear-gradient(90deg,#1f4aa8,#3f5cd6);box-shadow:0 8px 16px #1f4aa840}
 .back{width:56px;background:#e8f0fd;font-size:22px}
-.google{width:100%;border:1.5px solid #ced9eb;color:#0c1f4a}
+.google{width:100%;border:1.5px solid #ced9eb;color:#0c1f4a;font-size:17px}
 .or{display:flex;align-items:center;gap:14px;margin-bottom:15px;font-size:13px;color:#8b93a0}
 .or:before,.or:after{content:"";flex:1;height:1px;background:#ced9eb}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
-legend{margin-bottom:8px;font-size:14px;font-weight:600}
+legend{margin-bottom:8px;font-size:15px;font-weight:700}
 fieldset input{position:absolute;opacity:0}
-fieldset label span{display:block;padding:10px 18px;border-radius:30px;border:1px solid #ced9eb;background:#e8f0fd99;font-size:14px;font-weight:600}
+fieldset label span{display:block;padding:10px 18px;border-radius:30px;border:1px solid #ced9eb;background:#e8f0fd99;font-size:14px;font-weight:700}
 fieldset input:checked+span{background:#1f4aa8;border-color:#1f4aa8;color:#fff}
 fieldset input:focus-visible+span{outline:2px solid #3f5cd6;outline-offset:2px}
 #sections label{flex:1}
 #sections span{padding:24px;border-radius:18px;text-align:center}
-.center{text-align:center}
-a{color:#1f4aa8}
+.center{text-align:center;font-size:14px}
+a{color:#1f4aa8;font-weight:700}
 #busy{position:fixed;inset:0;display:grid;place-items:center;background:#0004;z-index:5}
 #busy i{width:56px;height:56px;border-radius:50%;border:4px solid #fff;border-top-color:#1f4aa8;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -254,6 +257,16 @@ a{color:#1f4aa8}
     ready.then(save).then(function () { location.replace(nextUrl()); }).catch(fail);
   }
 
+  function collectImages(value, key, found) {
+    if (typeof value === "string") {
+      var url = value.trim().replace(/^["']+|["']+$/g, "");
+      if (/^(https?:)?\/\//i.test(url)) found[/banner/i.test(key) ? "unshift" : "push"](url);
+    } else if (value && typeof value === "object") {
+      Object.keys(value).forEach(function (k) { collectImages(value[k], key + "/" + k, found); });
+    }
+    return found;
+  }
+
   function showBanner(urls) {
     if (!urls.length) return;
     var img = $("banner");
@@ -266,6 +279,24 @@ a{color:#1f4aa8}
       showBanner(urls.slice(1));
     };
     img.src = urls[0];
+  }
+
+  function readBanner(request, source) {
+    return request.then(function (snap) { return snap.val(); }).catch(function (err) {
+      console.warn(source + " banner read failed:", err.code || "", err.message);
+      return null;
+    });
+  }
+
+  function loadBanner() {
+    Promise.all([
+      readBanner(colGet("badge"), "Firestore"),
+      readBanner(rtdbGet("badge"), "Realtime Database")
+    ]).then(function (results) {
+      var urls = collectImages(results[0], "", []).concat(collectImages(results[1], "", []));
+      if (!urls.length) console.warn("No image link found in badge");
+      showBanner(urls);
+    });
   }
 
   $("form").addEventListener("submit", function (e) {
@@ -338,13 +369,7 @@ a{color:#1f4aa8}
 
   $("phone").addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 10); });
 
-  fs.collection("badge").get().then(function (snap) {
-    var urls = snap.docs.map(function (d) { return d.data().bannerUrl; }).filter(Boolean);
-    if (!urls.length) console.warn("No bannerUrl found in the badge collection");
-    showBanner(urls);
-  }).catch(function (err) {
-    console.warn("Banner read failed:", err.code, err.message);
-  });
+  loadBanner();
 
   if (token) {
     blocked = true;
