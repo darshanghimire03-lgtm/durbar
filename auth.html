@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eaf0fc">
+<title>Sign in · Durbar</title>
+<link rel="icon" href="/favicon.png">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:#0c1f4a;font-family:Roboto,system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;min-height:100dvh}
+header{height:140px;background:radial-gradient(circle at 92% 5%,#1f4aa81a 0 42%,transparent 43%),radial-gradient(circle at 2% 85%,#1f4aa814 0 30%,transparent 31%),linear-gradient(#eaf0fc,#f3f7ff);transition:height .45s}
+header.banner{height:320px;background-size:cover;background-position:center}
+header.compact{height:90px}
+header.banner.compact{height:180px}
+form{position:relative;display:flex;flex-direction:column;gap:15px;margin-top:-56px;padding:28px 24px 32px;border-radius:40px 40px 0 0;background:linear-gradient(#fff0,#fffb 48px,#fff 96px);animation:up .65s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(60px)}}
+h1{margin:0;font-size:26px;font-weight:800}
+p{margin:4px 0 0;font-size:14px;color:#8b93a0}
+.msg{padding:12px;border-radius:14px;font-size:13px;background:#ea5c681f;border:1px solid #ea5c6859;color:#c93a47}
+.msg.ok{background:#e8f0fd;border-color:#ced9eb;color:#1f4aa8}
+.bars{display:flex;gap:8px}
+.bars i{flex:1;height:5px;border-radius:5px;background:#ced9eb}
+.bars i.on{background:#1f4aa8}
+.field{position:relative;display:block}
+.field span{display:block;margin-bottom:6px;font-size:13px;color:#8b93a0}
+input[type=text],input[type=email],input[type=password],input[type=tel]{width:100%;height:54px;padding:0 16px;font:inherit;font-size:16px;color:inherit;background:#e8f0fd66;border:1px solid #ced9eb;border-radius:16px;outline:0}
+input:focus{border:2px solid #1f4aa8!important}
+input:read-only{color:#8b93a0}
+button{font:inherit;cursor:pointer;border:0;background:none;color:#1f4aa8;font-weight:700}
+button:disabled{opacity:.6}
+.eye{position:absolute;right:8px;bottom:17px;font-size:12px}
+.row{display:flex;gap:12px}
+.main,.google,.back{height:56px;border-radius:16px}
+.main{flex:1;color:#fff;font-size:16px;background:linear-gradient(90deg,#1f4aa8,#3f5cd6);box-shadow:0 8px 16px #1f4aa840}
+.back{width:56px;background:#e8f0fd;font-size:22px}
+.google{width:100%;border:1.5px solid #ced9eb;color:#0c1f4a}
+.or{display:flex;align-items:center;gap:14px;margin-bottom:15px;font-size:13px;color:#8b93a0}
+.or:before,.or:after{content:"";flex:1;height:1px;background:#ced9eb}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+legend{margin-bottom:8px;font-size:14px;font-weight:600}
+fieldset input{position:absolute;opacity:0}
+fieldset label span{display:block;padding:10px 18px;border-radius:30px;border:1px solid #ced9eb;background:#e8f0fd99;font-size:14px;font-weight:600}
+fieldset input:checked+span{background:#1f4aa8;border-color:#1f4aa8;color:#fff}
+fieldset input:focus-visible+span{outline:2px solid #3f5cd6;outline-offset:2px}
+#sections label{flex:1}
+#sections span{padding:24px;border-radius:18px;text-align:center}
+.center{text-align:center}
+a{color:#1f4aa8}
+#busy{position:fixed;inset:0;display:grid;place-items:center;background:#0004;z-index:5}
+#busy i{width:56px;height:56px;border-radius:50%;border:4px solid #fff;border-top-color:#1f4aa8;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<main>
+<header id="head"></header>
+<form id="form" novalidate>
+  <div class="msg" id="msg" role="alert" hidden></div>
+  <div class="bars" id="bars" hidden><i></i><i></i><i></i></div>
+  <div><h1 id="title"></h1><p id="sub"></p></div>
+  <label class="field" data-on="s1"><span>Full name</span><input type="text" id="name" autocomplete="name"></label>
+  <label class="field" data-on="login s1"><span>Email</span><input type="email" id="email" autocomplete="email"></label>
+  <fieldset data-on="s2"><legend>Gender</legend>
+    <label><input type="radio" name="gender" value="Male"><span>Male</span></label>
+    <label><input type="radio" name="gender" value="Female"><span>Female</span></label>
+    <label><input type="radio" name="gender" value="Other"><span>Other</span></label>
+  </fieldset>
+  <label class="field" data-on="s2"><span>Phone number (+977)</span><input type="tel" id="phone" inputmode="numeric" maxlength="10"></label>
+  <fieldset data-on="s2" id="sections"><legend>Class 11 section</legend>
+    <label><input type="radio" name="section" value="A"><span>Section A</span></label>
+    <label><input type="radio" name="section" value="B"><span>Section B</span></label>
+  </fieldset>
+  <fieldset data-on="s2" id="subjects"><legend>Subject</legend></fieldset>
+  <label class="field" data-on="login s3"><span>Password</span><input type="password" id="pass"><button type="button" class="eye">Show</button></label>
+  <label class="field" data-on="s3"><span>Confirm password</span><input type="password" id="confirm" autocomplete="new-password"><button type="button" class="eye">Show</button></label>
+  <button type="button" id="forgot" data-on="login">Forgot password?</button>
+  <div class="row" id="nav"><button type="button" class="back" id="back" aria-label="Back">←</button><button class="main" id="go"></button></div>
+  <div id="googleBox"><div class="or">or</div><button type="button" class="google" id="google">Continue with Google</button></div>
+  <p class="center" id="switch" style="order:2"><span id="ask"></span> <button type="button" id="swap"></button></p>
+  <p class="center" style="order:3">By continuing you agree to our <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy Policy</a>.</p>
+</form>
+</main>
+<div id="busy"><i></i></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="/firebase-config.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var token = (location.pathname.match(/^\/signup\/prof\/([A-Za-z0-9]{4,40})\/?$/) || [])[1] || "";
+  var page = token || /^\/signup\/?$/.test(location.pathname) ? "signup" : "login";
+  var step = 1;
+  var blocked = false;
+
+  function nextUrl() {
+    var n = new URLSearchParams(location.search).get("next") || "";
+    var safe = /^\/(?!\/)[^\\\s]*$/.test(n) && !/^\/(auth|login|signup)/.test(n);
+    return safe ? n : "/";
+  }
+
+  function say(text, ok) {
+    $("msg").textContent = text || "";
+    $("msg").className = ok ? "msg ok" : "msg";
+    $("msg").hidden = !text;
+    if (text) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function busy(on) { $("busy").hidden = !on; }
+
+  function fail(err) {
+    var map = {
+      "auth/invalid-credential": "Incorrect email or password",
+      "auth/wrong-password": "Incorrect email or password",
+      "auth/user-not-found": "No account found for this login",
+      "auth/invalid-email": "Enter a valid email",
+      "auth/email-already-in-use": "An account with this email already exists",
+      "auth/popup-closed-by-user": "Google sign-in cancelled",
+      "auth/network-request-failed": "Network error. Check your connection",
+      "auth/too-many-requests": "Too many attempts. Try again later"
+    };
+    busy(false);
+    say(map[err && err.code] || (err && err.message) || "Something went wrong");
+  }
+
+  function render() {
+    var key = page === "login" ? "login" : "s" + step;
+    var text = {
+      login: ["Welcome back", "Login to your Durbar account"],
+      s1: ["Create your account", "Let's start with the basics"],
+      s2: ["About you", "Tell us a little more"],
+      s3: ["Secure your account", "At least 6 characters"]
+    }[key];
+    $("title").textContent = text[0];
+    $("sub").textContent = text[1];
+    document.querySelectorAll("[data-on]").forEach(function (el) {
+      el.hidden = el.dataset.on.split(" ").indexOf(key) === -1;
+    });
+    if (!token) $("subjects").hidden = true;
+    $("head").classList.toggle("compact", page !== "login");
+    $("bars").hidden = page === "login";
+    Array.prototype.forEach.call($("bars").children, function (bar, i) { bar.classList.toggle("on", i < step); });
+    $("email").readOnly = page === "signup" && !!auth.currentUser;
+    $("pass").autocomplete = page === "login" ? "current-password" : "new-password";
+    $("back").hidden = page === "login" || (!!token && step === 1);
+    $("go").textContent = page === "login" ? "Login" : step < 3 ? "Next" : "Sign Up";
+    $("go").disabled = blocked;
+    $("googleBox").hidden = !!token || !(key === "login" || (key === "s1" && !auth.currentUser));
+    $("nav").style.order = page === "signup" ? 1 : 0;
+    $("switch").hidden = !!token || page === "signup";
+    $("ask").textContent = "New here?";
+    $("swap").textContent = "Create account";
+  }
+
+  function openSignup() {
+    var user = auth.currentUser;
+    page = "signup";
+    step = 1;
+    $("pass").value = $("confirm").value = "";
+    if (user) {
+      $("email").value = user.email || "";
+      if (!$("name").value) $("name").value = user.displayName || "";
+    }
+    busy(false);
+    say("");
+    render();
+  }
+
+  function complete(p) {
+    var base = ["fullName", "phone", "gender", "classLevel", "section"].every(function (k) { return !!p[k]; });
+    return base && (p.role !== "professor" || !!p.assignedSubject);
+  }
+
+  function check(user, allowSignup) {
+    busy(true);
+    docGet("users/" + user.uid).then(function (snap) {
+      var p = snap.val();
+      if (p) return location.replace(complete(p) ? nextUrl() : "/account-setup/?next=" + encodeURIComponent(nextUrl()));
+      if (allowSignup) return openSignup();
+      return auth.signOut().then(function () { fail({ code: "auth/user-not-found" }); });
+    }).catch(function () {
+      fail({ message: "Could not verify your account. Try again" });
+    });
+  }
+
+  function picked(name) {
+    return Array.prototype.map.call(document.querySelectorAll('input[name="' + name + '"]:checked'), function (i) { return i.value; });
+  }
+
+  function problem() {
+    var email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("email").value.trim());
+    if (page === "login") return !email ? "Enter a valid email" : !$("pass").value ? "Enter your password" : "";
+    if (step === 1) return !$("name").value.trim() ? "Enter your full name" : !email ? "Enter a valid email" : "";
+    if (step === 2) {
+      if (!picked("gender").length) return "Select your gender";
+      if (!/^9[78]\d{8}$/.test($("phone").value)) return "Enter a valid 10-digit phone number";
+      if (!picked("section").length) return "Select your class";
+      if (token && !picked("subject").length) return "Choose your subject";
+      return "";
+    }
+    if ($("pass").value.length < 6) return "Password must be at least 6 characters";
+    return $("pass").value !== $("confirm").value ? "Passwords do not match" : "";
+  }
+
+  function save(user) {
+    var data = {
+      uid: user.uid,
+      email: user.email,
+      fullName: $("name").value.trim(),
+      role: "student",
+      phone: "+977 " + $("phone").value,
+      gender: picked("gender")[0],
+      classLevel: "11",
+      section: picked("section").sort().join(","),
+      assignedSubject: token ? picked("subject")[0] : "",
+      profileImageUrl: "",
+      createdAt: now()
+    };
+    return fs.doc("users/" + user.uid).set(data, { merge: true }).then(function () {
+      if (!token) return;
+      return user.getIdToken().then(function (id) {
+        return fetch("/api/prof-signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + id },
+          body: JSON.stringify({ token: token })
+        });
+      }).then(function (res) {
+        if (!res.ok) throw new Error("Invitation could not be verified");
+      });
+    });
+  }
+
+  function register() {
+    var email = $("email").value.trim();
+    var pass = $("pass").value;
+    var user = auth.currentUser;
+    var ready;
+    busy(true);
+    if (!user) {
+      ready = auth.createUserWithEmailAndPassword(email, pass).then(function (c) { return c.user; });
+    } else if (user.providerData.some(function (p) { return p.providerId === "password"; })) {
+      ready = user.updatePassword(pass).then(function () { return user; });
+    } else {
+      ready = user.linkWithCredential(firebase.auth.EmailAuthProvider.credential(email, pass)).then(function () { return user; });
+    }
+    ready.then(save).then(function () { location.replace(nextUrl()); }).catch(fail);
+  }
+
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var error = problem();
+    say(error);
+    if (error || blocked) return;
+    if (page === "login") {
+      busy(true);
+      auth.signInWithEmailAndPassword($("email").value.trim(), $("pass").value).then(function (c) { check(c.user, false); }).catch(fail);
+    } else if (step < 3) {
+      step++;
+      render();
+    } else {
+      register();
+    }
+  });
+
+  $("form").addEventListener("input", function () { if (!blocked) say(""); });
+
+  $("back").addEventListener("click", function () {
+    say("");
+    if (step > 1) {
+      step--;
+      return render();
+    }
+    var user = auth.currentUser;
+    var done = function () {
+      auth.signOut().then(function () {
+        page = "login";
+        busy(false);
+        render();
+      });
+    };
+    if (!user) {
+      page = "login";
+      return render();
+    }
+    busy(true);
+    user.delete().then(done, done);
+  });
+
+  $("swap").addEventListener("click", openSignup);
+
+  $("google").addEventListener("click", function () {
+    var provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    say("");
+    busy(true);
+    auth.signInWithPopup(provider).then(function (c) { check(c.user, true); }).catch(function (err) {
+      if (err.code === "auth/popup-blocked") return auth.signInWithRedirect(provider);
+      fail(err);
+    });
+  });
+
+  $("forgot").addEventListener("click", function () {
+    var email = $("email").value.trim();
+    if (!email) return say("Enter your email above first");
+    auth.sendPasswordResetEmail(email).then(function () { say("Password reset email sent", true); }, fail);
+  });
+
+  document.querySelectorAll(".eye").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var input = btn.previousElementSibling;
+      var hide = input.type === "password";
+      input.type = hide ? "text" : "password";
+      btn.textContent = hide ? "Hide" : "Show";
+    });
+  });
+
+  $("phone").addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 10); });
+
+  fs.collection("badge").get().then(function (snap) {
+    var doc = snap.docs.filter(function (d) { return d.data().bannerUrl; })[0];
+    if (!doc) return;
+    $("head").style.backgroundImage = "linear-gradient(transparent 60%,#fff),url(" + JSON.stringify(doc.data().bannerUrl) + ")";
+    $("head").classList.add("banner");
+  }).catch(function () {});
+
+  if (token) {
+    blocked = true;
+    document.querySelector("#sections legend").textContent = "Class 11 sections";
+    document.querySelectorAll("#sections input").forEach(function (i) { i.type = "checkbox"; });
+    loadSubjects().then(function () {
+      SUBJECTS.forEach(function (name) {
+        var label = document.createElement("label");
+        label.innerHTML = '<input type="radio" name="subject"><span></span>';
+        label.firstChild.value = name;
+        label.lastChild.textContent = name;
+        $("subjects").appendChild(label);
+      });
+    });
+    rtdbGet("invite/proflinks/" + token).then(function (snap) {
+      var v = snap.val();
+      blocked = !v || v.accessToken !== token;
+      if (blocked) say("Invalid or expired invite link");
+      render();
+    }).catch(function () { say("Couldn't verify the invite link"); });
+  }
+
+  render();
+
+  var stop = auth.onAuthStateChanged(function (user) {
+    stop();
+    if (user && token) return auth.signOut().then(function () { busy(false); render(); });
+    if (user) return check(user, true);
+    busy(false);
+  });
+
+  auth.getRedirectResult().catch(fail);
+})();
+</script>
+</body>
+</html>
