@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Users · Durbar</title>
+<link rel="icon" href="/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/features/profile/account.css">
+<style>
+  h1 { flex: 1; font-size: 23px; }
+  .count { padding: 8px 12px; border-radius: 99px; background: var(--tile); color: var(--accent); font-size: 12.5px; font-weight: 700; }
+  .search { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 18px; border-radius: 99px; background: var(--tile); }
+  .search svg { width: 20px; height: 20px; flex-shrink: 0; fill: currentColor; }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text); font: inherit; font-size: 14px; }
+  .chips { display: flex; gap: 8px; margin: 0 -15px; padding: 13px 15px 12px; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips button { flex-shrink: 0; height: 38px; padding: 0 16px; border: 1px solid var(--line); border-radius: 99px; background: var(--tile); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .chips button.on { background: #1f4aa8; border-color: #1f4aa8; color: #fff; }
+  .user { display: flex; align-items: center; gap: 14px; min-height: 77px; margin-bottom: 8px; padding: 12px; border-radius: 20px; background: var(--tile); color: var(--text); text-decoration: none; }
+  .avatar { width: 50px; height: 50px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid var(--ring); overflow: hidden; display: grid; place-items: center; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .avatar svg { width: 100%; height: 100%; fill: var(--accent); }
+  .name { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; }
+  .name svg { width: 17px; height: 17px; flex-shrink: 0; fill: var(--badge); }
+  .meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--hint); }
+  .role { padding: 6px 9px; border-radius: 99px; background: var(--soft); color: var(--ring); font-size: 11px; font-weight: 700; }
+  .arrow { width: 20px; height: 20px; flex-shrink: 0; fill: var(--hint); }
+  .empty { padding: 30px; text-align: center; color: var(--hint); }
+  .captain { --ring: #d98a0b; --soft: rgba(217, 138, 11, .14); --badge: #2196f3; }
+  .moderator { --ring: #8b5cf6; --soft: rgba(139, 92, 246, .18); --badge: #868686; }
+  .professor { --ring: #1f9d6b; --soft: rgba(31, 157, 107, .15); --badge: #2196f3; }
+  .student { --ring: #4a72c8; --soft: rgba(74, 114, 200, .15); }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="/src/features/profile/account.html" aria-label="Back">
+    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+  </a>
+  <h1>Users</h1>
+  <span class="count" id="count">...</span>
+</header>
+<main>
+  <label class="search">
+    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    <input id="find" type="search" placeholder="Search name, email or role">
+  </label>
+  <div class="chips" id="chips"></div>
+  <div id="list"><p class="empty">Loading...</p></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="/firebase-config.js"></script>
+<script>
+  (function () {
+    try { document.documentElement.dataset.theme = localStorage.getItem("durbar_theme") || "system"; } catch (e) {}
+
+    var FILTERS = ["All", "Section A", "Section B", "Professor", "Captain", "Moderator", "Student"];
+    var ORDER = ["captain", "moderator", "professor", "student"];
+    var PERSON = '<svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>';
+    var TICK = '<svg viewBox="0 0 24 24"><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/></svg>';
+    var ARROW = '<svg class="arrow" viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>';
+
+    var users = [];
+    var filter = "All";
+    var list = document.getElementById("list");
+    var chips = document.getElementById("chips");
+    var find = document.getElementById("find");
+
+    function esc(v) {
+      return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; });
+    }
+
+    function cap(v) { return v.charAt(0).toUpperCase() + v.slice(1); }
+
+    function matches(u, q) {
+      var chosen = filter === "All" ||
+        (filter.indexOf("Section ") === 0 ? u.sections.indexOf(filter.slice(8)) > -1 : u.role === filter.toLowerCase());
+      return chosen && (u.name + " " + u.email + " " + u.role).toLowerCase().indexOf(q) > -1;
+    }
+
+    function item(u) {
+      var style = ORDER.indexOf(u.role) > -1 ? u.role : "student";
+      var photo = u.photo ? '<img src="' + esc(u.photo) + '" alt="" loading="lazy">' : PERSON;
+      return '<a class="user ' + style + '" href="/src/features/profile/profile.html?uid=' + encodeURIComponent(u.id) + '">' +
+        '<span class="avatar">' + photo + '</span><span class="grow"><span class="name">' + esc(u.name) + (style === "student" ? "" : TICK) +
+        '</span><span class="meta"><span class="role">' + esc(cap(u.role)) + "</span>" +
+        (u.sections.length ? "Section " + u.sections.join(", ") : "") + "</span></span>" + ARROW + "</a>";
+    }
+
+    function draw() {
+      var q = find.value.trim().toLowerCase();
+      var found = users.filter(function (u) { return matches(u, q); });
+      list.innerHTML = found.length ? found.map(item).join("") : '<p class="empty">No users found</p>';
+    }
+
+    function drawChips() {
+      chips.innerHTML = FILTERS.map(function (f) {
+        return '<button type="button" class="' + (f === filter ? "on" : "") + '">' + f + "</button>";
+      }).join("");
+    }
+
+    chips.addEventListener("click", function (e) {
+      if (e.target.tagName !== "BUTTON") return;
+      filter = e.target.textContent;
+      var left = chips.scrollLeft;
+      drawChips();
+      chips.scrollLeft = left;
+      draw();
+    });
+
+    find.addEventListener("input", draw);
+
+    list.addEventListener("error", function (e) {
+      if (e.target.tagName === "IMG") e.target.parentNode.innerHTML = PERSON;
+    }, true);
+
+    drawChips();
+
+    auth.onAuthStateChanged(function (user) {
+      if (!user) return location.replace("/?next=" + encodeURIComponent(location.pathname));
+      firebase.firestore().collection("users").get().then(function (snap) {
+        users = snap.docs.map(function (d) {
+          var data = d.data();
+          return {
+            id: d.id,
+            name: String(data.fullName || "User"),
+            email: String(data.email || ""),
+            role: String(data.role || "student").trim().toLowerCase(),
+            sections: String(data.section || "").toUpperCase().match(/\b[AB]\b/g) || [],
+            photo: data.profileImageUrl || ""
+          };
+        }).sort(function (a, b) {
+          var x = ORDER.indexOf(a.role), y = ORDER.indexOf(b.role);
+          return (x < 0 ? 9 : x) - (y < 0 ? 9 : y) || a.name.localeCompare(b.name);
+        });
+        document.getElementById("count").textContent = users.length + " users";
+        draw();
+      }).catch(function () {
+        list.innerHTML = '<p class="empty">Couldn\'t load users</p>';
+      });
+    });
+  })();
+</script>
+</body>
+</html>

@@ -18,12 +18,7 @@
     mail: "M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z",
     trash: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4z",
     phone: "M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z",
-    edit: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
-    school: "M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z",
-    book: "M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z",
-    key: "M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z",
-    check: "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
-    eye: "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z",
+    info: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z",
     next: "M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"
   };
 
@@ -83,16 +78,16 @@
       app.innerHTML = card(
         row("name", "person", "Name", data.fullName || "User") +
         row("phone", "phone", "Phone number", data.phone || "Add your phone number") +
-        row("bio", "edit", "Bio", data.bio || "Add a short bio") +
-        row("section", "school", "Section", sections().map(function (s) { return "Class 11 " + s; }).join(", ") || "Choose your section") +
-        (teaches ? row("subject", "book", "Assigned subject", data.assignedSubject || "Choose your subject") : ""));
+        row("bio", "info", "Bio", data.bio || "Add a short bio") +
+        row("section", "person", "Section", sections().map(function (s) { return "Class 11 " + s; }).join(", ") || "Choose your section") +
+        (teaches ? row("subject", "info", "Assigned subject", data.assignedSubject || "Choose your subject") : ""));
     } else {
       app.innerHTML = card(
-        row("password", "key", password ? "Change password" : "Create new password", password ? "Update the password you use to log in" : "Add a password to log in with your email") +
-        row("verify", "check", "Check password", password ? "Verify that your current password is correct" : "No password set yet") +
+        row("password", "lock", password ? "Change password" : "Create new password", password ? "Update the password you use to log in" : "Add a password to log in with your email") +
+        row("verify", "info", "Check password", password ? "Verify that your current password is correct" : "No password set yet") +
         row("google", "google", google ? "Google connected" : "Connect Google", google ? user.providerData.filter(function (p) { return p.providerId === "google.com"; })[0].email : "Log in with your Google account too")) +
         label("Privacy") +
-        card(row("privacy", "eye", "Who can see your phone number", PRIVACY[data.phonePrivacy] || PRIVACY.section));
+        card(row("privacy", "phone", "Who can see your phone number", PRIVACY[data.phonePrivacy] || PRIVACY.section));
     }
   }
 
@@ -134,17 +129,7 @@
     close: function () { modal.close(); },
     personal: function () { location.href = BASE + "personal.html"; },
     security: function () { location.href = BASE + "p&s.html"; },
-    users: function () {
-      db.collection("users").get().then(function (snap) {
-        var list = snap.docs.map(function (d) { return d.data(); }).sort(function (a, b) {
-          return String(a.fullName).localeCompare(String(b.fullName));
-        });
-        dialog("Users", list.length + " people", '<input class="field" id="find" placeholder="Search name or role">' +
-          list.map(function (u) {
-            return '<div class="check person">' + esc(u.fullName || "User") + " · " + esc(u.role || "student") + "</div>";
-          }).join(""));
-      }).catch(function () { toast("Couldn't load users"); });
-    },
+    users: function () { location.href = BASE + "users.html"; },
     name: function () {
       dialog("Change name", "This is how others see you in Durbar.", field("v", "Full name", "text", data.fullName, 40), "Save", function (f) {
         var v = f.v.value.trim().replace(/\s+/g, " ");
@@ -153,7 +138,7 @@
       });
     },
     phone: function () {
-      dialog("Phone number", "Enter your 10 digit mobile number (+977).", field("v", "98XXXXXXXX", "tel", String(data.phone || "").replace("+977", ""), 10), "Save", function (f) {
+      dialog("Phone number", "Enter your 10 digit mobile number (+977).", field("v", "98XXXXXXXX", "tel", String(data.phone || "").replace("+977", "").trim(), 10), "Save", function (f) {
         var v = f.v.value.trim();
         if (!/^9\d{9}$/.test(v)) return fail("Enter a valid 10 digit number starting with 9");
         save("phone", "+977" + v, "Phone number updated");
@@ -255,14 +240,6 @@
   modal.addEventListener("submit", function (e) {
     e.preventDefault();
     if (submit) submit(e.target);
-  });
-
-  modal.addEventListener("input", function (e) {
-    if (e.target.id !== "find") return;
-    var q = e.target.value.toLowerCase();
-    modal.querySelectorAll(".person").forEach(function (p) {
-      p.hidden = p.textContent.toLowerCase().indexOf(q) < 0;
-    });
   });
 
   auth.onAuthStateChanged(function (u) {
