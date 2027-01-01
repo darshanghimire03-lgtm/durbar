@@ -1,28 +1,42 @@
-:root { --surface: #fff; --text: #0c1f4a; --box: #f5f8ff; --tile: #eef3ff; --edge: #ced9eb; --danger: #fdecec; --red: #ea5c68; --accent: #1f4aa8; --hint: #8b93a0; }
-:root[data-theme="dark"] { --surface: #1f2338; --text: #fff; --box: #2a2f48; --tile: #343a58; --edge: #444b6e; --danger: #46293a; --accent: #6f95ee; --hint: #b4bad6; --navy: #fff; }
+:root { --surface: #fff; --text: #0c1f4a; --box: #f3f7ff; --tile: #e8f0fd; --edge: #d3dbea; --danger: #fdecec; --red: #ea5c68; --accent: #1f4aa8; --hint: #8b93a0; }
+:root[data-theme="system"] { color-scheme: light dark; }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] { --surface: #1f2338; --text: #fff; --box: #2a2f48; --tile: #343a58; --edge: #444b6e; --danger: #46293a; --accent: #6f95ee; --hint: #b4bad6; --navy: #fff; }
 }
 html, body, .top-bar, .side-nav { background: var(--surface); color: var(--text); }
-.back { width: 48px; height: 48px; border: 0; border-radius: 50%; background: none; color: var(--text); font-size: 24px; cursor: pointer; }
-.page-title { font-size: 28px; color: var(--text); }
-.settings { width: 100%; max-width: 720px; margin: 0 auto; padding: 8px 16px 32px; }
-.label { margin: 28px 4px 12px; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #7c88a6; }
+
+.back { width: 40px; height: 40px; flex-shrink: 0; border: 0; border-radius: 50%; background: none; color: var(--hint); display: grid; place-items: center; cursor: pointer; }
+.back svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.page-title { font-size: 27px; font-weight: 700; color: var(--text); }
+
+.settings { width: 100%; max-width: 720px; margin: 0 auto; padding: 8px 15px 32px; }
+.label { margin: 34px 4px 18px; font-size: 13.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #7c88a6; }
 .label:first-child { margin-top: 0; }
-.card { background: var(--box); border-radius: 24px; padding: 4px 0; overflow: hidden; }
-.card.gap { margin-top: 28px; }
-.row { width: 100%; display: flex; align-items: center; gap: 16px; padding: 14px 16px 14px 14px; border: 0; background: none; color: var(--text); font: 700 17px 'Inter', sans-serif; text-align: left; cursor: pointer; }
+.card { background: var(--box); border-radius: 24px; padding: 3px 13px; }
+.card.gap { margin-top: 27px; }
+
+.row { width: 100%; display: flex; align-items: center; gap: 15px; padding: 14px 0; border: 0; background: none; color: var(--text); font: 700 16.5px 'Inter', sans-serif; text-align: left; cursor: pointer; }
 .row + .row { border-top: 1px solid var(--edge); }
 .row.red { color: var(--red); }
-.icon { width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background: var(--tile); display: grid; place-items: center; font-size: 20px; }
-.red .icon { background: var(--danger); }
+
+.icon { width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: var(--tile); color: var(--accent); display: grid; place-items: center; }
+.icon svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon svg .solid { fill: currentColor; stroke: none; }
+.red .icon { background: var(--danger); color: var(--red); }
+
 .grow { flex: 1; min-width: 0; }
-.end { color: #8a94ad; font-weight: 500; font-size: 18px; }
+.end { display: flex; align-items: center; padding-right: 3px; color: #8a94ad; font-weight: 500; font-size: 15px; }
+.end svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.pill { min-width: 84px; padding: 8px 16px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; text-align: center; }
+.pill.done { background: var(--tile); color: var(--accent); }
+
 .switch { appearance: none; width: 50px; height: 30px; flex-shrink: 0; border-radius: 30px; background: #a9b2c6; position: relative; cursor: pointer; transition: .2s; }
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: .2s; }
 .switch:checked { background: var(--accent); }
 .switch:checked::after { left: 23px; }
 .switch:disabled { opacity: .45; }
+
 dialog { margin: auto; width: min(92vw, 420px); max-height: 85vh; overflow-y: auto; border: 0; border-radius: 20px; padding: 22px 16px; background: var(--surface); color: var(--text); font-family: 'Inter', sans-serif; }
 dialog.sheet { margin: auto auto 0; width: 100%; max-width: 640px; border-radius: 32px 32px 0 0; }
 dialog::backdrop { background: rgba(0, 0, 0, .45); }

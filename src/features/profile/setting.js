@@ -1,14 +1,45 @@
 (function () {
   var VERSION = "1.0.0";
+  var INSTALL_KEY = "durbar_installed";
   var db = firebase.firestore();
   db.enablePersistence({ synchronizeTabs: true }).catch(function () {});
 
   var root = document.getElementById("settings");
   var modal = document.getElementById("modal");
   var user = null;
+  var ready = false;
   var canInvite = false;
   var installPrompt = null;
   var inviting = false;
+
+  localStorage.removeItem("durbar_theme");
+  document.documentElement.dataset.theme = "system";
+
+  function svg(body) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' + body + "</svg>";
+  }
+
+  function line(d) { return '<path d="' + d + '"/>'; }
+
+  function solid(d) { return '<path class="solid" d="' + d + '"/>'; }
+
+  function dot(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>'; }
+
+  var ICONS = {
+    login: svg(line("M14 4h5v16h-5M4 12h10M10 8l4 4-4 4")),
+    account: svg(solid("M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z")),
+    website: svg(dot(12, 12, 9) + line("M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.500-3.8 9c-2.5-2.5-3.8-5.5-3.8-9s1.3-6.500 3.8-9z")),
+    invite: svg(solid("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z")),
+    share: svg(dot(18, 5, 2.5) + dot(6, 12, 2.5) + dot(18, 19, 2.5) + line("M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5")),
+    install: svg(line("M4 4h16v4H4zM5 8v12h14V8M10 12h4")),
+    storage: svg(line("M22.61 16.95A5 5 0 0 0 18 10h-1.26a8 8 0 0 0-7.05-6M5 5a8 8 0 0 0 4 15h9a5 5 0 0 0 1.7-.3M2 2l20 20")),
+    notifications: svg(solid("M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z")),
+    apk: svg(line("M12 4v11M7 10l5 5 5-5M5 20h14")),
+    version: svg(solid("M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z")),
+    logout: svg(line("M10 4H5v16h5M10 12h10M16 8l4 4-4 4"))
+  };
+
+  var CHEVRON = svg(line("M9 6l6 6-6 6"));
 
   function get(key, fallback) {
     var v = localStorage.getItem(key);
@@ -25,13 +56,17 @@
     toast.timer = setTimeout(function () { el.classList.remove("show"); }, 3000);
   }
 
-  function installed() {
+  function standalone() {
     return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   }
 
-  function row(action, icon, title, end, cls) {
-    return '<button type="button" class="row ' + (cls || "") + '" data-action="' + action + '"><span class="icon">' + icon +
-      '</span><span class="grow">' + title + '</span><span class="end">' + (end || "›") + "</span></button>";
+  function installed() {
+    return standalone() || get(INSTALL_KEY, "false") === "true";
+  }
+
+  function row(action, title, end, cls) {
+    return '<button type="button" class="row ' + (cls || "") + '" data-action="' + action + '"><span class="icon">' + ICONS[action] +
+      '</span><span class="grow">' + title + '</span><span class="end">' + (end || CHEVRON) + "</span></button>";
   }
 
   function card(rows, cls) { return '<div class="card ' + (cls || "") + '">' + rows + "</div>"; }
@@ -39,19 +74,19 @@
   function label(text) { return '<h2 class="label">' + text + "</h2>"; }
 
   function render() {
-    var toggle = '<input class="switch" type="checkbox" tabindex="-1" aria-label="Install app"' + (installed() ? " checked" : "") + ">";
+    if (!ready) return;
+    var pill = installed() ? '<span class="pill done">Installed</span>' : '<span class="pill">Install</span>';
     root.innerHTML =
-      (user ? "" : card(row("login", "👤", "Guest", "Login ›"))) +
+      (user ? "" : card(row("login", "Guest", "Login ›"))) +
       label("Account Settings") +
-      card((user ? row("account", "🛡️", "Account Center") : "") + row("website", "🌐", "Website")) +
+      card((user ? row("account", "Account Center") : "") + row("website", "Website")) +
       label("Invite and Share") +
-      card((canInvite ? row("invite", "🎓", "Invite Professor") : "") + row("share", "🔗", "Share app")) +
+      card((canInvite ? row("invite", "Invite Professor") : "") + row("share", "Share app")) +
       label("Permissions") +
-      card(row("install", "📲", "Install app", toggle) + row("storage", "💾", "Storage") + row("notifications", "🔔", "Notifications")) +
+      card(row("install", "Install web app", pill) + row("storage", "Storage") + row("notifications", "Notifications")) +
       label("App info") +
-      card(row("theme", "🎨", "Appearance") + row("update", "🔄", "Check for update") +
-        row("apk", "⬇️", "Download Android app") + row("", "ℹ️", "App version", VERSION)) +
-      (user ? card(row("logout", "🚪", "Log Out", "", "red"), "gap") : "");
+      card(row("apk", "Download Android app") + row("version", "App version", VERSION)) +
+      (user ? card(row("logout", "Log Out", "", "red"), "gap") : "");
   }
 
   function open(html, sheet) {
@@ -163,7 +198,7 @@
 
   var actions = {
     login: function () { location.href = "/?next=" + encodeURIComponent(location.pathname); },
-        account: function () { location.href = "/src/features/profile/account.html"; },
+    account: function () { location.href = "/src/features/profile/account.html"; },
     website: function () { location.href = "/"; },
     share: function () { share({ title: "Durbar", text: "Join me on Durbar", url: location.origin + "/" }); },
     invite: function () {
@@ -184,28 +219,6 @@
     storage: storageSheet,
     notifications: notificationSheet,
     allow: function () { Notification.requestPermission().then(notificationSheet); },
-    theme: function () {
-      var current = get("durbar_theme", "system");
-      open("<h2>Appearance</h2><p></p>" + [["system", "System default"], ["light", "Light"], ["dark", "Dark"]].map(function (t) {
-        return '<button class="item" data-action="setTheme" data-theme-value="' + t[0] + '">' +
-          (t[0] === current ? "◉ " : "○ ") + t[1] + "</button>";
-      }).join("") + '<div class="actions"><button data-action="close">Cancel</button></div>');
-    },
-    setTheme: function (el) {
-      localStorage.setItem("durbar_theme", el.dataset.themeValue);
-      document.documentElement.dataset.theme = el.dataset.themeValue;
-      modal.close();
-    },
-    update: function () {
-      if (!navigator.serviceWorker) return location.reload();
-      navigator.serviceWorker.getRegistration().then(function (reg) {
-        if (!reg) return location.reload();
-        return reg.update().then(function () {
-          if (reg.installing || reg.waiting) location.reload();
-          else toast("You're up to date");
-        });
-      }).catch(function () { toast("Couldn't check for update"); });
-    },
     apk: function () {
       rtdbGet("config/app_update/downloadUrl").then(function (snap) {
         var url = String(snap.val() || "").trim();
@@ -258,19 +271,31 @@
     if (key.indexOf("sync_") === 0) sync(true);
   });
 
-  document.getElementById("backBtn").addEventListener("click", function () {
+  var back = document.getElementById("backBtn");
+  back.innerHTML = svg(line("M20 12H5M11 6l-6 6 6 6"));
+  back.addEventListener("click", function () {
     if (history.length > 1) history.back();
     else location.href = "/";
   });
 
+  if (standalone()) localStorage.setItem(INSTALL_KEY, "true");
+
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     installPrompt = e;
+    localStorage.removeItem(INSTALL_KEY);
+    render();
   });
-  window.addEventListener("appinstalled", render);
+
+  window.addEventListener("appinstalled", function () {
+    installPrompt = null;
+    localStorage.setItem(INSTALL_KEY, "true");
+    render();
+  });
 
   auth.onAuthStateChanged(function (u) {
     user = u;
+    ready = true;
     canInvite = false;
     render();
     if (!u) return;
