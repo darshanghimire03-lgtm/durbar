@@ -4,7 +4,41 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Durbar · Questions</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/features/mocks/mocks.css">
+<style>
+  body { background: #fff; font-family: 'Roboto', system-ui, sans-serif; }
+  header { gap: 14px; padding: calc(18px + env(safe-area-inset-top)) 15px 14px; background: #fff; }
+  header::after { display: none; }
+  header .icon { width: 44px; height: 44px; flex-shrink: 0; background: #e8f0fd; }
+  header .icon svg { width: 22px; height: 22px; }
+  h1 { font-size: 19px; font-weight: 700; line-height: 1.4; }
+  header small { margin-top: 2px; font-size: 12.5px; }
+  header .add { flex-shrink: 0; min-width: 81px; height: 38px; min-height: 38px; padding: 0 18px; font-size: 13.5px; }
+  section { padding: 0 15px calc(120px + env(safe-area-inset-bottom)); border-radius: 0; gap: 12px; }
+  .box { background: #f3f7ff; border-radius: 22px; padding: 13px; gap: 14px; }
+  .top { gap: 12px; }
+  .badge { width: 32px; height: 32px; background: #1f4aa8; font-size: 13.5px; }
+  .top .text { font-size: 15px; line-height: 1.45; padding-top: 4px; }
+  .menu { position: relative; flex-shrink: 0; }
+  .menu summary { width: 36px; height: 44px; display: grid; place-items: center; color: #8b93a8; }
+  .menu summary svg { width: 20px; height: 20px; }
+  .menu div { position: absolute; right: 0; top: 40px; z-index: 4; min-width: 120px; padding: 6px; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgba(12, 31, 74, .18); }
+  .menu button { margin: 0; background: none; text-align: left; border-radius: 10px; }
+  .answer summary { display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 0 14px; border-radius: 13px; background: #e6eefb; color: #1f4aa8; font-size: 13.5px; font-weight: 700; }
+  .answer summary svg { width: 20px; height: 20px; transform: rotate(90deg); transition: transform .2s; }
+  .answer[open] summary svg { transform: rotate(-90deg); }
+  .answer .opt { margin-top: 8px; padding: 10px; border-radius: 14px; background: #fff; font-size: 14px; }
+  .answer .opt.ok { background: #e4f6ec; }
+  .answer .opt i { width: 32px; height: 32px; border-radius: 10px; }
+  .bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; padding: 11px 15px calc(13px + env(safe-area-inset-bottom)); background: #fff; }
+  .bottom small { max-width: 930px; margin: 0 auto 8px; font-size: 12.5px; }
+  .bottom small:empty { display: none; }
+  .bottom .row { max-width: 930px; margin: 0 auto; }
+  .bottom button { min-height: 47px; font-size: 13.5px; font-weight: 500; }
+  .bottom .gen { background: #fff; color: #1f4aa8; border: 1px solid #cfd9ec; }
+  .bottom button:disabled { opacity: 1; background: #e2e5ea; color: #8b93a8; border-color: #e2e5ea; }
+</style>
 </head>
 <body>
 <main id="app">

@@ -2,6 +2,7 @@ M.start(function (s) {
   var el = M.el, text = M.text, button = M.button;
   var subject = s.subject, unit = s.unit, unitName = unit;
   var list = [], removed = [], cursor = 0, empty = 0, busy = false, done = false, dirty = false, note = "";
+  var opened = new WeakSet();
   if (!s.isProf || !subject || !unit) return location.replace(M.BASE + "mock.html");
 
   function popup(nodes) {
@@ -136,28 +137,41 @@ M.start(function (s) {
       .catch(function (e) { note = "Save failed: " + e.message; })
       .then(function () { busy = false; draw(); });
   }
+  function answer(q) {
+    var label = text("span", opened.has(q) ? "Hide answer" : "Show answer");
+    var box = el("details", { className: "answer", open: opened.has(q) }, el("summary", {}, label, M.icon("next")));
+    q.options.forEach(function (o, j) {
+      box.append(el("div", { className: "opt" + (j === q.answerIndex ? " ok" : "") }, text("i", "ABCD"[j]), text("span", o)));
+    });
+    box.ontoggle = function () {
+      if (box.open) opened.add(q);
+      else opened.delete(q);
+      label.textContent = box.open ? "Hide answer" : "Show answer";
+    };
+    return box;
+  }
   function draw() {
-    var add = button("+ Add", function () { form(list.length); }, "main");
-    add.disabled = busy;
-    var nodes = [add];
+    var nodes = [];
     if (!list.length) nodes.push(text("small", "No questions yet", "center"));
     list.forEach(function (q, i) {
-      var menu = !busy && el("details", {}, el("summary", {}, M.icon("more")),
-        button("Edit", function () { form(i); }),
-        button("Delete", function () { removed.push(list.splice(i, 1)[0]); dirty = true; draw(); }, "red"));
-      var card = el("div", { className: "box" },
-        el("div", { className: "top" }, text("span", i + 1, "badge"), text("b", q.question, "text"), menu), M.photos(q.photos));
-      q.options.forEach(function (o, j) {
-        card.append(el("div", { className: "opt" + (j === q.answerIndex ? " ok" : "") }, text("i", "ABCD"[j]), text("span", o)));
-      });
-      nodes.push(card);
+      var menu = !busy && el("details", { className: "menu" }, el("summary", {}, M.icon("more")),
+        el("div", {},
+          button("Edit", function () { form(i); }),
+          button("Delete", function () { removed.push(list.splice(i, 1)[0]); dirty = true; draw(); }, "red")));
+      nodes.push(el("div", { className: "box" },
+        el("div", { className: "top" }, text("span", i + 1, "badge"), text("b", q.question, "text"), menu),
+        q.photos && q.photos.length ? M.photos(q.photos) : null,
+        answer(q)));
     });
-    var gen = button(done ? "Notes finished" : "Generate new", generate);
+    var add = button("+ Add", function () { form(list.length); }, "main add");
+    var gen = button(done ? "Notes finished" : "Generate new", generate, "gen");
     var keep = button("Save", save, "main");
+    add.disabled = busy;
     gen.disabled = busy || done;
     keep.disabled = busy || !dirty;
-    nodes.push(text("small", note, "center"), el("div", { className: "row" }, gen, keep));
     M.screen(unitName, list.length + " questions", leave, nodes);
+    M.app.querySelector("header").append(add);
+    M.app.append(el("div", { className: "bottom" }, text("small", note, "center"), el("div", { className: "row" }, gen, keep)));
   }
 
   window.addEventListener("beforeunload", function (e) {

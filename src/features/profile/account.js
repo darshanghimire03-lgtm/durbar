@@ -12,6 +12,31 @@
   var subjects = [];
   var submit = null;
 
+  var PATHS = {
+    person: "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
+    lock: "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2z",
+    mail: "M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z",
+    trash: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4z",
+    phone: "M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z",
+    edit: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+    school: "M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z",
+    book: "M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z",
+    key: "M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z",
+    check: "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+    eye: "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z",
+    next: "M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"
+  };
+
+  var GOOGLE = '<svg viewBox="0 0 48 48">' +
+    '<path style="fill:#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>' +
+    '<path style="fill:#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>' +
+    '<path style="fill:#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>' +
+    '<path style="fill:#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
+  function icon(name) {
+    return name === "google" ? GOOGLE : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + PATHS[name] + '"/></svg>';
+  }
+
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; });
   }
@@ -29,9 +54,9 @@
     toast.timer = setTimeout(function () { el.classList.remove("show"); }, 3000);
   }
 
-  function row(action, icon, title, sub, end, cls) {
-    return '<button type="button" class="row" data-action="' + action + '"><span class="icon ' + (cls || "") + '">' + icon +
-      '</span><span class="grow ' + (cls || "") + '"><b>' + title + "</b><small>" + esc(sub) + '</small></span><span class="end">' + (end || "›") + "</span></button>";
+  function row(action, name, title, sub, end, cls) {
+    return '<button type="button" class="row" data-action="' + action + '"><span class="icon ' + (cls || "") + '">' + icon(name) +
+      '</span><span class="grow ' + (cls || "") + '"><b>' + title + "</b><small>" + esc(sub) + '</small></span><span class="end">' + (end || icon("next")) + "</span></button>";
   }
 
   function label(text) { return '<h2 class="label">' + text + "</h2>"; }
@@ -44,30 +69,30 @@
     if (page === "account") {
       app.innerHTML =
         '<section class="hero"><img src="' + esc(data.profileImageUrl || user.photoURL || "/favicon.png") + '" alt="Profile photo"><h2>' +
-        esc(data.fullName || "User") + "</h2><p>" + esc(user.email) + '</p><span class="chip">' + esc(cap(role())) + "</span></section>" +
+        esc(data.fullName || "User") + "</h2><p>" + esc(user.email) + "</p><span>" + esc(cap(role())) + "</span></section>" +
         label("Settings") +
-        card(row("personal", "👤", "Personal info", "Name, phone number and bio") +
-          row("security", "🔒", "Password &amp; security", "Password, Google and privacy") +
-          row("users", "👥", "Users", "See people using the app")) +
+        card(row("personal", "person", "Personal info", "Name, phone number and bio") +
+          row("security", "lock", "Password &amp; security", "Password, Google and privacy") +
+          row("users", "person", "Users", "See people using the app")) +
         label("Linked authentication") +
-        card(row("", "✉️", "Email and password", user.email, state(password)) + row("", "🇬", "Google", "", state(google))) +
+        card(row("", "mail", "Email and password", user.email, state(password)) + row("", "google", "Google", "", state(google))) +
         label("Danger zone") +
-        card(row("remove", "🗑️", "Delete account", "Permanently remove your account and data", "", "bad"));
+        card(row("remove", "trash", "Delete account", "Permanently remove your account and data", "", "bad"));
     } else if (page === "personal") {
       var teaches = role() === "professor" || (role() === "moderator" && data.assignedSubject);
       app.innerHTML = card(
-        row("name", "👤", "Name", data.fullName || "User") +
-        row("phone", "📞", "Phone number", data.phone || "Add your phone number") +
-        row("bio", "📝", "Bio", data.bio || "Add a short bio") +
-        row("section", "🏫", "Section", sections().map(function (s) { return "Class 11 " + s; }).join(", ") || "Choose your section") +
-        (teaches ? row("subject", "📚", "Assigned subject", data.assignedSubject || "Choose your subject") : ""));
+        row("name", "person", "Name", data.fullName || "User") +
+        row("phone", "phone", "Phone number", data.phone || "Add your phone number") +
+        row("bio", "edit", "Bio", data.bio || "Add a short bio") +
+        row("section", "school", "Section", sections().map(function (s) { return "Class 11 " + s; }).join(", ") || "Choose your section") +
+        (teaches ? row("subject", "book", "Assigned subject", data.assignedSubject || "Choose your subject") : ""));
     } else {
       app.innerHTML = card(
-        row("password", "🔑", password ? "Change password" : "Create new password", password ? "Update the password you use to log in" : "Add a password to log in with your email") +
-        row("verify", "✅", "Check password", password ? "Verify that your current password is correct" : "No password set yet") +
-        row("google", "🇬", google ? "Google connected" : "Connect Google", google ? user.providerData.filter(function (p) { return p.providerId === "google.com"; })[0].email : "Log in with your Google account too")) +
+        row("password", "key", password ? "Change password" : "Create new password", password ? "Update the password you use to log in" : "Add a password to log in with your email") +
+        row("verify", "check", "Check password", password ? "Verify that your current password is correct" : "No password set yet") +
+        row("google", "google", google ? "Google connected" : "Connect Google", google ? user.providerData.filter(function (p) { return p.providerId === "google.com"; })[0].email : "Log in with your Google account too")) +
         label("Privacy") +
-        card(row("privacy", "👁️", "Who can see your phone number", PRIVACY[data.phonePrivacy] || PRIVACY.section));
+        card(row("privacy", "eye", "Who can see your phone number", PRIVACY[data.phonePrivacy] || PRIVACY.section));
     }
   }
 
@@ -107,7 +132,7 @@
 
   var actions = {
     close: function () { modal.close(); },
-    personal: function () { location.href = BASE + "Personal.html"; },
+    personal: function () { location.href = BASE + "personal.html"; },
     security: function () { location.href = BASE + "p&s.html"; },
     users: function () {
       db.collection("users").get().then(function (snap) {
@@ -211,10 +236,10 @@
       dialog("Delete account", "This will permanently delete your account.", password ? field("v", "Enter your password", "password", "") : "",
         google ? "Continue with Google" : "Delete", function (f) {
           if (password && !f.v.value) return fail("Enter your password");
-          var check = password ? reauth(f.v.value)
+          var verify = password ? reauth(f.v.value)
             : google ? user.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider())
             : user.getIdToken(true);
-          check.then(function () { return db.collection("users").doc(user.uid).delete(); })
+          verify.then(function () { return db.collection("users").doc(user.uid).delete(); })
             .then(function () { return user.delete(); })
             .then(function () { location.replace("/"); })
             .catch(function (e) { fail("Failed to delete account: " + e.message); });
