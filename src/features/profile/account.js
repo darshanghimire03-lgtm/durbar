@@ -63,8 +63,7 @@
     var google = has("google.com");
     if (page === "account") {
       app.innerHTML =
-        '<section class="hero"><img src="' + esc(data.profileImageUrl || user.photoURL || "/favicon.png") + '" alt="Profile photo"><h2>' +
-        esc(data.fullName || "User") + "</h2><p>" + esc(user.email) + "</p><span>" + esc(cap(role())) + "</span></section>" +
+        '<section class="hero"><h2>' + esc(data.fullName || "User") + "</h2><p>" + esc(user.email) + "</p><span>" + esc(cap(role())) + "</span></section>" +
         label("Settings") +
         card(row("personal", "person", "Personal info", "Name, phone number and bio") +
           row("security", "lock", "Password &amp; security", "Password, Google and privacy") +
