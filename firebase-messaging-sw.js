@@ -1,3 +1,5 @@
+importScripts("/offline-sw.js");
+
 var CACHE_NAME = "durbar-push";
 var OFFLINE_CACHE = "durbar-offline-v1";
 var OFFLINE_URL = "/offline.html";

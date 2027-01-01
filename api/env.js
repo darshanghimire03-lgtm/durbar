@@ -11,6 +11,34 @@ const rtdb = typeof firebase.database === "function" && firebaseConfig.databaseU
 const FieldPath = firebase.firestore.FieldPath;
 const FieldValue = firebase.firestore.FieldValue;
 
+fs.enablePersistence({ synchronizeTabs: true }).catch(function () {});
+fs.enablePersistence = function () { return Promise.resolve(); };
+
+auth.onAuthStateChanged(function (user) {
+  if (!user || !navigator.onLine) return;
+  var net = navigator.connection;
+  if (localStorage.getItem("sync_wifi_only") !== "false" && net && net.type === "cellular") return;
+  var key = "offline_saved_" + user.uid;
+  if (Date.now() - Number(localStorage.getItem(key) || 0) < 1800000) return;
+
+  function save(setting, query) {
+    if (setting && localStorage.getItem(setting) === "false") return Promise.resolve();
+    return query.get({ source: "server" });
+  }
+
+  Promise.all([
+    save("sync_posts", fs.collection("posts").orderBy("createdAt", "desc").limit(100)),
+    save("sync_notes", fs.collectionGroup("unitItems")),
+    save("sync_mock", fs.collection("Mock")),
+    save("sync_calendar", fs.collection("calendar")),
+    save("", fs.collection("subjects")),
+    save("", fs.collection("users")),
+    save("", fs.collection("Rank"))
+  ]).then(function () {
+    localStorage.setItem(key, Date.now());
+  }).catch(function () {});
+});
+
 function snapOf(value, key) {
   var data = value && typeof value === "object" ? value : null;
   return {
