@@ -4,18 +4,189 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Durbar · Sets</title>
+<link rel="icon" href="/favicon.png">
 <link rel="stylesheet" href="/src/features/mocks/mocks.css">
+<link rel="stylesheet" href="/src/shared/styles/sidebar.css">
+<style>
+:root{--tint:#e6eefc;--blue:#1f4aa8;--page-w:100vw}
+.tile{width:100%;min-width:0}
+.tile b{overflow-wrap:anywhere}
+.note{text-align:center;color:#8b93a0;padding:40px 10px;overflow-wrap:anywhere}
+.note .main{margin:16px auto 0}
+@media (min-width:700px){
+body{font-size:clamp(16px,min(1.5vw,2.5vh),26px)}
+header,section{max-width:none}
+header{padding:1.4em 2em 1em;gap:1em}
+h1{font-size:2em}
+header small{font-size:1em}
+section{padding:1.4em 2em 2em;gap:1em}
+#list svg,header svg{width:1.5em;height:1.5em}
+.icon{width:2.8em;height:2.8em}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,19em),1fr));gap:1em}
+.tile{gap:1em;padding:1.2em;border-radius:1.4em;min-height:6em}
+.tile i{width:3.6em;height:3.6em;border-radius:.8em}
+.tile i svg{width:2em!important;height:2em!important}
+.tile b{font-size:1.2em}
+.tile small,.note{font-size:1em}
+.main{font-size:1em}
+}
+html.inframe .side-nav{display:none}
+html.inframe body{padding:0!important}
+</style>
 </head>
-<body>
-<main id="app">
-<header><div><h1>Units</h1><small>Loading...</small></div></header>
-<section></section>
+<body class="flush">
+<script>
+if (window.top !== window) document.documentElement.classList.add("inframe");
+</script>
+<nav class="side-nav" aria-label="Main">
+  <a class="nav-item" href="/"><svg class="fill-on-active" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8.5a.5.5 0 0 1-.5.5H15v-6H9v6H4.5a.5.5 0 0 1-.5-.5V11z"/></svg><span>Home</span></a>
+  <a class="nav-item" href="/#subject"><svg class="fill-on-active" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M5 16.5h14M9 20.5v-1.5M15 20.5v-1.5"/></svg><span>Subject</span></a>
+  <a class="nav-item" href="/#rank"><svg class="fill-on-active" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg><span>Rank</span></a>
+  <a class="nav-item active" href="/#mock"><svg class="fill-on-active" viewBox="0 0 24 24"><path d="M7 3.5h8l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 19V5A1.5 1.5 0 0 1 7.5 3.5zM15 3.5V8h4M9 12.5h6M9 16h4"/></svg><span>Mock</span></a>
+  <a class="nav-item" href="/#calender"><svg class="fill-on-active" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></a>
+  <span class="nav-sep"></span>
+  <a class="nav-item" href="/src/features/profile/profile.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Profile</span></a>
+  <a class="nav-item" href="/src/features/profile/setting.html"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M4 12h5M15 12h5"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/><circle cx="12" cy="12" r="2.5"/></svg><span>Settings</span></a>
+</nav>
+<main>
+<header>
+  <button class="icon" id="back" type="button" aria-label="Back" hidden><svg viewBox="0 0 24 24"><path d="M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z"/></svg></button>
+  <div><h1 id="title">Units</h1><small id="sub">Loading...</small></div>
+</header>
+<section id="list"></section>
 </main>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="/firebase-config.js"></script>
-<script src="/src/features/mocks/common.js"></script>
-<script src="/src/features/mocks/sets.js"></script>
+<script>
+(function () {
+  var DIR = "/src/features/mocks/";
+  var BOOK = '<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="M4,5.5C4,4.67 4.67,4 5.5,4H10.5C12.43,4 14,5.57 14,7.5V20C13.16,19.37 12.12,19 11,19H5.5C4.67,19 4,18.33 4,17.5Z"/><path d="M20,5.5C20,4.67 19.33,4 18.5,4H13.5C11.57,4 10,5.57 10,7.5V20C10.84,19.37 11.88,19 13,19H18.5C19.33,19 20,18.33 20,17.5Z"/></svg>';
+  var NEXT = '<svg viewBox="0 0 24 24"><path d="M8.59,16.59L13.17,12L8.59,7.41L10,6l6,6 -6,6z"/></svg>';
+  var list = document.getElementById("list");
+  var back = document.getElementById("back");
+  var started = false;
+  var slow;
+
+  function make(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function head(title, sub, onBack) {
+    document.getElementById("title").textContent = title;
+    document.getElementById("sub").textContent = sub;
+    back.hidden = !onBack;
+    back.onclick = onBack || null;
+  }
+
+  function note(message, retry) {
+    var box = make("div", "note", message);
+    if (retry) {
+      var button = make("button", "main", "Retry");
+      button.type = "button";
+      button.onclick = function () { location.reload(); };
+      box.appendChild(button);
+    }
+    list.replaceChildren(box);
+  }
+
+  function fail(error) {
+    clearTimeout(slow);
+    console.error(error);
+    head("Mock Tests", "Couldn't load");
+    note((error && error.message) || String(error || "Unknown error"), true);
+  }
+
+  function tile(title, sub, onClick) {
+    var button = make("button", "tile");
+    var icon = make("i");
+    var info = make("span");
+    button.type = "button";
+    icon.innerHTML = BOOK;
+    info.append(make("b", "", title), make("small", "", sub));
+    button.append(icon, info);
+    button.insertAdjacentHTML("beforeend", NEXT);
+    button.onclick = onClick;
+    return button;
+  }
+
+  function grid(tiles, empty) {
+    clearTimeout(slow);
+    if (!tiles.length) return note(empty);
+    var box = make("div", "grid");
+    box.append.apply(box, tiles);
+    list.replaceChildren(box);
+  }
+
+  function chooseSubject(isProf) {
+    head("Choose subject", isProf ? "Manage mock questions" : "Unit wise mock tests");
+    watchSubjects(function (names, message) {
+      if (message && !names.length) return fail(new Error(message));
+      grid(names.map(function (name) {
+        return tile(name, "Units", function () {
+          location.href = DIR + "sets.html?" + new URLSearchParams({ subject: name });
+        });
+      }), "No subjects found");
+    });
+  }
+
+  function showUnits(subject, isProf, assigned) {
+    var units, counts;
+    var goBack = assigned ? null : function () {
+      location.href = isProf ? DIR + "sets.html" : DIR + "mock.html";
+    };
+    head(subject, "Loading...", goBack);
+
+    function draw() {
+      if (!units || !counts) return;
+      var tiles = [];
+      units.forEach(function (doc) {
+        var total = counts[doc.id] || 0;
+        if (!isProf && !total) return;
+        tiles.push(tile(doc.data().name || doc.id, total + " questions", function () {
+          location.href = DIR + (isProf ? "questions" : "test") + ".html?" + new URLSearchParams({ subject: subject, unit: doc.id });
+        }));
+      });
+      head(subject, isProf ? "Choose a unit to manage questions" : "Unit wise mock tests", goBack);
+      grid(tiles, isProf ? "Add units in Notes first" : "No unit tests yet");
+    }
+
+    fs.collection(unitsPath(subject)).onSnapshot(function (snap) {
+      units = snap.docs;
+      draw();
+    }, fail);
+    fs.collection("Mock").doc(sanitizeKey(subject)).onSnapshot(function (snap) {
+      counts = (snap.data() || {}).units || {};
+      draw();
+    }, fail);
+  }
+
+  if (typeof firebase === "undefined" || typeof auth === "undefined" || typeof fs === "undefined") {
+    return fail(new Error("Firebase did not load. Check your connection and the Vercel environment variables."));
+  }
+
+  slow = setTimeout(function () {
+    note("This is taking too long. Check your connection.", true);
+  }, 15000);
+
+  auth.onAuthStateChanged(function (user) {
+    if (!user) return window.top.location.replace("/?next=" + encodeURIComponent(location.pathname + location.search));
+    if (started) return;
+    started = true;
+    fs.collection("users").doc(user.uid).get().then(function (snap) {
+      var data = snap.data() || {};
+      var isProf = String(data.role || "").trim().toLowerCase() === "professor";
+      var assigned = isProf ? String(data.assignedSubject || "").trim() : "";
+      var subject = assigned || new URLSearchParams(location.search).get("subject");
+      if (subject) showUnits(subject, isProf, assigned);
+      else chooseSubject(isProf);
+    }).catch(fail);
+  });
+})();
+</script>
 </body>
 </html>
