@@ -9,8 +9,30 @@
 <link rel="stylesheet" href="/src/features/profile/account.css">
 <link rel="stylesheet" href="/src/shared/styles/sidebar.css">
 <style>
-  :root { --page-w: 640px; --tint: var(--tile); --blue: var(--accent); }
+  :root { --tint: var(--tile); --blue: var(--accent); }
   .side-nav { background: var(--bg); }
+  @media (min-width: 1024px) {
+    body { --u: clamp(16px, min(1.45vw, 2.5vh), 30px); font-size: var(--u); padding: 0 0 2em var(--side-w); }
+    header { gap: 1em; padding: 1em 2em; }
+    h1 { font-size: 1.8em; }
+    .back { width: 2.6em; height: 2.6em; }
+    .back svg { width: 1.6em; height: 1.6em; }
+    main { padding: 0 2em; }
+    .hero h2 { font-size: 1.5em; }
+    .hero p, .hero span { font-size: 1em; }
+    .label { font-size: .85em; margin: 1.5em .4em .8em; }
+    .card { border-radius: 1.4em; }
+    .row { font-size: 1.1em; gap: 1em; min-height: 3.6em; padding: .6em 1em; }
+    .grow b { font-size: 1em; }
+    .grow small { font-size: .8em; }
+    .icon { width: 2.5em; height: 2.5em; border-radius: .7em; }
+    .icon svg { width: 1.4em; height: 1.4em; }
+    .end { font-size: .9em; }
+    .end svg { width: 1.4em; height: 1.4em; }
+    dialog { width: min(92vw, 30em); padding: 1.5em; font-size: var(--u); }
+    dialog h3 { font-size: 1.4em; }
+    dialog p, .field, select, .actions button, .toast { font-size: 1em; }
+  }
 </style>
 </head>
 <body data-page="account">

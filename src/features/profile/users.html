@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/src/features/profile/account.css">
 <link rel="stylesheet" href="/src/shared/styles/sidebar.css">
 <style>
-  :root { --page-w: 640px; --tint: var(--tile); --blue: var(--accent); }
+  :root { --tint: var(--tile); --blue: var(--accent); }
   .side-nav { background: var(--bg); }
   h1 { flex: 1; font-size: 23px; }
   .count { padding: 8px 12px; border-radius: 99px; background: var(--tile); color: var(--accent); font-size: 12.5px; font-weight: 700; }
@@ -34,6 +34,29 @@
   .moderator { --ring: #8b5cf6; --soft: rgba(139, 92, 246, .18); --badge: #868686; }
   .professor { --ring: #1f9d6b; --soft: rgba(31, 157, 107, .15); --badge: #2196f3; }
   .student { --ring: #4a72c8; --soft: rgba(74, 114, 200, .15); }
+  @media (min-width: 1024px) {
+    body { --u: clamp(16px, min(1.45vw, 2.5vh), 30px); font-size: var(--u); padding: 0 0 2em var(--side-w); }
+    header { gap: 1em; padding: 1em 2em; }
+    h1 { font-size: 1.8em; }
+    .back { width: 2.6em; height: 2.6em; }
+    .back svg { width: 1.6em; height: 1.6em; }
+    main { padding: 0 2em; }
+    .count { font-size: .9em; padding: .6em 1em; }
+    .search { height: 3.4em; gap: .8em; padding: 0 1.4em; }
+    .search svg { width: 1.5em; height: 1.5em; }
+    .search input { font-size: 1.05em; }
+    .chips { flex-wrap: wrap; margin: 0; padding: 1em 0; }
+    .chips button { height: 2.8em; padding: 0 1.3em; font-size: .95em; }
+    #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(20em, 1fr)); gap: .8em; }
+    #list .empty { grid-column: 1 / -1; }
+    .user { margin: 0; padding: .9em; gap: 1em; min-height: 5.4em; }
+    .avatar { width: 3.6em; height: 3.6em; }
+    .name { font-size: 1.1em; }
+    .name svg { width: 1.2em; height: 1.2em; }
+    .meta { font-size: .85em; }
+    .role { font-size: .9em; }
+    .arrow { width: 1.4em; height: 1.4em; }
+  }
 </style>
 </head>
 <body>

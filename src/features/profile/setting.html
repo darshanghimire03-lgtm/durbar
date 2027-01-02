@@ -16,6 +16,30 @@ try { document.documentElement.dataset.theme = localStorage.getItem("durbar_them
 <link rel="stylesheet" href="/src/shared/styles/pages.css">
 <link rel="stylesheet" href="/src/shared/styles/sidebar.css">
 <link rel="stylesheet" href="/src/features/profile/setting.css">
+<style>
+  @media (min-width: 1024px) {
+    body { --u: clamp(16px, min(1.45vw, 2.5vh), 30px); font-size: var(--u); }
+    .top-bar { gap: 1em; padding: 1em 2em; }
+    .page-title { font-size: 1.8em; }
+    .back { width: 2.6em; height: 2.6em; }
+    .back svg { width: 1.6em; height: 1.6em; }
+    .settings { max-width: none; margin: 0; padding: 0 2em 2em; }
+    .label { font-size: .85em; margin: 1.5em .4em .8em; }
+    .label:first-child { margin-top: 0; }
+    .card { border-radius: 1.4em; padding: .2em 1em; }
+    .card.gap { margin-top: 1.5em; }
+    .row { font-size: 1.1em; gap: 1em; min-height: 3.6em; padding: .6em 0; }
+    .icon { width: 2.5em; height: 2.5em; border-radius: .7em; }
+    .icon svg { width: 1.4em; height: 1.4em; }
+    .end { font-size: .9em; }
+    .end svg { width: 1.4em; height: 1.4em; }
+    .pill { font-size: .9em; padding: .5em 1.4em; }
+    dialog, dialog.sheet { max-width: 34em; width: 92vw; font-size: var(--u); }
+    dialog h2 { font-size: 1.4em; }
+    dialog p, .item, .actions button, .toast { font-size: 1em; }
+    .item small { font-size: .8em; }
+  }
+</style>
 </head>
 <body class="flush">
 
