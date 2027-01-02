@@ -1,5 +1,5 @@
 var M = (function () {
-  if (window.top === window) location.replace("/?open=mock");
+  if (window.top === window) location.replace("/?open=mock&page=" + encodeURIComponent(location.pathname + location.search));
   var app = document.getElementById("app");
   var BASE = "/src/features/mocks/";
   var PATHS = {

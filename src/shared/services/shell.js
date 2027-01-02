@@ -25,7 +25,7 @@
     sync();
   }
 
-  function create(name) {
+  function create(name, page) {
     var box = document.createElement("div");
     var frame = document.createElement("iframe");
     box.className = "tab-frame";
@@ -38,14 +38,15 @@
       box.classList.toggle("full", /\/(questions|test)\.html$/.test(frame.contentWindow.location.pathname));
       sync();
     };
-    frame.src = URLS[name] + "?v=" + Date.now();
+    var src = page || URLS[name];
+    frame.src = src + (src.indexOf("?") < 0 ? "?" : "&") + "v=" + Date.now();
     box.appendChild(frame);
     document.body.appendChild(box);
     boxes[name] = box;
   }
 
-  function open(name) {
-    if (!boxes[name]) create(name);
+  function open(name, page) {
+    if (!boxes[name]) create(name, page);
     show(name);
     document.querySelectorAll(".nav-item").forEach(function (n) {
       n.classList.toggle("active", n.dataset.nav === name);
@@ -65,12 +66,15 @@
   });
 
   var path = location.pathname.match(/^\/(mock|rank)\/?$/);
-  var first = new URLSearchParams(location.search).get("open") || (path && path[1]);
+  var query = new URLSearchParams(location.search);
+  var first = query.get("open") || (path && path[1]);
+  var page = query.get("page") || "";
+  if (!/^\/src\/features\/mocks\/[\w-]+\.html(\?.*)?$/.test(page)) page = "";
   if (!URLS[first]) return;
   var wait = setInterval(function () {
     if (!document.querySelector(".nav-item[data-nav]") || typeof auth === "undefined" || !auth.currentUser) return;
     clearInterval(wait);
     history.replaceState({}, "", "/home/");
-    open(first);
+    open(first, page);
   }, 150);
 })();

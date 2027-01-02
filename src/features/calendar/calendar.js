@@ -33,8 +33,6 @@
   var listenedYear = 0;
   var yearUnsub = null;
   var nationalUnsub = null;
-  var allUnsub = null;
-  var scrolledToUpcoming = false;
 
   function $(id) { return document.getElementById(id); }
   function isDesktop() { return window.matchMedia("(min-width: 1024px)").matches; }
@@ -474,7 +472,6 @@
     $("clListTitle").textContent = desktop ? "Upcoming events" : "Events this month";
     $("clEmpty").textContent = desktop ? "No upcoming events" : (isCurrent ? "No upcoming events this month" : "No events this month");
     $("clEmpty").hidden = relevant.length > 0;
-    $("clSeeAll").hidden = desktop || !all.length;
   }
   function show(year, month) {
     state.year = year;
@@ -620,50 +617,57 @@
   }
 
   function openAll() {
-    $("clAllPage").hidden = false;
-    scrolledToUpcoming = false;
-    if (allUnsub) allUnsub();
-    allUnsub = colWatch("calendar", function (snap) {
-      var list = [];
-      var latestYear = 0;
-      var nat = [];
-      snap.forEach(function (child) {
-        var key = child.key || "";
-        if (key === NATIONAL_NODE) { nat = parseNationalSnap(child); return false; }
-        var year = parseInt(key, 10);
-        if (isNaN(year)) return false;
-        latestYear = Math.max(latestYear, year);
-        parseYearSnap(year, child).forEach(function (e) { list.push(e); });
-        return false;
-      });
-      var nationalYear = state.today ? state.today.year : latestYear;
-      if (nationalYear > 0) nat.forEach(function (n) { list.push(nationalToEvent(n, nationalYear)); });
-      list.sort(function (a, b) { return a.startKey - b.startKey || ord(a) - ord(b); });
-      shownAll = list;
-      var todayKey = state.today ? bsKey(state.today.year, state.today.month, state.today.day) : null;
-      $("clAllList").innerHTML = list.map(function (e, i) { return eventItem(e, todayKey, i); }).join("");
-      $("clAllCount").textContent = list.length === 1 ? "1 event" : list.length + " events";
-      $("clAllCount").hidden = !list.length;
-      $("clAllEmpty").textContent = "No events yet";
-      $("clAllEmpty").hidden = list.length > 0;
-      if (!scrolledToUpcoming && list.length && todayKey != null) {
-        scrolledToUpcoming = true;
-        var idx = -1;
-        for (var i = 0; i < list.length; i++) if (endOf(list[i]) >= todayKey) { idx = i; break; }
-        if (idx > 0) {
-          var node = $("clAllList").children[idx];
-          if (node) setTimeout(function () { $("clAllPage").scrollTo({ top: node.offsetTop - 80 }); }, 0);
-        }
-      }
+    var today = state.today;
+    var year = today ? today.year : state.year;
+    var month = today ? today.month : state.month;
+    if (!year) return;
+    var events = [];
+    var loaded = false;
+    var options = NAMES.map(function (name, i) {
+      return '<option value="' + (i + 1) + '"' + (i + 1 === month ? " selected" : "") + ">" + name + " " + year + "</option>";
+    }).join("");
+    var layer = openLayer('<div class="cl-dlg cl-all">' +
+      '<div class="cl-hd"><div class="cl-t2"><b>All events</b><span id="clAllCount"></span></div><button class="cl-x" type="button" data-c>×</button></div>' +
+      '<select class="cl-select" id="clAllMonth" aria-label="Month">' + options + "</select>" +
+      '<div class="cl-all-list" id="clAllList"><div class="cl-dempty">Loading...</div></div></div>');
+    var list = layer.el.querySelector("#clAllList");
+    var count = layer.el.querySelector("#clAllCount");
+
+    function draw() {
+      if (!loaded) return;
+      var first = bsKey(year, month, 1), last = bsKey(year, month, 32);
+      var todayKey = today ? bsKey(today.year, today.month, today.day) : null;
+      shownAll = events.concat(national.map(function (n) { return nationalToEvent(n, year); }))
+        .filter(function (e) { return e.startKey <= last && endOf(e) >= first; })
+        .sort(function (a, b) { return a.startKey - b.startKey || ord(a) - ord(b); });
+      count.textContent = shownAll.length === 1 ? "1 event" : shownAll.length + " events";
+      list.innerHTML = shownAll.length
+        ? shownAll.map(function (e, i) { return eventItem(e, todayKey, i); }).join("")
+        : '<div class="cl-dempty">No events this month</div>';
+      list.scrollTop = 0;
+    }
+
+    var unsub = docWatch("calendar/" + year, function (snap) {
+      events = parseYearSnap(year, snap);
+      loaded = true;
+      draw();
     }, function () {
-      $("clAllEmpty").textContent = "Couldn't load events";
-      $("clAllEmpty").hidden = false;
+      list.innerHTML = '<div class="cl-dempty">Couldn\'t load events</div>';
     });
-  }
-  function closeAll() {
-    $("clAllPage").hidden = true;
-    if (allUnsub) allUnsub();
-    allUnsub = null;
+
+    layer.close = function () {
+      unsub();
+      layer.el.remove();
+    };
+    layer.el.querySelector("[data-c]").onclick = function () { layer.close(); };
+    layer.el.querySelector("#clAllMonth").onchange = function () {
+      month = parseInt(this.value, 10);
+      draw();
+    };
+    list.onclick = function (ev) {
+      var c = ev.target.closest(".cl-ev");
+      if (c) showEventDetail(shownAll[parseInt(c.dataset.i, 10)], false);
+    };
   }
 
   function wire() {
@@ -671,29 +675,15 @@
     wired = true;
     $("clPrev").onclick = function () { changeMonth(-1); };
     $("clNext").onclick = function () { changeMonth(1); };
-    $("clSeeAll").onclick = openAll;
-    $("clAllBack").onclick = closeAll;
-    $("clAllList").onclick = function (ev) {
-      var c = ev.target.closest(".cl-ev");
-      if (c) showEventDetail(shownAll[parseInt(c.dataset.i, 10)], false);
-    };
+    $("clAllOpen").onclick = openAll;
     $("clAdd").onclick = function () {
       var t = state.today;
       var dd = t && t.year === state.year && t.month === state.month ? t.day : 1;
       goAdd(state.month, dd);
     };
     var mq = window.matchMedia("(min-width: 1024px)");
-    var sync = function () {
-      if (mq.matches) {
-        if (!allUnsub) openAll();
-      } else {
-        closeAll();
-      }
-      render();
-    };
-    if (mq.addEventListener) mq.addEventListener("change", sync);
-    else mq.addListener(sync);
-    sync();
+    if (mq.addEventListener) mq.addEventListener("change", render);
+    else mq.addListener(render);
   }
   function applyRole(role) {
     canManage = ROLES.indexOf(role) !== -1;
