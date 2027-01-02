@@ -15,11 +15,18 @@
 <link rel="stylesheet" href="/src/features/study/notes.css">
 <link rel="stylesheet" href="/src/shared/styles/sidebar.css">
 <style>
-@media (min-width: 1024px) {
-  :root { --page-w: 1240px; }
-  .top-bar { padding-top: 32px; padding-bottom: 20px; }
-  body .notes-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); width: 100%; max-width: 1240px; gap: 22px; padding-bottom: 32px; }
+@media (min-width: 800px) {
+  :root { --page-w: 1240px; --gutter: 32px; }
+  body .notes-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding-bottom: 32px; }
+  body .note-card { min-height: 220px; padding: 28px; border-radius: 32px; }
+  body .note-title { font-size: 1.45rem; }
+  body .note-description { font-size: 1.05rem; }
+  body .file-icon { width: 64px; height: 64px; }
+  body .file-name { font-size: 1.15rem; }
   .empty { max-width: 520px; margin: 0 auto; }
+}
+@media (min-width: 1024px) {
+  .top-bar { padding-top: 32px; padding-bottom: 20px; }
 }
 </style>
 </head>
