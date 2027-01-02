@@ -1,6 +1,6 @@
 <style>
 body:has(#view-calender.active){padding-bottom:0}
-#view-calender{background:#e8f0fd}
+#view-calender{background:#e8f0fd;margin-right:0}
 #view-calender.active{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 #view-calender .cl-head{position:sticky;top:0;z-index:20;margin:0;padding:28px 20px 22px;background:linear-gradient(#fff,#e8f0fd)}
 #view-calender .cl-head::after{content:"";position:absolute;left:0;right:0;top:100%;height:32px;border-radius:32px 32px 0 0;background:linear-gradient(#fff 35%,rgba(255,255,255,0));pointer-events:none}
@@ -9,6 +9,10 @@ body:has(#view-calender.active){padding-bottom:0}
 #view-calender .cl-sheet{flex:1;background:#fff;border-radius:32px 32px 0 0;padding:24px 0 120px}
 #view-calender .cl-cell{height:56px}
 #view-calender .cl-ev{margin-bottom:14px}
+.cl-allbtn{border:0;border-radius:20px;padding:9px 16px;background:var(--tint);color:var(--blue);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
+.cl-dlg.cl-all{display:flex;flex-direction:column;width:min(640px,calc(100% - 32px));height:80vh;height:80dvh;overflow:hidden}
+.cl-select{flex:none;width:100%;margin:16px 0 12px;padding:14px;border:1.5px solid var(--tint-line);border-radius:16px;background:var(--subject-card);color:var(--navy);font:inherit;font-weight:700}
+.cl-all-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 </style>
 <div class="page-head cl-head">
   <div class="cl-t">
@@ -33,18 +37,8 @@ body:has(#view-calender.active){padding-bottom:0}
       <span><i style="background:#4CAF6A"></i>School event</span>
     </div>
   </div>
-  <div class="cl-lh"><h2 id="clListTitle">Events this month</h2><a id="clSeeAll" hidden>See all</a></div>
+  <div class="cl-lh"><h2 id="clListTitle">Events this month</h2><button class="cl-allbtn" id="clAllOpen" type="button">All events</button></div>
   <div class="cl-list" id="clMonthList"></div>
   <div class="cl-empty" id="clEmpty" hidden>No events this month</div>
 </div>
 <div class="cl-progress" id="clProgress" hidden><div class="cl-spin"></div></div>
-<div class="cl-page" id="clAllPage" hidden>
-  <div class="cl-in">
-    <div class="cl-ph">
-      <button id="clAllBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div><b>All events</b><span id="clAllCount"></span></div>
-    </div>
-    <div id="clAllList"></div>
-    <div class="cl-empty" id="clAllEmpty" hidden>No events yet</div>
-  </div>
-</div>
