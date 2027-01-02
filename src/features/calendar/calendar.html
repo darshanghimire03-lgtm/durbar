@@ -6,13 +6,29 @@ body:has(#view-calender.active){padding-bottom:0}
 #view-calender .cl-head::after{content:"";position:absolute;left:0;right:0;top:100%;height:32px;border-radius:32px 32px 0 0;background:linear-gradient(#fff 35%,rgba(255,255,255,0));pointer-events:none}
 #view-calender .page-title{font-size:30px;font-weight:800;margin:0}
 #view-calender .page-sub{margin:8px 0 0;font-size:14px;color:#8b93a0}
-#view-calender .cl-sheet{flex:1;background:#fff;border-radius:32px 32px 0 0;padding:24px 0 120px}
-#view-calender .cl-cell{height:56px}
+#view-calender .cl-sheet{flex:1;width:100%;background:#fff;border-radius:32px 32px 0 0;padding:24px 0 120px}
+#view-calender .cl-main,#view-calender .cl-side{min-width:0}
+#view-calender .cl-cell{height:clamp(44px,8vw,64px)}
 #view-calender .cl-ev{margin-bottom:14px}
 .cl-allbtn{border:0;border-radius:20px;padding:9px 16px;background:var(--tint);color:var(--blue);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
 .cl-dlg.cl-all{display:flex;flex-direction:column;width:min(640px,calc(100% - 32px));height:80vh;height:80dvh;overflow:hidden}
 .cl-select{flex:none;width:100%;margin:16px 0 12px;padding:14px;border:1.5px solid var(--tint-line);border-radius:16px;background:var(--subject-card);color:var(--navy);font:inherit;font-weight:700}
 .cl-all-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.cl-modal{margin:auto;padding:0;border:0;border-radius:28px;width:min(560px,calc(100vw - 24px));height:min(760px,90vh);height:min(760px,90dvh);max-width:none;max-height:none;overflow:hidden;background:#fff}
+.cl-modal::backdrop{background:rgba(10,26,61,.5)}
+.cl-modal iframe{display:block;width:100%;height:100%;border:0}
+@media (min-width:1024px){
+  #view-calender .cl-head{padding:32px max(40px,calc((100% - 1320px) / 2)) 22px}
+  #view-calender .cl-sheet{padding-bottom:40px}
+}
+@media (min-width:1150px){
+  #view-calender .cl-sheet{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);align-items:start;align-content:start;gap:28px;max-width:1400px;margin:0 auto;padding:24px 40px 40px}
+  #view-calender .cl-card{margin:0}
+  #view-calender .cl-cell{height:clamp(58px,9vh,88px)}
+  #view-calender .cl-lh{margin:6px 0 14px}
+  #view-calender .cl-list{padding:0}
+  #view-calender .cl-empty{padding:24px 0}
+}
 </style>
 <div class="page-head cl-head">
   <div class="cl-t">
@@ -22,23 +38,27 @@ body:has(#view-calender.active){padding-bottom:0}
   <button class="cl-add" id="clAdd" type="button" aria-label="Add event" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 <div class="cl-sheet">
-  <div class="cl-card">
-    <div class="cl-mh">
-      <button class="cl-nav" id="clPrev" type="button" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="cl-mt"><b id="clLabel"></b><span id="clSub"></span></div>
-      <button class="cl-nav" id="clNext" type="button" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
-    <div class="cl-wk"><span class="r">SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span class="r">SAT</span></div>
-    <div class="cl-grid" id="clGrid"></div>
-    <div class="cl-legend">
-      <span><i style="background:#EE6B72"></i>Holiday</span>
-      <span><i style="background:#5C8DEB"></i>Exam</span>
-      <span><i style="background:#F5A54A"></i>Test</span>
-      <span><i style="background:#4CAF6A"></i>School event</span>
+  <div class="cl-main">
+    <div class="cl-card">
+      <div class="cl-mh">
+        <button class="cl-nav" id="clPrev" type="button" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="cl-mt"><b id="clLabel"></b><span id="clSub"></span></div>
+        <button class="cl-nav" id="clNext" type="button" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="cl-wk"><span class="r">SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span class="r">SAT</span></div>
+      <div class="cl-grid" id="clGrid"></div>
+      <div class="cl-legend">
+        <span><i style="background:#EE6B72"></i>Holiday</span>
+        <span><i style="background:#5C8DEB"></i>Exam</span>
+        <span><i style="background:#F5A54A"></i>Test</span>
+        <span><i style="background:#4CAF6A"></i>School event</span>
+      </div>
     </div>
   </div>
-  <div class="cl-lh"><h2 id="clListTitle">Events this month</h2><button class="cl-allbtn" id="clAllOpen" type="button">All events</button></div>
-  <div class="cl-list" id="clMonthList"></div>
-  <div class="cl-empty" id="clEmpty" hidden>No events this month</div>
+  <div class="cl-side">
+    <div class="cl-lh"><h2 id="clListTitle">Events this month</h2><button class="cl-allbtn" id="clAllOpen" type="button">All events</button></div>
+    <div class="cl-list" id="clMonthList"></div>
+    <div class="cl-empty" id="clEmpty" hidden>No events this month</div>
+  </div>
 </div>
 <div class="cl-progress" id="clProgress" hidden><div class="cl-spin"></div></div>

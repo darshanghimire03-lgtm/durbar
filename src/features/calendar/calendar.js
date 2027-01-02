@@ -305,6 +305,7 @@
     });
     return result;
   }
+
   function buildOffline(year) {
     var lens = [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30];
     var d = new Date(year - 57, 3, 14);
@@ -546,7 +547,20 @@
     if (!canManage) { toast("Only captain or professor can do this"); return; }
     var p = new URLSearchParams({ year: String(state.year), month: String(month), day: String(day), ml: monthLengths(state.year) });
     if (editPath) p.set("edit", editPath);
-    location.href = ADD_URL + "?" + p.toString();
+    var d = document.createElement("dialog");
+    d.className = "cl-modal";
+    d.innerHTML = '<iframe title="' + (editPath ? "Edit event" : "Add event") + '" src="' + esc(ADD_URL + "?" + p.toString()) + '"></iframe>';
+    function onMessage(ev) {
+      if (ev.origin === location.origin && ev.data === "ae-close") d.close();
+    }
+    d.addEventListener("close", function () {
+      window.removeEventListener("message", onMessage);
+      d.remove();
+    });
+    d.addEventListener("click", function (ev) { if (ev.target === d) d.close(); });
+    window.addEventListener("message", onMessage);
+    document.body.appendChild(d);
+    d.showModal();
   }
   function showDayDialog(cell) {
     var month = cache[state.year][state.month];
@@ -691,25 +705,4 @@
     if (btn) btn.hidden = !canManage;
     render();
   }
-  function loadRole(user) {
-    if (!user) { applyRole(""); return; }
-    docGet("users/" + user.uid).then(function (snap) {
-      var v = (snap.val() || {}).role;
-      applyRole(typeof v === "string" ? v.trim().toLowerCase() : "");
-    }).catch(function () { applyRole(""); });
-  }
-
-  function start(user) {
-    if (started) return;
-    started = true;
-    wire();
-    loadRole(user);
-    startCalendar();
-  }
-
-  window.Tabs = window.Tabs || {};
-  window.Tabs.calender = {
-    start: start,
-    show: render
-  };
-})();
+  function loadRole(use

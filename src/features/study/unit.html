@@ -14,6 +14,14 @@
 <link rel="stylesheet" href="/src/shared/styles/pages.css">
 <link rel="stylesheet" href="/src/features/study/unit.css">
 <link rel="stylesheet" href="/src/shared/styles/sidebar.css">
+<style>
+@media (min-width: 1024px) {
+  :root { --page-w: 1240px; }
+  .top-bar { padding-top: 32px; padding-bottom: 20px; }
+  body .unit-list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; padding-bottom: 32px; }
+  .empty { max-width: 520px; margin: 0 auto; }
+}
+</style>
 </head>
 <body>
 

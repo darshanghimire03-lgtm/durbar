@@ -57,6 +57,16 @@
 <script src="/firebase-config.js"></script>
 <script src="/src/features/notifications/notify.js"></script>
 <script src="/src/features/calendar/add-event.js"></script>
+<script>
+if (window.parent !== window) {
+  document.querySelector("#aeBack path").setAttribute("d", "M6 6l12 12M18 6L6 18");
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest('a[href="/#calender"]')) return;
+    e.preventDefault();
+    window.parent.postMessage("ae-close", location.origin);
+  });
+}
+</script>
 
 </body>
 </html>

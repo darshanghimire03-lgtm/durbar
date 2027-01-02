@@ -383,7 +383,10 @@
         return Notify.event(start.year, start.month, ev.type, ev.id);
       }).then(function () {
         toast(editing ? "Event updated" : "Event added");
-        setTimeout(function () { location.href = BACK_URL; }, 700);
+        setTimeout(function () {
+          if (window.parent !== window) window.parent.postMessage("ae-close", location.origin);
+          else location.href = BACK_URL;
+        }, 700);
       }).catch(function (err) {
         btn.disabled = false;
         btn.textContent = saveLabel;
